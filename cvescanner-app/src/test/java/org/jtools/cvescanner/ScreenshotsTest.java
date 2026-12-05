@@ -108,10 +108,9 @@ class ScreenshotsTest {
         }
     }
 
-    /** The window before its first scan, the examples beside the program (its settings' folder) to try. */
+    /** The window before its first scan, the folder to scan the examples beside the program. */
     private void welcome(I18nLanguage language, List<String> databases, Path dir) throws Exception {
         Path program = Files.createDirectories(settings.resolve("welcome-" + language));
-        Files.createSymbolicLink(program.resolve("examples"), ROOT.resolve("examples"));
         w = WindowDriver.start(program, databases.toArray(String[]::new));
         SwingUtilities.invokeAndWait(() -> w.window.setSize(SIZE));
         if (language != I18nLanguage.ENGLISH) {
@@ -121,7 +120,6 @@ class ScreenshotsTest {
         showFolder("~/CVEScanner/examples");
         show("databases", "Maven-all.zip  ;  npm-all.zip  ;  PyPI-all.zip  ;  nvdcve-2.0-2002.json.zip … "
                 + "nvdcve-2.0-2026.json.zip  ;  nvdcve-2.0-modified.json.zip");
-        w.named("tryExamples");
         var welcomeScan = w.named("welcomeScan");
         SwingUtilities.invokeAndWait(() -> welcomeScan.setEnabled(true));
         w.screenshot(dir.resolve("welcome.png"));

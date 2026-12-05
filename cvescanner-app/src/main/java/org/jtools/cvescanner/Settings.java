@@ -72,7 +72,7 @@ final class Settings {
     private static final String FILE = "cvescanner.properties";
 
     private final Path file;
-    /** The program's own folder (cvescanner.jar's): its examples, its index cache; null when it runs from its classes. */
+    /** The program's own folder (cvescanner.jar's): its index cache; null when it runs from its classes. */
     private final Path programFolder;
     private final Properties values = new Properties();
 
@@ -131,7 +131,7 @@ final class Settings {
         return file;
     }
 
-    /** The program's own folder: its examples, its index cache; null when it runs from its classes. */
+    /** The program's own folder: its index cache; null when it runs from its classes. */
     Path programFolder() {
         return programFolder;
     }

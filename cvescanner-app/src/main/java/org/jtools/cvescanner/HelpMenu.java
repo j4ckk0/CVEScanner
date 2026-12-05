@@ -41,10 +41,10 @@ import org.jtools.cvescanner.cli.Options;
 import org.jtools.cvescanner.i18n.I18n;
 
 /**
- * The Help menu: the command line's options (its --help), where the preferences are kept, the program's licence, the
- * terms of the Java runtime it carries, and what the program is — its version, its home page. All of it read from the
- * program and its runtime: the home page is an address to copy, never opened, as the program reaches no network
- * (README, "No network").
+ * The Help menu: where to download the databases, the command line's options (its --help), where the preferences are
+ * kept, the program's licence, the terms of the Java runtime it carries, and what the program is — its version, its home
+ * page. All of it read from the program and its runtime: the addresses are to copy, never opened, as the program
+ * reaches no network (README, "No network").
  */
 final class HelpMenu {
 
@@ -53,6 +53,18 @@ final class HelpMenu {
     /** Where the runtime's builds come from, and its sources. */
     static final String TEMURIN_RELEASES = "https://adoptium.net/temurin/releases/";
     static final String OPENJDK_SOURCES = "https://github.com/openjdk/jdk25u";
+    /**
+     * Where each database is downloaded, as the README's table and download-databases.sh/.bat say: the zips to put in
+     * the database folder beside the program. The CVE List's is a page, its newest release's asset to pick there; NVD's
+     * feeds are one a year from 2002, YYYY the year.
+     */
+    static final String GHSA_ZIP = "https://github.com/github/advisory-database/archive/refs/heads/main.zip";
+    static final String CVE_LIST_RELEASES = "https://github.com/CVEProject/cvelistV5/releases";
+    static final List<String> OSV_ZIPS = List.of("https://osv-vulnerabilities.storage.googleapis.com/Maven/all.zip",
+            "https://osv-vulnerabilities.storage.googleapis.com/npm/all.zip",
+            "https://osv-vulnerabilities.storage.googleapis.com/PyPI/all.zip");
+    static final List<String> NVD_FEEDS = List.of("https://nvd.nist.gov/feeds/json/cve/2.0/nvdcve-2.0-YYYY.json.zip",
+            "https://nvd.nist.gov/feeds/json/cve/2.0/nvdcve-2.0-modified.json.zip");
     /** The program's licence, packed in it beside its classes (pom.xml). */
     private static final String LICENCE = "LICENSE";
     /** The licence of the runtime's base module, where every JDK keeps it: java.home/legal/java.base/LICENSE. */
@@ -83,11 +95,15 @@ final class HelpMenu {
         JMenuItem commandLine = labels.menu(new JMenuItem(), "menu.help.commandLine");
         commandLine.setName("commandLineHelp");   // for the window test (WindowDriver)
         commandLine.addActionListener(_ -> help.show("commandLine.title", I18n.text("commandLine.intro"), Options.usage()));
+        JMenuItem databases = labels.menu(new JMenuItem(), "menu.help.databases");
+        databases.setName("databasesHelp");   // for the window test (WindowDriver)
+        databases.addActionListener(_ -> help.databases());
         JMenuItem preferences = labels.menu(new JMenuItem(), "menu.help.preferences");
         preferences.setName("preferencesHelp");   // for the window test (WindowDriver)
         preferences.addActionListener(_ -> help.preferences());
         JMenuItem about = labels.menu(new JMenuItem(), "menu.help.about");
         about.addActionListener(_ -> help.show("about.title", aboutText(), null));
+        menu.add(databases);
         menu.add(commandLine);
         menu.add(preferences);
         menu.addSeparator();
@@ -96,6 +112,31 @@ final class HelpMenu {
         menu.addSeparator();
         menu.add(about);
         return menu;
+    }
+
+    /**
+     * Help ▸ Download the databases: where each database is downloaded, the addresses to copy into a browser on a
+     * computer with internet access (the program opens none: NoNetworkTest), and the scripts beside the program that
+     * download them in one go.
+     */
+    private void databases() {
+        String addresses = databaseAddresses();
+        Object[] options = {I18n.text("download.copy"), I18n.text("download.close")};
+        int choice = JOptionPane.showOptionDialog(owner, content(I18n.text("download.intro"), addresses), I18n.text("download.title"),
+                JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE, null, options, options[1]);
+        if (choice == 0) Clipboard.copy(addresses);
+    }
+
+    /** Each database, said in the window's language, and below it the addresses of its zips. */
+    static String databaseAddresses() {
+        return section(I18n.text("download.ghsa"), List.of(GHSA_ZIP))
+                + PARAGRAPH + section(I18n.text("download.cveList"), List.of(CVE_LIST_RELEASES))
+                + PARAGRAPH + section(I18n.text("download.osv"), OSV_ZIPS)
+                + PARAGRAPH + section(I18n.text("download.nvd"), NVD_FEEDS);
+    }
+
+    private static String section(String database, List<String> addresses) {
+        return database + "\n  " + String.join("\n  ", addresses);
     }
 
     /**

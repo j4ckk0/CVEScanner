@@ -39,10 +39,10 @@ class HelpMenuTest {
     Path folder;
 
     @Test
-    void theMenuHoldsTheCommandLineThePreferencesTheLicencesAndAbout() {
+    void theMenuHoldsTheDatabasesTheCommandLineThePreferencesTheLicencesAndAbout() {
         JMenu menu = HelpMenu.of(null, new I18nLabels(), Settings.in(folder));
         assertEquals("Help", menu.getText());
-        assertEquals(List.of("Command line…", "Preferences folder…", "Licence…", "Embedded Java runtime…", "About CVEScanner…"),
+        assertEquals(List.of("Download the databases…", "Command line…", "Preferences folder…", "Licence…", "Embedded Java runtime…", "About CVEScanner…"),
                 Arrays.stream(menu.getMenuComponents()).filter(JMenuItem.class::isInstance)
                         .map(item -> ((JMenuItem) item).getText()).toList());
     }
@@ -73,5 +73,38 @@ class HelpMenuTest {
         assertTrue(about.startsWith("CVEScanner"), about);
         assertTrue(about.contains(HelpMenu.HOME_PAGE), about);
         assertTrue(about.contains("never reaches the network"), about);
+    }
+
+    /** Each database's address is said, to be copied, under the database it downloads. */
+    @Test
+    void theDatabasesAreSaidWithTheirAddresses() {
+        String addresses = HelpMenu.databaseAddresses();
+        for (String url : allAddresses()) assertTrue(addresses.contains(url), url + " in\n" + addresses);
+        assertTrue(addresses.indexOf("GitHub Advisory Database") < addresses.indexOf(HelpMenu.GHSA_ZIP), addresses);
+        assertTrue(addresses.indexOf("NVD") < addresses.indexOf(HelpMenu.NVD_FEEDS.getFirst()), addresses);
+    }
+
+    /**
+     * The addresses are those download-databases.sh and .bat download from: the three kept in step, NVD's feed and
+     * OSV.dev's ecosystem being the scripts' loop variables.
+     */
+    @Test
+    void theAddressesAreTheDownloadScriptsOnes() throws Exception {
+        Path dist = Path.of("src", "dist");
+        String sh = java.nio.file.Files.readString(dist.resolve("download-databases.sh"));
+        String bat = java.nio.file.Files.readString(dist.resolve("download-databases.bat"));
+        for (String url : allAddresses()) {
+            // the .sh's NVD loop runs over the years then "modified"
+            assertTrue(sh.contains(url.replaceAll("YYYY|modified", "\\$y").replaceAll("/(Maven|npm|PyPI)/", "/\\$e/")),
+                    url + " in download-databases.sh");
+            assertTrue(bat.contains(url.replace("YYYY", "%%y").replaceAll("/(Maven|npm|PyPI)/", "/%%e/")), url + " in download-databases.bat");
+        }
+    }
+
+    private static List<String> allAddresses() {
+        var all = new java.util.ArrayList<String>(List.of(HelpMenu.GHSA_ZIP, HelpMenu.CVE_LIST_RELEASES));
+        all.addAll(HelpMenu.OSV_ZIPS);
+        all.addAll(HelpMenu.NVD_FEEDS);
+        return all;
     }
 }

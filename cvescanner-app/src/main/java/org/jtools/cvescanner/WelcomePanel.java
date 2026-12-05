@@ -33,8 +33,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 
 /**
- * What the window shows before its first scan, where the tables will be: the three steps, Scan, and Try the examples
- * when the examples are beside the program.
+ * What the window shows before its first scan, where the tables will be: the three steps and Scan.
  */
 final class WelcomePanel {
 
@@ -46,8 +45,7 @@ final class WelcomePanel {
     private final JPanel panel = new JPanel(new GridBagLayout());
     private final JButton scanButton = new JButton();
 
-    /** @param tryExamples run by Try the examples; null when there are none beside the program */
-    WelcomePanel(I18nLabels labels, Runnable scan, Runnable tryExamples) {
+    WelcomePanel(I18nLabels labels, Runnable scan) {
         panel.setName("welcome");   // for the window test (WindowDriver)
         var box = new JPanel();
         box.setLayout(new BoxLayout(box, BoxLayout.Y_AXIS));
@@ -69,14 +67,6 @@ final class WelcomePanel {
         scanButton.setName("welcomeScan");
         scanButton.addActionListener(_ -> scan.run());
         buttons.add(scanButton);
-        if (tryExamples != null) {
-            var examples = labels.text(new JButton(), "welcome.examples");
-            examples.setName("tryExamples");
-            examples.setFont(examples.getFont().deriveFont(examples.getFont().getSize2D() + 2f));
-            examples.addActionListener(_ -> tryExamples.run());
-            buttons.add(Box.createHorizontalStrut(12));
-            buttons.add(examples);
-        }
         add(box, buttons);
         panel.add(box);
     }

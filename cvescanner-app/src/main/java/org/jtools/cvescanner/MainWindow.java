@@ -158,6 +158,7 @@ final class MainWindow extends JFrame {
         this.opts = opts;
         this.settings = settings;
         setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setIconImages(AppIcon.images());   // the taskbar's and the title bar's, its dialogs' too
         nameForTests();
         labels.on(this::updateTitle);
         updateTitle();
@@ -255,11 +256,7 @@ final class MainWindow extends JFrame {
         centre.setResizeWeight(0);   // the window made taller or shorter: the details, the table keeping its rows
         centre.setDividerSize(10);
         centre.setBorder(BorderFactory.createEmptyBorder(0, 16, 0, 16));
-        Path examples = examplesFolder();
-        welcome = new WelcomePanel(labels, this::startScan, examples == null ? null : () -> {
-            scanModeCombo.setSelectedIndex(0);
-            scanFolder(examples);
-        });
+        welcome = new WelcomePanel(labels, this::startScan);
         centreCards.add(welcome.component(), "welcome");
         centreCards.add(centre, "results");
         add(centreCards, BorderLayout.CENTER);
@@ -431,7 +428,7 @@ final class MainWindow extends JFrame {
     }
 
     /**
-     * Scans this folder: one picked among the recent ones, dropped on the window, the examples. An analysis file is
+     * Scans this folder: one picked among the recent ones, dropped on the window. An analysis file is
      * opened instead, as it was scanned.
      */
     private void scanFolder(Path folder) {
@@ -439,12 +436,6 @@ final class MainWindow extends JFrame {
         dirField.setText(folder.toString());
         if (AnalysisFile.named(folder)) analysisActions.open(folder);
         else startScan();
-    }
-
-    /** The examples beside the program (its folder, else the working one); null when absent. */
-    private Path examplesFolder() {
-        Path folder = settings.programFolder() != null ? settings.programFolder().resolve("examples") : Path.of("examples").toAbsolutePath();
-        return Files.isDirectory(folder) ? folder : null;
     }
 
     // ------------------------------------------------------------------------------------ menus, language

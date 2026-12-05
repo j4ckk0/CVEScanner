@@ -3,6 +3,15 @@
 What each version brought, newest first. The GitHub Releases carry the same notes with the downloads and their
 checksums.
 
+## Unreleased
+
+- ***Help ▸ Download the databases…***: where each database is downloaded — the GitHub Advisory Database, the CVE
+  List, OSV.dev's exports, NVD's feeds —, the addresses to copy into a browser (*Copy the addresses*), and the
+  `download-databases` scripts that fetch them in one go. The program still opens none.
+- **The program's own icon** in the taskbar and the title bar, in place of Java's: a shield under a magnifying glass,
+  drawn at each size a desktop asks for.
+- **Try the examples** is gone from the welcome: the `examples` folder beside the program is scanned as any other.
+
 ## 1.11 — 2026-11-23
 
 - **`download-databases.sh`** (Linux) and **`download-databases.bat`** (Windows), beside the program in the

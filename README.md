@@ -96,8 +96,8 @@ shipped, for what reaches the network, at every build; `HostileAdvisoryTest` and
 
 ## The databases
 
-Download one or more of these files on a computer with internet access, and give them to CVEScanner **without
-extracting them**: drop them in the `database` folder beside the program (listed at each start), or add them in the
+Download one or more of these files on a computer with internet access (*Help ▸ Download the databases…* lists their
+addresses, to copy), and give them to CVEScanner **without extracting them**: drop them in the `database` folder beside the program (listed at each start), or add them in the
 window, or name them with `--db`. Several are read together, of any kinds. In the window, *Choose databases ▾* drops
 down the list of the zips known, each once with a tick box: a scan reads the ticked ones, an unticked zip stays listed
 for next time; *Add database zips…* lists others, ticked (several at once with Ctrl-click; one listed already is
@@ -175,13 +175,12 @@ Start `cvescanner.bat` or `CVEScanner.exe` (Windows), `cvescanner.sh` (Linux); g
    mode they are on the row).
 4. **Scan.** Reading a database takes from a few seconds to a minute or two, as its size.
 
-Until the first scan the window shows these steps below the toolbar and the environment, with **Try the examples**;
-the search and the filters come with the findings. To see it at
-work first, scan the `examples` folder beside the program: a Maven, a Gradle, an npm and a yarn project
+Until the first scan the window shows these steps below the toolbar and the environment; the search and the filters
+come with the findings. To see it at work first, scan the `examples` folder beside the program: a Maven, a Gradle, an npm and a yarn project
 declaring real packages at vulnerable versions (Log4Shell, Text4Shell, Spring4Shell…), what a scan finds listed in
 [examples/README.md](examples/README.md).
 
-![Before the first scan: the folder, the database and Scan, the three steps and Try the examples](docs/images/welcome.png)
+![Before the first scan: the folder, the database and Scan, and the three steps](docs/images/welcome.png)
 
 The table sorts by any column and filters as you type: on the first row **Search** (every word must match, across
 the columns and the aliases; Ctrl+F, Esc to clear); on the second the **Filters**: the **ecosystem**,

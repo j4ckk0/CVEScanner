@@ -58,7 +58,7 @@ class WindowWelcomeTest {
         Assumptions.assumeTrue(Boolean.getBoolean("cvescanner.windowTest"), "the window test runs with -Dcvescanner.windowTest=true");
         w = WindowDriver.start(settings, "--db", SAMPLES.resolve("db/advisory-database-main.zip").toString());
         w.named("welcome");
-        assertEquals(null, w.find(Component.class, k -> "tryExamples".equals(k.getName())), "no examples beside this program");
+        assertEquals(null, w.find(Component.class, k -> "tryExamples".equals(k.getName())), "no Try the examples: the examples folder is scanned as any other");
         assertEquals(null, w.find(Component.class, k -> "tabs".equals(k.getName())), "no table before a scan");
         assertEquals(null, w.find(Component.class, k -> "ecosystem".equals(k.getName())), "no filters before a scan");
         w.named("envCustomise");   // the environment, to choose before a scan
