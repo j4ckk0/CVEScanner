@@ -283,7 +283,10 @@ final class Toolbar {
         return collapsed && scanned;
     }
 
-    /** The rows shown: the folder's always; the others unless collapsed, the ignore file and the VEX documents in expert mode only. */
+    /**
+     * The rows shown: the folder's always; the others unless collapsed, the ignore file and the VEX documents in expert
+     * mode only. The one place the rows' visibility is set: the parts in them only say what a scan reads.
+     */
     void show(boolean scanned, boolean expert) {
         boolean hidden = settingsHidden(scanned);
         collapsible.forEach(c -> c.setVisible(!hidden));
