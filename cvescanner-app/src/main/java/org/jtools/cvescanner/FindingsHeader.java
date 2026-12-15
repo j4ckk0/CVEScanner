@@ -54,12 +54,12 @@ import org.jtools.cvescanner.i18n.I18n;
 import org.jtools.cvescanner.model.Finding;
 
 /**
- * A ▾ at the right of each header of the findings' table: a click on it lists the column's values, each to tick, as a
- * spreadsheet filters; a finding is shown when each filtered column's value of it is one ticked. The ▾ of a filtered
- * column is drawn in the accent colour. A click elsewhere on a header sorts by its column (Sorting), the arrow of the
- * look drawn beside its title.
+ * The headers of the findings' table: a ▾ at the right of each, a click on it listing the column's values, each to
+ * tick, as a spreadsheet filters; a finding is shown when each filtered column's value of it is one ticked. The ▾ of
+ * a filtered column is drawn in the accent colour. A click elsewhere on a header sorts by its column (Sorting), the
+ * arrow of the look drawn beside its title.
  */
-final class HeaderFilters {
+final class FindingsHeader {
 
     /** The table's own order, which a header click changes: the table sorts itself, without a RowSorter. */
     interface Sorting {
@@ -98,7 +98,7 @@ final class HeaderFilters {
      * @param changed run when the values ticked change
      * @param sorting the table's order, which a click on a header changes
      */
-    HeaderFilters(JTable table, IntFunction<Function<Finding, ?>> value, Supplier<List<Finding>> all, Function<Object, String> text,
+    FindingsHeader(JTable table, IntFunction<Function<Finding, ?>> value, Supplier<List<Finding>> all, Function<Object, String> text,
                   Runnable changed, Sorting sorting) {
         this.table = table;
         this.value = value;

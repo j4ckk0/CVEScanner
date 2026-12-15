@@ -49,7 +49,7 @@ import org.jtools.cvescanner.model.PackageSummary;
 
 /**
  * The findings grouped by package version (FindingGroups) as the window shows them: a package version's row in bold,
- * its ▸ opening its findings below it, its tick for Apply fixes; the ▾ filters of its headers (HeaderFilters); the row
+ * its ▸ opening its findings below it, its tick for Apply fixes; the ▾ filters of its headers (FindingsHeader); the row
  * selected, kept through a filter or a sort. What a finding's double-click means and the menus are TableActions'.
  */
 final class FindingsTable {
@@ -74,7 +74,7 @@ final class FindingsTable {
     private final FindingGroups groups = new FindingGroups(ticked, () -> onTicked.run());
     final ScrollingTable table = new ScrollingTable(groups);
     /** The ▾ in each header: the values to show, column by column; a click elsewhere on a header sorts. */
-    final HeaderFilters headerFilters;
+    final FindingsHeader header;
     /** Told whenever the values ticked in a header change. */
     Runnable onHeaderFilter = () -> { };
     /** Told of a double-click on a finding's row (a package version's opens or closes). */
@@ -130,8 +130,8 @@ final class FindingsTable {
         });
         bind(KeyEvent.VK_RIGHT, "open", true);
         bind(KeyEvent.VK_LEFT, "close", false);
-        headerFilters = new HeaderFilters(t, c -> groups.columns().get(c).filter(), () -> all, HeaderFilters::text,
-                () -> onHeaderFilter.run(), new HeaderFilters.Sorting() {
+        header = new FindingsHeader(t, c -> groups.columns().get(c).filter(), () -> all, FindingsHeader::text,
+                () -> onHeaderFilter.run(), new FindingsHeader.Sorting() {
                     public int column() { return groups.sortColumn(); }
                     public boolean ascending() { return groups.ascending(); }
                     public void sortBy(int column) { keepingSelection(() -> groups.sortBy(column)); }
@@ -289,7 +289,7 @@ final class FindingsTable {
      */
     void filter(FindingFilter facets, List<String> terms) {
         this.facets = facets;
-        var shown = all.stream().filter(f -> facets.test(f) && headerFilters.test(f) && matchesSearch(f, terms)).toList();
+        var shown = all.stream().filter(f -> facets.test(f) && header.test(f) && matchesSearch(f, terms)).toList();
         keepingSelection(() -> groups.show(shown, !terms.isEmpty()));
     }
 
@@ -299,7 +299,7 @@ final class FindingsTable {
         var sb = new StringBuilder(String.join(" ", f.aliases()));
         for (var c : groups.columns()) {
             Object v = c.filter() != null ? c.filter().apply(f) : null;
-            if (v != null) sb.append('\u0001').append(HeaderFilters.text(v));
+            if (v != null) sb.append('\u0001').append(FindingsHeader.text(v));
         }
         String hay = sb.toString().toLowerCase(Locale.ROOT);
         return terms.stream().allMatch(hay::contains);

@@ -178,7 +178,7 @@ final class MainWindow extends JFrame {
             rescore();
         });
         filterBar = new FilterBar(labels, opts.cveOnly, this::applyFilters);
-        filterBar.onClear(findings.headerFilters::clear);
+        filterBar.onClear(findings.header::clear);
         findings.onHeaderFilter = this::applyFilters;
         summaryBar = new SummaryBar(labels, filterBar::minSeverity, filterBar::minSeverityIndex);
         details = new DetailsPane(findings, tables, labels, new DetailsPane.Host() {
