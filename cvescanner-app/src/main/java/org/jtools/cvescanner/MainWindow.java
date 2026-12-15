@@ -56,7 +56,6 @@ import javax.swing.SwingUtilities;
 import org.jtools.cvescanner.cli.Options;
 import org.jtools.cvescanner.cvss.Environment;
 import org.jtools.cvescanner.engine.Engine;
-import org.jtools.cvescanner.analysis.AnalysisFile;
 import org.jtools.cvescanner.engine.ScanOptions;
 import org.jtools.cvescanner.i18n.I18n;
 import org.jtools.cvescanner.i18n.I18nLanguage;
@@ -135,7 +134,7 @@ final class MainWindow extends JFrame {
             public void show(ScanResult r) { showResult(r); }
         });
         databases = new DatabaseChoice(this, labels, settings, opts.dbFiles, opts.dbDir);
-        recentFolders = new RecentFolders(labels, settings, this::scanFolder);
+        recentFolders = new RecentFolders(labels, settings, this::open);
         ignoreActions = new IgnoreActions(this, labels, new IgnoreActions.Host() {
             public ScanResult result() { return result; }
             public Ignores.Split split() { return split; }
@@ -145,8 +144,8 @@ final class MainWindow extends JFrame {
             }
             public void say(Supplier<String> message) { status.say(message); }
             public Ignores carried() { return analysisActions.carried(); }
-        }, opts.ignoreChoice(), this::fieldPath);
-        vexDocuments = new VexDocuments(this, labels, settings, opts.vexFiles, this::fieldPath);
+        }, opts.ignoreChoice(), this::targetFolder);
+        vexDocuments = new VexDocuments(this, labels, settings, opts.vexFiles, this::targetFolder);
         fixActions = new FixActions(this, labels, tables, new FixActions.Host() {
             public ScanResult result() { return result; }
             public List<Finding> reported() { return split.active(); }
@@ -228,7 +227,7 @@ final class MainWindow extends JFrame {
         centreCards.add(centre, "results");
         add(centreCards, BorderLayout.CENTER);
         // a folder dropped on the window, or on the welcome, is scanned
-        var drop = new FolderDrop(this::scanFolder);
+        var drop = new FolderDrop(this::open);
         setTransferHandler(drop);
         welcome.component().setTransferHandler(drop);
         add(status.panel(), BorderLayout.SOUTH);
@@ -302,7 +301,7 @@ final class MainWindow extends JFrame {
         if (result == null || busy) return;
         boolean filesChanged = !Objects.equals(ignore, ignoreActions.choice()) || !vex.equals(vexDocuments.files());
         // an analysis from another computer and no database to re-check it against: shown as it is, not re-checked
-        boolean canScan = !(toolbar.analysisInField() && databases.files().isEmpty());
+        boolean canScan = !(toolbar.target() instanceof Target.Analysis && databases.files().isEmpty());
         if (filesChanged && canScan) startScan();
         else if (v4 != environmentBar.preferV4()) rescore();
     }
@@ -313,9 +312,9 @@ final class MainWindow extends JFrame {
         languageBox.setName("language");
     }
 
-    /** The folder field's path, for IgnoreActions and VexDocuments: made before the toolbar that holds their rows. */
-    private Path fieldPath() {
-        return toolbar.fieldPath();
+    /** Where the ignore file's and the VEX documents' choosers open (Target.folder): they are made before the toolbar. */
+    private Path targetFolder() {
+        return toolbar.target().folder();
     }
 
     /** Scan, in the toolbar and in the welcome, only once there is a folder to analyze and a database to read. */
@@ -331,13 +330,13 @@ final class MainWindow extends JFrame {
     }
 
     /**
-     * Scans this folder: one picked among the recent ones, dropped on the window. An analysis file is
-     * opened instead, as it was scanned.
+     * A path picked among the recent ones or dropped on the window, put in the folder field: a folder scanned, an
+     * analysis file opened as it was scanned.
      */
-    private void scanFolder(Path folder) {
+    private void open(Path path) {
         if (busy) return;
-        toolbar.setFieldPath(folder);
-        if (AnalysisFile.named(folder)) analysisActions.open(folder);
+        toolbar.setTarget(path);
+        if (toolbar.target() instanceof Target.Analysis a) analysisActions.open(a.file());
         else startScan();
     }
 
@@ -447,17 +446,22 @@ final class MainWindow extends JFrame {
     }
 
     // --------------------------------------------------------------------------------- scanning
+    /** Scan: the folder in the field scanned, or the analysis file in it re-checked. */
     private void startScan() {
-        Path dir = toolbar.fieldPath();
-        if (toolbar.analysisInField()) {
-            analysisActions.recheck(dir);
-            return;
+        switch (toolbar.target()) {
+            case Target.Analysis a -> analysisActions.recheck(a.file());
+            case Target.Folder f when Files.isDirectory(f.path()) -> scan(f.path());
+            case Target.Folder f -> notAFolder(f.path().toString());
+            case Target.Invalid i -> notAFolder(i.text());
         }
-        if (!Files.isDirectory(dir)) {
-            JOptionPane.showMessageDialog(this, SwingText.plain(I18n.text("scan.notAFolder", dir)), I18n.text("scan.notAFolder.title"),
-                    JOptionPane.WARNING_MESSAGE);
-            return;
-        }
+    }
+
+    private void notAFolder(String shown) {
+        JOptionPane.showMessageDialog(this, SwingText.plain(I18n.text("scan.notAFolder", shown)), I18n.text("scan.notAFolder.title"),
+                JOptionPane.WARNING_MESSAGE);
+    }
+
+    private void scan(Path dir) {
         recentFolders.scanned(dir);
         settings.set(Settings.LAST_FOLDER, dir.toAbsolutePath().normalize().toString());
         var dbFiles = databases.files();

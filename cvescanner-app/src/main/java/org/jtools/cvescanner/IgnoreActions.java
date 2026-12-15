@@ -68,7 +68,8 @@ final class IgnoreActions {
     private final Component owner;
     private final I18nLabels labels;
     private final Host host;
-    private final Supplier<Path> scanFolder;
+    /** Where the chooser opens when no file is chosen: the folder field's (Target.folder); null, its own default. */
+    private final Supplier<Path> startFolder;
     private final JTextField field = new JTextField(40);
     private final JButton ownButton = new JButton();
     /** The ignore file to read: null for the folder's own, Ignores.DISABLED for none (Engine.scan). */
@@ -78,12 +79,12 @@ final class IgnoreActions {
     /** The ignore file in use, the scan's or the one chosen since; read again after the window writes it. */
     private Ignores ignores = Ignores.NONE;
 
-    IgnoreActions(Component owner, I18nLabels labels, Host host, Path choice, Supplier<Path> scanFolder) {
+    IgnoreActions(Component owner, I18nLabels labels, Host host, Path choice, Supplier<Path> startFolder) {
         this.owner = owner;
         this.labels = labels;
         this.host = host;
         this.choice = choice;
-        this.scanFolder = scanFolder;
+        this.startFolder = startFolder;
         labels.on(this::updateField);
     }
 
@@ -130,8 +131,8 @@ final class IgnoreActions {
     }
 
     private void choose() {
-        Path start = choice != null && choice.getParent() != null ? choice.getParent() : scanFolder.get();
-        var chooser = new JFileChooser(start.toFile());
+        Path start = choice != null && choice.getParent() != null ? choice.getParent() : startFolder.get();
+        var chooser = new JFileChooser(start == null ? null : start.toFile());
         chooser.setDialogTitle(I18n.text("ignore.chooser.title"));
         chooser.setFileFilter(new FileNameExtensionFilter(I18n.text("ignore.chooser.filter"), "csv"));
         if (chooser.showOpenDialog(owner) == JFileChooser.APPROVE_OPTION) setChoice(chooser.getSelectedFile().toPath());

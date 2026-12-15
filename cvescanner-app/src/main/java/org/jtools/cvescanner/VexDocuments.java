@@ -50,7 +50,8 @@ final class VexDocuments {
     private final Component owner;
     private final I18nLabels labels;
     private final Settings settings;
-    private final Supplier<Path> scanFolder;
+    /** Where the chooser opens when no document is chosen: the folder field's (Target.folder); null, its own default. */
+    private final Supplier<Path> startFolder;
     private final JTextField field = new JTextField(40);
     private final JButton noneButton = new JButton();
     private final List<Path> files = new ArrayList<>();
@@ -59,11 +60,11 @@ final class VexDocuments {
     private boolean standard;
 
     /** @param given those the command line named (--vex), else the ones the settings keep */
-    VexDocuments(Component owner, I18nLabels labels, Settings settings, List<Path> given, Supplier<Path> scanFolder) {
+    VexDocuments(Component owner, I18nLabels labels, Settings settings, List<Path> given, Supplier<Path> startFolder) {
         this.owner = owner;
         this.labels = labels;
         this.settings = settings;
-        this.scanFolder = scanFolder;
+        this.startFolder = startFolder;
         if (!given.isEmpty()) files.addAll(given);
         else {
             String saved = settings.get(Settings.VEX_FILES, "");
@@ -117,8 +118,8 @@ final class VexDocuments {
     }
 
     private void choose() {
-        Path start = !files.isEmpty() && files.getFirst().getParent() != null ? files.getFirst().getParent() : scanFolder.get();
-        var chooser = new JFileChooser(start.toFile());
+        Path start = !files.isEmpty() && files.getFirst().getParent() != null ? files.getFirst().getParent() : startFolder.get();
+        var chooser = new JFileChooser(start == null ? null : start.toFile());
         chooser.setDialogTitle(I18n.text("vex.chooser.title"));
         chooser.setMultiSelectionEnabled(true);
         chooser.setFileFilter(new FileNameExtensionFilter(I18n.text("vex.chooser.filter"), "json"));

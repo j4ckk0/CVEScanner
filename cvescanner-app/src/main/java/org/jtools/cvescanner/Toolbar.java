@@ -43,7 +43,6 @@ import javax.swing.JPanel;
 import javax.swing.JTextField;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
-import org.jtools.cvescanner.analysis.AnalysisFile;
 import org.jtools.cvescanner.cli.Options;
 import org.jtools.cvescanner.i18n.I18n;
 import org.jtools.cvescanner.model.ScanMode;
@@ -70,7 +69,8 @@ final class Toolbar {
     private final Component owner;
     private final DatabaseChoice databases;
     private final JPanel rows = new JPanel(new GridBagLayout());
-    private final JTextField field = new JTextField(40);
+    /** The folder to scan, or an analysis file (Target). */
+    private final JTextField targetField = new JTextField(40);
     private final JButton scanButton = new JButton();
     private final JButton exportButton = new JButton();
     /** What a scan reads: source projects, or an installed product from its binaries. */
@@ -98,8 +98,8 @@ final class Toolbar {
         this.databases = databases;
         this.fixButton = fixButton;
         nameForTests();
-        field.setText(opts.fromAnalysis != null ? opts.fromAnalysis.toString() : startFolder(opts, settings).toString());
-        field.getDocument().addDocumentListener(new DocumentListener() {
+        targetField.setText(opts.fromAnalysis != null ? opts.fromAnalysis.toString() : startFolder(opts, settings).toString());
+        targetField.getDocument().addDocumentListener(new DocumentListener() {
             public void insertUpdate(DocumentEvent e) { host.fieldChanged(); }
             public void removeUpdate(DocumentEvent e) { host.fieldChanged(); }
             public void changedUpdate(DocumentEvent e) { host.fieldChanged(); }
@@ -124,7 +124,7 @@ final class Toolbar {
         c.fill = GridBagConstraints.HORIZONTAL;
         c.weightx = 1;
         var folder = new JPanel(new BorderLayout(4, 0));
-        folder.add(field, BorderLayout.CENTER);
+        folder.add(targetField, BorderLayout.CENTER);
         folder.add(recentFolders.button(), BorderLayout.EAST);
         rows.add(folder, c);
         c.fill = GridBagConstraints.NONE;
@@ -186,7 +186,7 @@ final class Toolbar {
     /** The components the window test (WindowDriver) looks up, by a name no language changes. */
     private void nameForTests() {
         scanButton.setName("scan");
-        field.setName("folder");
+        targetField.setName("folder");
         scanModeCombo.setName("scanMode");
         directOnlyBox.setName("directOnly");
         collapseButton.setName("collapseSettings");
@@ -215,29 +215,20 @@ final class Toolbar {
         return opts.scanDir.toAbsolutePath().normalize();
     }
 
-    /** The path in the folder field: a folder to scan, or an analysis file. */
-    Path fieldPath() {
-        return Path.of(field.getText().strip());
+    /** What the folder field names now. */
+    Target target() {
+        return Target.of(targetField.getText());
     }
 
-    void setFieldPath(Path p) {
-        field.setText(p.toString());
-    }
-
-    /** Whether the folder field names an analysis file (AnalysisFile) rather than a folder. */
-    boolean analysisInField() {
-        try {
-            return AnalysisFile.named(fieldPath());
-        } catch (InvalidPathException _) {
-            return false;
-        }
+    void setTarget(Path p) {
+        targetField.setText(p.toString());
     }
 
     private void chooseFolder() {
-        var chooser = new JFileChooser(field.getText());
+        var chooser = new JFileChooser(targetField.getText());
         chooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
         chooser.setDialogTitle(I18n.text("folder.chooser.title"));
-        if (chooser.showOpenDialog(owner) == JFileChooser.APPROVE_OPTION) field.setText(chooser.getSelectedFile().getAbsolutePath());
+        if (chooser.showOpenDialog(owner) == JFileChooser.APPROVE_OPTION) targetField.setText(chooser.getSelectedFile().getAbsolutePath());
     }
 
     // ------------------------------------------------------------------------------------ what a scan reads
@@ -255,15 +246,11 @@ final class Toolbar {
      * button saying why. Returns whether a scan is ready, busy or not.
      */
     boolean updateReady(boolean busy) {
-        boolean analysis = analysisInField();
-        boolean folder;
-        try {
-            folder = analysis ? Files.isRegularFile(fieldPath()) : !field.getText().isBlank() && Files.isDirectory(fieldPath());
-        } catch (InvalidPathException _) {
-            folder = false;
-        }
+        Target target = target();
+        boolean analysis = target instanceof Target.Analysis;
+        boolean folder = target.exists();
         boolean database = !databases.files().isEmpty();
-        field.putClientProperty("JComponent.outline", folder ? null : "error");
+        targetField.putClientProperty("JComponent.outline", folder ? null : "error");
         databases.outline(!database);
         boolean ready = folder && database;
         // an analysis file in the field: Scan matches its dependencies again, with the databases chosen here
