@@ -48,7 +48,7 @@ import org.junit.jupiter.api.io.TempDir;
 /**
  * An analysis made on another computer, in the window: opened as it was scanned with no database, Apply fixes off,
  * exported again from File ▸ Export analysis; re-checked by Scan against the database given. Only with
- * -Dcvescanner.windowTest=true, on a virtual display (scripts/window-check.sh).
+ * -Dcvescanner.windowTest=true, on a virtual display (scripts/ci.sh).
  */
 class WindowAnalysisTest {
 

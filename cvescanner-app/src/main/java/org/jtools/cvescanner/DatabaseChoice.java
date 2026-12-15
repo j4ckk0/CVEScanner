@@ -81,7 +81,10 @@ final class DatabaseChoice {
     /** Told when the zips ticked change. */
     private Runnable onChange = () -> { };
 
-    /** @param given the zips the command line named, --db-dir's among them; @param dbDir --db-dir, its zips never removed */
+    /**
+     * @param given the zips the command line named, --db-dir's among them
+     * @param dbDir --db-dir: its zips keep last time's ticks; the file chooser opens there until a zip is added
+     */
     DatabaseChoice(Component owner, I18nLabels labels, Settings settings, List<Path> given, Path dbDir) {
         this.owner = owner;
         this.labels = labels;

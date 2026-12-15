@@ -40,8 +40,8 @@ final class WrapLayout extends FlowLayout {
 
     /**
      * Laid out, then once more when its rows need another height than the one given at this width: a height the panels
-     * around worked out before it had a width (it is shown at last, after the window's first scan) would leave rows of
-     * empty space.
+     * around worked out before it had a width (the filters' row, shown only after the window's first scan) would leave
+     * rows of empty space.
      */
     @Override public void layoutContainer(Container target) {
         super.layoutContainer(target);

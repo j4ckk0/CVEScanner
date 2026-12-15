@@ -37,9 +37,9 @@ import java.util.ServiceLoader;
 /**
  * The texts a user reads, in the language in use or in one given: those of every jar there is, each providing its own
  * (I18nTexts), the same keys in each language. A report is written in a language of its own (findings.csv and
- * findings.json in English, whatever the window speaks). A text's arguments go in its {0}, {1}… as they are: no
- * MessageFormat, whose quoting would eat the apostrophes French is full of; a Phrase among them is said in the same
- * language.
+ * findings.json in English, whatever the window speaks). A text's arguments go in its {0}, {1}… as they are, a whole
+ * number as the language writes it: no MessageFormat, whose quoting would eat the apostrophes French is full of; a
+ * Phrase among them is said in the same language.
  */
 public final class I18n {
 

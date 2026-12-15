@@ -41,7 +41,7 @@ import org.junit.jupiter.api.io.TempDir;
 /**
  * The databases' list: the database folder's zips and those added, each listed once with a tick box; a scan reads the
  * ticked ones; what is unticked or added still so at the next start. Only with -Dcvescanner.windowTest=true, on a
- * virtual display (scripts/window-check.sh).
+ * virtual display (scripts/ci.sh).
  */
 class WindowDatabasesTest {
 

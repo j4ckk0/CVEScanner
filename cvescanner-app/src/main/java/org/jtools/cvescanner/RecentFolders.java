@@ -34,7 +34,10 @@ import javax.swing.JMenuItem;
 import javax.swing.JPopupMenu;
 import org.jtools.cvescanner.analysis.AnalysisFile;
 
-/** The folders scanned last, newest first, kept in the settings: a ▾ button beside the folder lists them to scan again. */
+/**
+ * The folders scanned last and the analysis files opened, newest first, kept in the settings: a ▾ button beside the
+ * folder lists them to scan or open again.
+ */
 final class RecentFolders {
 
     static final int KEPT = 8;

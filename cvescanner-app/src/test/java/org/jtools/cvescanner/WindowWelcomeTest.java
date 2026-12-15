@@ -37,7 +37,7 @@ import org.junit.jupiter.api.io.TempDir;
  * The window opened without a folder: the welcome below the toolbar and the environment; its Scan, then the findings
  * with the search and the filters, the settings collapsed until ▾ shows them again; the folder among the recent ones;
  * Scan greyed until a folder and a database are given. Only with -Dcvescanner.windowTest=true, on a virtual display
- * (scripts/window-check.sh).
+ * (scripts/ci.sh).
  */
 class WindowWelcomeTest {
 

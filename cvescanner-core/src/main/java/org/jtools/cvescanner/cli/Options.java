@@ -102,7 +102,7 @@ public final class Options {
     public boolean directOnly;
     /** --export-analysis FILE: the scan also written as an analysis file, to open on another computer; null for none. */
     public Path exportAnalysis;
-    /** --from-analysis FILE (or a DIR ending in .cvescan): an analysis made elsewhere, re-checked here, instead of a folder. */
+    /** --from-analysis FILE (or -d, or the folder argument, naming a .cvescan file): an analysis made elsewhere, instead of a folder. */
     public Path fromAnalysis;
     /** --as-scanned: the analysis's findings as that scan found them, no database read. */
     public boolean asScanned;
@@ -290,7 +290,7 @@ public final class Options {
         return noCache ? null : cacheDir;
     }
 
-    /** How Engine.scan runs, as the options set it. */
+    /** How Engine.scan, or Engine.recheck, runs, as the options set it. */
     public ScanOptions scanOptions() {
         return new ScanOptions(ignoreChoice(), mode(), dbMaxAgeDays, today, vexFiles, mavenRepository(), gradleCache(), cacheDir(), directOnly);
     }
@@ -299,7 +299,7 @@ public final class Options {
         return installed ? ScanMode.INSTALLED : ScanMode.SOURCES;
     }
 
-    /** The ignore file for Engine.scan: the one named, none (--no-ignore), or null for the folder's own. */
+    /** The ignore file a scan reads: the one named, none (--no-ignore), or null for the folder's own (an analysis's own entries). */
     public Path ignoreChoice() {
         return noIgnore ? Ignores.DISABLED : ignoreFile;
     }

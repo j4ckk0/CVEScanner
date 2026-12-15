@@ -42,8 +42,9 @@ import org.jtools.cvescanner.model.MatchBasis;
 
 /**
  * Which vulnerabilities affect a dependency, and which database says so. The sources in order: the advisories (GitHub,
- * OSV), exact by package; then NVD, for a component off-the-shelf; then the CVE List. A CVE a source has reported is
- * not reported again by the next, and within a source a CVE matched both by name and exactly is reported once, exactly.
+ * OSV), by package, or by artifactId for a jar without its group (Osv.byArtifactName); then NVD, for a component
+ * off-the-shelf; then the CVE List. A CVE a source has reported is not reported again by the next, and within a source
+ * a CVE matched both by name and exactly is reported once, exactly.
  */
 final class Matcher {
 

@@ -18,10 +18,12 @@
  * #L%
  */
 /**
- * CVEScanner's scan, with no window: the projects' dependencies (project), the vulnerability databases read from
- * their zips (db), the matching and the scan as a whole (engine), the CVSS scores for an environment (cvss), what a
- * scan finds (model), the findings an ignore file sets aside (ignore), the reports (report), the command line (cli)
- * and the languages (i18n). It needs nothing but the JDK.
+ * CVEScanner with no window: the projects' dependencies (project), the components off-the-shelf (cots), what an
+ * installed product ships (installed), the vulnerability databases read from their zips (db), the matching and the
+ * scan as a whole (engine), the CVSS scores for an environment (cvss), what a scan finds (model), the findings an
+ * ignore file sets aside (ignore), the fixes planned and run (fix), a scan kept in a file (analysis), the reports
+ * (report), the command line (cli), the languages (i18n), JSON read and written (json) and versions compared
+ * (version). It needs nothing but the JDK.
  */
 module org.jtools.cvescanner.core {
     requires java.xml;

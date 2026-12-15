@@ -408,7 +408,7 @@ final class FindingTables {
         return terms.stream().allMatch(hay::contains);
     }
 
-    /** Every word searched is in a column of the row, or in the extra text given (aliases, the reason set aside). */
+    /** Every word searched is in a column of the row, or in the extra text given (the reason a finding is set aside). */
     private static <M extends ListTableModel<?>> boolean matchesSearch(RowFilter.Entry<? extends M, ? extends Integer> e,
                                                                        List<String> terms, String extra) {
         if (terms.isEmpty()) return true;

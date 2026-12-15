@@ -40,8 +40,8 @@ import org.jtools.cvescanner.model.Unresolved;
 
 /**
  * The records of a scan as the analysis file's JSON writes them, and back: each as an object of its fields, an enum by
- * its name, a date as ISO writes it, a null as null. A phrase is its key and its arguments, each a number, a phrase or
- * a text, so that it is said in the language of wherever it is read.
+ * its name (an ecosystem by its id), a date as ISO writes it, a null as null. A phrase is its key and its arguments,
+ * each a number, a phrase or a text, so that it is said in the language of wherever it is read.
  */
 final class AnalysisJson {
     private AnalysisJson() {}

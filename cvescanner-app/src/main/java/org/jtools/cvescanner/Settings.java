@@ -63,7 +63,7 @@ final class Settings {
     static final String VEX_FILES = "vexFiles";
     /** "true" when a scan keeps the declared dependencies only (the toolbar's Direct dependencies only). */
     static final String DIRECT_ONLY = "directOnly";
-    /** The folders scanned last, newest first, separated by the system's path separator (RecentFolders). */
+    /** The folders scanned last and the analysis files opened, newest first, separated by the system's path separator (RecentFolders). */
     static final String RECENT_FOLDERS = "recentFolders";
     /** "true" when the window shows the expert's settings too: the ignore file, the VEX documents, the CVSS version (View ▸ Mode). */
     static final String EXPERT = "expert";
@@ -163,7 +163,7 @@ final class Settings {
         return values.getProperty(key, otherwise);
     }
 
-    /** Sets a value, and keeps it if the program's folder can be written in. */
+    /** Sets a value, and keeps it if the settings' folder can be written in. */
     void set(String key, String value) {
         values.setProperty(key, value);
         if (file == null) {

@@ -157,9 +157,10 @@ public final class Engine {
 
     /**
      * An analysis made on another computer (AnalysisFile) matched again against these databases: its dependencies as
-     * that computer read them, its unchecked ones, its warnings but its databases'. Its ignore entries apply, unless
-     * options name another ignore file (Ignores.DISABLED: none); its VEX statements apply, and those of the documents
-     * options name. With directOnly, the indirect dependencies of its projects are left out.
+     * that computer read them, its unchecked ones, its warnings but its databases' (and its ignore file's, when options
+     * name another). Its ignore entries apply, unless options name another ignore file (Ignores.DISABLED: none); its
+     * VEX statements apply, and those of the documents options name. With directOnly, the indirect dependencies of its
+     * projects are left out.
      */
     public static ScanResult recheck(ScanResult analysis, List<Path> dbFiles, ScanOptions options, ScanListener listener) throws IOException {
         boolean otherIgnores = options.ignoreFile() != null;

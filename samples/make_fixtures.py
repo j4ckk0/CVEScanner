@@ -8,6 +8,8 @@ Writes in OUTDIR:
   m2/        a local Maven repository, its poms only (--maven-repo)
   gradle-cache/  Gradle's cache, its poms only (--gradle-cache)    projects-gradle-lock/  a build with its lockfile
   python-projects/  requirements, Poetry, uv, Pipenv projects      db/pypi.zip  PyPI advisories
+  installed/  an installed product (--installed)                  db/examples.zip  the examples' advisories
+Not written here: vex/ and fix-tools/.
 The results expected are the golden files: cvescanner-core/src/test/resources/org/jtools/cvescanner/cli/golden/.
 """
 import io, json, os, sys, zipfile

@@ -32,8 +32,8 @@ import org.jtools.cvescanner.model.ScanListener;
 
 /**
  * The example projects (examples/README.md) stay readable as they are: every package they declare found, with its
- * version, none left unchecked, no file skipped. Scanned against a sample database: what they are vulnerable to is a
- * real database's business.
+ * version, none left unchecked, no file skipped; with the samples' databases made up for them, their vulnerable
+ * packages shown, and an ecosystem no database covers said.
  */
 class ExamplesTest {
 

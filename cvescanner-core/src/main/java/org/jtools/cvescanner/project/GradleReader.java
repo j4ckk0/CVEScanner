@@ -100,7 +100,10 @@ public final class GradleReader {
     }
 
 
-    /** A declaration of a build file: its version as written (null when none), its configuration, whether it is a platform. */
+    /**
+     * A declaration of a build file: its version as written (null when none), its configuration, the platform it is
+     * ("platform", "enforced"; null for none), whether it names a catalog's library.
+     */
     record Decl(String group, String artifact, String raw, String config, String platform, boolean catalogRef, List<String> exclusions) {
         String ga() { return group + ":" + artifact; }
     }

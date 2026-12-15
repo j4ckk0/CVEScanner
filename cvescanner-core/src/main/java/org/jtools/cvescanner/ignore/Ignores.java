@@ -36,7 +36,8 @@ import org.jtools.cvescanner.model.Finding;
 /**
  * The ignore file of a scan and its entries, and the statements of its VEX documents.
  *
- * @param file  where the entries are read from and written to; null when the scan ignores nothing (--no-ignore)
+ * @param file  where the entries are read from and written to; null when the scan ignores nothing (--no-ignore), or
+ *              for the entries of an analysis file, whose ignore file is on the other computer
  * @param shown the file as the reports and warnings name it: from the folder scanned when it is in it
  * @param read  whether the file was there and read: the reports speak of it only then
  * @param vex   what the VEX documents state; those saying a vulnerability does not apply set its findings aside

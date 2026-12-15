@@ -84,7 +84,7 @@ final class AppIcon {
         return image;
     }
 
-    /** A shield, flat at the top, its sides curving to a point at the bottom. */
+    /** A shield, its top rising to a point in the middle, its sides curving to a point at the bottom. */
     private static Path2D shield() {
         var path = new Path2D.Double();
         path.moveTo(128, 30);

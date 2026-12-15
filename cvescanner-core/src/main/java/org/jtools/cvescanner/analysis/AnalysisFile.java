@@ -144,7 +144,7 @@ public final class AnalysisFile {
      * The scan an analysis file holds, ScanResult.imported saying where from. Its ignore entries are kept, the file
      * they were read from not: it is on the other computer.
      *
-     * @throws IOException when it is not an analysis file, a later program's, or damaged; the message says which
+     * @throws IOException when it is not an analysis file, a later program's, too large or damaged; the message says which
      */
     public static ScanResult read(Path file) throws IOException {
         return read(file, MAX_SIZE);

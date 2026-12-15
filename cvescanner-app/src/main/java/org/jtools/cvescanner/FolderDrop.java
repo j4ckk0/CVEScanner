@@ -34,8 +34,8 @@ import javax.swing.TransferHandler;
 import org.jtools.cvescanner.analysis.AnalysisFile;
 
 /**
- * A folder dropped on the window: scanned. A file dropped stands for its folder. File managers give a file list, or on
- * Linux the text/uri-list of file: addresses.
+ * A folder dropped on the window: scanned. A file dropped stands for its folder; an analysis file is opened itself.
+ * File managers give a file list, or on Linux the text/uri-list of file: addresses.
  */
 final class FolderDrop extends TransferHandler {
 

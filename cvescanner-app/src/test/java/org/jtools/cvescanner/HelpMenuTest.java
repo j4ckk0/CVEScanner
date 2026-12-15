@@ -32,7 +32,10 @@ import javax.swing.JMenuItem;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/** The Help menu: the command line's options, the preferences, the program's licence and the runtime's, what the program is. */
+/**
+ * The Help menu: where to download the databases, the command line's options, the preferences, the program's licence
+ * and the runtime's, what the program is.
+ */
 class HelpMenuTest {
 
     @TempDir
