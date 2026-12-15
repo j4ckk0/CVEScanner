@@ -27,12 +27,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.util.List;
-import java.util.concurrent.ExecutionException;
 import java.util.function.Supplier;
 import javax.swing.JFileChooser;
 import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
-import javax.swing.SwingWorker;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import org.jtools.cvescanner.analysis.AnalysisFile;
 import org.jtools.cvescanner.cvss.Environment;
@@ -40,7 +38,6 @@ import org.jtools.cvescanner.engine.Engine;
 import org.jtools.cvescanner.engine.ScanOptions;
 import org.jtools.cvescanner.i18n.I18n;
 import org.jtools.cvescanner.ignore.Ignores;
-import org.jtools.cvescanner.model.ScanListener;
 import org.jtools.cvescanner.model.ScanResult;
 
 /**
@@ -56,17 +53,10 @@ final class AnalysisActions {
 
         boolean busy();
 
-        void busy(boolean on);
-
-        /** Shows the analysis opened or re-checked as a scan's result. */
-        void show(ScanResult r);
-
         /** The databases chosen and the scan options set, for a re-check. */
         List<Path> databases();
 
         ScanOptions options();
-
-        ScanListener listener();
 
         void say(Supplier<String> message);
 
@@ -84,14 +74,17 @@ final class AnalysisActions {
 
     private final Component owner;
     private final Host host;
+    private final ScanRun run;
     private final JMenuItem exportItem = new JMenuItem(), openItem = new JMenuItem();
     /** The analysis last read, as its file holds it, and that file. */
     private ScanResult opened;
     private Path openedFile;
 
-    AnalysisActions(Component owner, I18nLabels labels, Host host) {
+    /** @param run where the analysis opened or re-checked runs, and is shown as a scan's result */
+    AnalysisActions(Component owner, I18nLabels labels, Host host, ScanRun run) {
         this.owner = owner;
         this.host = host;
+        this.run = run;
         labels.menu(exportItem, "menu.file.exportAnalysis");
         labels.menu(openItem, "menu.file.openAnalysis");
         exportItem.setName("exportAnalysis");   // for the window test (WindowDriver)
@@ -124,44 +117,14 @@ final class AnalysisActions {
 
     /** Shows the analysis this file holds, as it was scanned: no database read. */
     void open(Path file) {
-        run(file, () -> read(file), "analysis.open.failed.title");
+        run.start(_ -> read(file), "analysis.open.failed.title");
     }
 
     /** The dependencies of the analysis this file holds, matched against the databases chosen here. */
     void recheck(Path file) {
         var databases = host.databases();
         var options = host.options();
-        var listener = host.listener();
-        run(file, () -> Engine.recheck(read(file), databases, options, listener), "scan.failed.title");
-    }
-
-    private interface Work {
-        ScanResult get() throws IOException;
-    }
-
-    private void run(Path file, Work work, String failedTitle) {
-        if (host.busy()) return;
-        host.busy(true);
-        new SwingWorker<ScanResult, Void>() {
-            @Override
-            protected ScanResult doInBackground() throws Exception {
-                return work.get();
-            }
-
-            @Override
-            protected void done() {
-                host.busy(false);
-                try {
-                    host.show(get());
-                } catch (ExecutionException e) {
-                    host.say(() -> I18n.text("scan.failed"));
-                    JOptionPane.showMessageDialog(owner, SwingText.plain(e.getCause().getMessage()), I18n.text(failedTitle),
-                            JOptionPane.ERROR_MESSAGE);
-                } catch (InterruptedException _) {
-                    Thread.currentThread().interrupt();
-                }
-            }
-        }.execute();
+        run.start(progress -> Engine.recheck(read(file), databases, options, progress), "scan.failed.title");
     }
 
     /** The analysis in this file, read anew: the file may have been replaced since. */

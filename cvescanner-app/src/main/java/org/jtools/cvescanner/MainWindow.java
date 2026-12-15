@@ -40,7 +40,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
-import java.util.concurrent.ExecutionException;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import javax.swing.BorderFactory;
@@ -65,7 +64,6 @@ import javax.swing.JTabbedPane;
 import javax.swing.JTextField;
 import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
-import javax.swing.SwingWorker;
 import org.jtools.cvescanner.cli.Options;
 import org.jtools.cvescanner.cvss.Environment;
 import org.jtools.cvescanner.engine.Engine;
@@ -78,7 +76,6 @@ import org.jtools.cvescanner.ignore.IgnoredFinding;
 import org.jtools.cvescanner.ignore.Ignores;
 import org.jtools.cvescanner.model.Finding;
 import org.jtools.cvescanner.model.PackageSummary;
-import org.jtools.cvescanner.model.ScanListener;
 import org.jtools.cvescanner.model.ScanMode;
 import org.jtools.cvescanner.model.ScanResult;
 import org.jtools.cvescanner.model.Scoring;
@@ -122,6 +119,7 @@ final class MainWindow extends JFrame {
     private final SummaryBar summaryBar;
     private final DetailsPane details;
     private final StatusLine status;
+    private final ScanRun scanRun;
     private final ViewMenu viewMenu;
     private final RecentFolders recentFolders;
     private WelcomePanel welcome;
@@ -164,6 +162,11 @@ final class MainWindow extends JFrame {
         updateTitle();
         dirField.setText(opts.fromAnalysis != null ? opts.fromAnalysis.toString() : startFolder(opts, settings).toString());
         status = new StatusLine(labels);
+        scanRun = new ScanRun(this, status, new ScanRun.Host() {
+            public boolean busy() { return busy; }
+            public void busy(boolean on) { setBusy(on); }
+            public void show(ScanResult r) { showResult(r); }
+        });
         databases = new DatabaseChoice(this, labels, settings, opts.dbFiles, opts.dbDir);
         recentFolders = new RecentFolders(labels, settings, this::scanFolder);
         ignoreActions = new IgnoreActions(this, labels, new IgnoreActions.Host() {
@@ -188,23 +191,14 @@ final class MainWindow extends JFrame {
         analysisActions = new AnalysisActions(this, labels, new AnalysisActions.Host() {
             public ScanResult result() { return result; }
             public boolean busy() { return busy; }
-            public void busy(boolean on) { setBusy(on); }
-            public void show(ScanResult r) {
-                var from = r.imported();
-                if (from != null) recentFolders.scanned(Path.of(from.file()));
-                // opened as it was scanned: scored as it was there; a re-check keeps the scoring chosen here
-                if (from != null && !from.rechecked() && from.environment() != null) environmentBar.use(from.environment(), from.preferV4());
-                showResult(r);
-            }
             public List<Path> databases() { return databases.files(); }
             public ScanOptions options() { return scanOptions(); }
-            public ScanListener listener() { return statusListener(); }
             public void say(Supplier<String> message) { status.say(message); }
             public Path reportsFolder() { return opts.outDir; }
             public Ignores ignores() { return ignoreActions.ignores(); }
             public Environment environment() { return environmentBar.environment(); }
             public boolean preferV4() { return environmentBar.preferV4(); }
-        });
+        }, scanRun);
         environmentBar = new EnvironmentBar(this, labels, settings, opts, () -> {
             updateSeverityHeader();
             rescore();
@@ -650,31 +644,9 @@ final class MainWindow extends JFrame {
         }
         recentFolders.scanned(dir);
         settings.set(Settings.LAST_FOLDER, dir.toAbsolutePath().normalize().toString());
-        setBusy(true);
         var dbFiles = databases.files();
         var options = scanOptions();
-        var listener = statusListener();
-        new SwingWorker<ScanResult, Void>() {
-            @Override
-            protected ScanResult doInBackground() throws Exception {
-                return Engine.scan(dir, dbFiles, options, listener);
-            }
-
-            @Override
-            protected void done() {
-                setBusy(false);
-                try {
-                    showResult(get());
-                } catch (ExecutionException e) {
-                    status.say(() -> I18n.text("scan.failed"));
-                    JOptionPane.showMessageDialog(MainWindow.this, SwingText.plain(e.getCause().getMessage()), I18n.text("scan.failed.title"),
-                            JOptionPane.ERROR_MESSAGE);
-                    status.tip(List.of());
-                } catch (InterruptedException _) {
-                    Thread.currentThread().interrupt();
-                }
-            }
-        }.execute();
+        scanRun.start(progress -> Engine.scan(dir, dbFiles, options, progress), "scan.failed.title");
     }
 
     /** What a scan reads, as the toolbar sets it: the Maven and Gradle caches the command line names, else the home folder's; none direct-only. */
@@ -682,14 +654,6 @@ final class MainWindow extends JFrame {
         boolean direct = directOnlyBox.isSelected();
         return new ScanOptions(ignoreActions.choice(), scanMode(), viewMenu.dbMaxAge(), LocalDate.now(), vexDocuments.filesForScan(),
                 direct ? null : opts.mavenRepositoryFound(), direct ? null : opts.gradleCacheFound(), opts.cacheDir(), direct);
-    }
-
-    /** A scan's progress, said on the status line while it runs. */
-    private ScanListener statusListener() {
-        return new ScanListener() {
-            public void status(String m) { SwingUtilities.invokeLater(() -> { if (busy) status.say(() -> m); }); }
-            public void progress(double f) { SwingUtilities.invokeLater(() -> { if (busy) status.progress(f); }); }
-        };
     }
 
     private void setBusy(boolean busy) {
@@ -703,6 +667,10 @@ final class MainWindow extends JFrame {
     }
 
     private void showResult(ScanResult r) {
+        var from = r.imported();
+        if (from != null) recentFolders.scanned(Path.of(from.file()));
+        // opened as it was scanned: scored as it was there; a re-check keeps the scoring chosen here
+        if (from != null && !from.rechecked() && from.environment() != null) environmentBar.use(from.environment(), from.preferV4());
         result = r;
         updateTitle();
         analysisActions.update();
@@ -723,7 +691,6 @@ final class MainWindow extends JFrame {
         int files = r.fileCounts().values().stream().mapToInt(Integer::intValue).sum();
         status.say(() -> {
             String scanned = I18n.text("scan.done", files, r.dependencies().size(), r.findings().size());
-            var from = r.imported();
             if (from != null)   // carried from another computer: which file, when it was exported, whether matched again here
                 scanned = I18n.text(from.rechecked() ? "scan.done.rechecked" : "scan.done.imported", Path.of(from.file()).getFileName(),
                         from.exportedAt() == null ? "?" : ScanResult.TIMESTAMP_UTC.format(from.exportedAt())) + "  ·  " + scanned;
