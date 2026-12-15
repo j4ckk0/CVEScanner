@@ -108,7 +108,7 @@ public final class Reports {
                 if (row.depth() != null) d.parents().forEach(p -> path.add(DependencyTree.shown(p)));
                 path.add(d.name() + " " + d.version());
                 Severity worst = own.stream().map(Finding::severity).max(Comparator.naturalOrder()).orElse(null);
-                sb.append(Stream.of(d.ecosystem().id(), d.name(), d.version(), d.file(), d.scope(),
+                sb.append(Stream.of(d.ecosystem().id(), d.name(), d.version(), d.file(), d.scope().label(),
                         row.depth() == null ? "" : String.valueOf(d.parents().size()), String.join(" > ", path), String.valueOf(own.size()),
                         worst == null ? "" : worst.name(), String.join(";", own.stream().map(Finding::id).distinct().sorted().toList()))
                         .map(Reports::cell).collect(Collectors.joining(","))).append('\n');
@@ -263,7 +263,7 @@ public final class Reports {
                 list.stream().sorted(Finding.ORDER).forEach(f -> sb.append("| %s | %s | %s | `%s` | %s | %s | %s | %s | %s | %s | %s |\n".formatted(
                         severity(f.severity(), language), scoreText(f.cvss(), f.score().version(), language),
                         scoreText(f.envScore(), null, language), code(f.pkg()), md(f.version()),
-                        md(f.scope()), link(f.id(), f.url()), f.basis().label(language), f.cves().isEmpty() ? "—" : md(f.cveText()),
+                        md(f.scope().label()), link(f.id(), f.url()), f.basis().label(language), f.cves().isEmpty() ? "—" : md(f.cveText()),
                         f.fixedIn().isEmpty() ? "—" : md(f.fixedIn()), md(shorten(f.summary(), 110)))));
                 sb.append('\n');
             });
@@ -351,7 +351,7 @@ public final class Reports {
             PackageSummary p = packages.get(List.of(f.ecosystem(), f.pkg(), f.version()));
             sb.append(Stream.of(f.pkg(), f.version(), p.vulnerabilities(), String.join(" ", f.cves()), f.severity(), f.cvss(),
                     f.envScore(), f.score().version(), f.fixedIn(), f.publishedDate(), f.summary(), f.id(), f.ecosystem().id(),
-                    p.upgradeTo(I18nLanguage.ENGLISH), f.basis().name(), f.scope(), f.folder(), f.file(),
+                    p.upgradeTo(I18nLanguage.ENGLISH), f.basis().name(), f.scope().label(), f.folder(), f.file(),
                     f.score().baseSeverity(), f.score().baseVector(), f.score().envVector(), env.name(I18nLanguage.ENGLISH),
                     f.approximate(), f.url()).map(Reports::cell).collect(Collectors.joining(","))).append('\n');
         }
@@ -448,7 +448,7 @@ public final class Reports {
         m.put("package", f.pkg());
         m.put("version", f.version());
         m.put("approximate", f.approximate());
-        m.put("scope", f.scope());
+        m.put("scope", f.scope().label());
         m.put("file", f.file());
         m.put("id", f.id());
         m.put("cves", f.cves());

@@ -44,6 +44,7 @@ import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 import org.xml.sax.SAXException;
 import org.xml.sax.helpers.DefaultHandler;
+import org.jtools.cvescanner.model.DependencyScope;
 import org.jtools.cvescanner.model.Ecosystem;
 
 public final class MavenReader {
@@ -154,7 +155,7 @@ public final class MavenReader {
                 if (v.contains("${") && transitive != null) v = transitive.model(pom).resolve(v);   // a parent's outside
                 if (v.contains("${")) col.miss(Ecosystem.MAVEN, name, raw, pom.path, Phrase.of("reason.unresolvedProperty"));
                 else if (v.startsWith("[") || v.startsWith("(")) col.miss(Ecosystem.MAVEN, name, raw, pom.path, Phrase.of("reason.versionRange"));
-                else col.add(Ecosystem.MAVEN, name, v, pom.path, scope, false);
+                else col.add(Ecosystem.MAVEN, name, v, pom.path, new DependencyScope.Direct(scope), false);
             }
             if (transitive != null) transitive.resolve(pom, col);
         }

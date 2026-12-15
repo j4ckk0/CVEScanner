@@ -56,7 +56,7 @@ class PythonProjectReaderTest {
 
     private static TreeSet<String> rows(DependencyCollector col) {
         var out = new TreeSet<String>();
-        for (Dependency d : col.deps) out.add(d.file() + " " + d.name() + " " + d.version() + (d.approximate() ? "≈" : "") + " " + d.scope());
+        for (Dependency d : col.deps) out.add(d.file() + " " + d.name() + " " + d.version() + (d.approximate() ? "≈" : "") + " " + d.scope().label());
         for (var u : col.unresolved) out.add(u.file() + " " + u.name() + " ! " + u.reason().key());
         return out;
     }

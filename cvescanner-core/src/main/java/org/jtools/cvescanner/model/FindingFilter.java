@@ -51,10 +51,10 @@ public record FindingFilter(Severity minSeverity, Set<Ecosystem> ecosystems, boo
         if (cveOnly && f.cves().isEmpty()) return false;
         if (hideNameMatches && f.basis().byName()) return false;
         if (hideApproximate && f.approximate()) return false;
-        if (hideTransitive && Dependency.isTransitive(f.scope())) return false;
+        if (hideTransitive && f.scope().transitive()) return false;
         if (searchWords.isEmpty()) return true;
         String text = String.join("\u0001", f.ecosystem().id(), f.pkg(), f.version(), f.id(), String.join(" ", f.cves()),
-                String.join(" ", f.aliases()), f.file(), f.scope(), f.summary()).toLowerCase(Locale.ROOT);
+                String.join(" ", f.aliases()), f.file(), f.scope().label(), f.summary()).toLowerCase(Locale.ROOT);
         return searchWords.stream().allMatch(text::contains);
     }
 

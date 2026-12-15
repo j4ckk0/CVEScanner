@@ -36,7 +36,7 @@ import org.jtools.cvescanner.i18n.Phrase;
  * CVSS data from the advisory; {@code score} the values computed by {@link Scoring} for the current environment.
  */
 public record Finding(Severity severity, Score score, Ecosystem ecosystem, String pkg, String version, boolean approximate,
-               String scope, String file, String id, List<String> cves, List<String> aliases, String fixedIn,
+               DependencyScope scope, String file, String id, List<String> cves, List<String> aliases, String fixedIn,
                String summary, String details, String published, String url, MatchBasis basis, Phrase basisNote,
                Rating rating) {
 

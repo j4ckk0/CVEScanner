@@ -37,6 +37,7 @@ import javax.swing.tree.TreeSelectionModel;
 import org.jtools.cvescanner.cvss.Severity;
 import org.jtools.cvescanner.i18n.I18n;
 import org.jtools.cvescanner.model.Dependency;
+import org.jtools.cvescanner.model.DependencyScope;
 import org.jtools.cvescanner.model.DependencyTree;
 import org.jtools.cvescanner.model.Ecosystem;
 import org.jtools.cvescanner.model.Finding;
@@ -103,7 +104,7 @@ final class DependencyTreeTab {
     /** "lodash 4.17.15 · direct · 2 findings": its scope without the Maven walk's "via", which the tree shows. */
     private static String text(DependencyEntry d) {
         Dependency dep = d.dependency();
-        String scope = dep.scope().replaceFirst(" via .*$", "");
+        String scope = (dep.scope() instanceof DependencyScope.Transitive t ? t.withoutVia() : dep.scope()).label();
         String text = dep.name() + " " + dep.version() + "  ·  " + scope;
         return d.findings().isEmpty() ? text : text + "  ·  " + I18n.text("tree.findings", d.findings().size());
     }
@@ -174,7 +175,7 @@ final class DependencyTreeTab {
 
     private static boolean kept(Dependency d, Ecosystem ecosystem, List<String> terms) {
         if (ecosystem != null && d.ecosystem() != ecosystem) return false;
-        String text = String.join("\u0001", d.name(), d.version(), d.scope(), d.file()).toLowerCase(Locale.ROOT);
+        String text = String.join("\u0001", d.name(), d.version(), d.scope().label(), d.file()).toLowerCase(Locale.ROOT);
         return terms.stream().allMatch(text::contains);
     }
 

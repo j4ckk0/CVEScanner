@@ -25,6 +25,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.function.Consumer;
 import org.jtools.cvescanner.i18n.Phrase;
+import org.jtools.cvescanner.model.DependencyScope;
 import org.jtools.cvescanner.model.Ecosystem;
 import org.jtools.cvescanner.project.DependencyCollector;
 import org.jtools.cvescanner.project.ProjectFiles;
@@ -47,7 +48,7 @@ public final class PythonReader {
                     else if (line.startsWith("Version:") && version == null) version = line.substring(8).strip();
                 }
                 if (name != null && version != null && !name.isEmpty() && !version.isEmpty())
-                    col.add(Ecosystem.PYPI, name, version, file, "installed", false);
+                    col.add(Ecosystem.PYPI, name, version, file, DependencyScope.INSTALLED, false);
             } catch (IOException | RuntimeException e) {
                 warn.accept(Phrase.of("warning.skipped", col.rel(file), e.getMessage()));
             }

@@ -45,6 +45,7 @@ import org.jtools.cvescanner.cvss.Severity;
 import org.jtools.cvescanner.i18n.Phrase;
 import org.jtools.cvescanner.ignore.IgnoreRule;
 import org.jtools.cvescanner.ignore.VexStatement;
+import org.jtools.cvescanner.model.DependencyScope;
 import org.jtools.cvescanner.model.Ecosystem;
 import org.jtools.cvescanner.model.Finding;
 import org.jtools.cvescanner.model.MatchBasis;
@@ -69,8 +70,9 @@ class HostileAdvisoryTest {
     private static Finding hostile() {
         Score score = new Score("3.1", BREAKOUT, 9.8, Severity.CRITICAL, BREAKOUT, 9.0);
         Rating rating = new Rating(Severity.CRITICAL, null, BREAKOUT, BREAKOUT + "4");
-        return new Finding(Severity.CRITICAL, score, Ecosystem.NPM, "pkg" + TAGS, "1.0" + TAGS, false, "direct" + TAGS,
-                "file" + TAGS, "GHSA" + BREAKOUT, List.of("CVE-1" + BREAKOUT, "CVE-2" + TAGS), List.of("alias" + TAGS),
+        return new Finding(Severity.CRITICAL, score, Ecosystem.NPM, "pkg" + TAGS, "1.0" + TAGS, false,
+                new DependencyScope.Direct("direct" + TAGS), "file" + TAGS, "GHSA" + BREAKOUT, List.of("CVE-1" + BREAKOUT, "CVE-2" + TAGS),
+                List.of("alias" + TAGS),
                 "2.0" + TAGS, "summary" + TAGS, "details" + TAGS + "\n\nmore" + TAGS, "2026-01-01" + TAGS,
                 "file:///etc/passwd", MatchBasis.ADVISORY, Phrase.of("match.note.name", "note" + TAGS), rating);
     }

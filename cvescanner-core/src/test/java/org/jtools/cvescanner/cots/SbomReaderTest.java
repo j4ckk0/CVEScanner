@@ -45,7 +45,7 @@ class SbomReaderTest {
         var col = new DependencyCollector(dir);
         SbomReader.scan(List.of(file), col, w -> warnings.add(w.text()));
         var found = new TreeSet<String>();
-        col.deps.forEach(d -> found.add(d.ecosystem() + " " + d.name() + " " + d.version() + " " + d.scope()));
+        col.deps.forEach(d -> found.add(d.ecosystem() + " " + d.name() + " " + d.version() + " " + d.scope().label()));
         col.unresolved.forEach(u -> found.add(u.ecosystem() + " " + u.name() + " unchecked"));
         return found;
     }

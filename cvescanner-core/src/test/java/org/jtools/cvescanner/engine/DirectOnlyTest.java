@@ -48,7 +48,7 @@ class DirectOnlyTest {
 
     private static TreeSet<String> rows(List<Dependency> deps) {
         var out = new TreeSet<String>();
-        for (Dependency d : deps) out.add(d.file() + " " + d.name() + " " + d.version() + " " + d.scope());
+        for (Dependency d : deps) out.add(d.file() + " " + d.name() + " " + d.version() + " " + d.scope().label());
         return out;
     }
 
@@ -62,6 +62,6 @@ class DirectOnlyTest {
         assertEquals(rows(full.dependencies().stream().filter(d -> !d.transitive()).toList()), rows(direct.dependencies()));
         assertTrue(direct.directOnly());
         assertFalse(direct.gradleLocked(), "no lockfile note: the report says direct only");
-        assertTrue(direct.findings().stream().noneMatch(f -> Dependency.isTransitive(f.scope())));
+        assertTrue(direct.findings().stream().noneMatch(f -> f.scope().transitive()));
     }
 }

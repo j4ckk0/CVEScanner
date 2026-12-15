@@ -37,6 +37,7 @@ import java.util.function.Consumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.jtools.cvescanner.i18n.Phrase;
+import org.jtools.cvescanner.model.DependencyScope;
 import org.jtools.cvescanner.model.Ecosystem;
 
 /**
@@ -124,13 +125,13 @@ public final class GradleReader {
         return v;
     }
 
-    private static void addDep(DependencyCollector col, String g, String a, String raw, Path path, String scope, Map<String, String> vars) {
+    private static void addDep(DependencyCollector col, String g, String a, String raw, Path path, String configuration, Map<String, String> vars) {
         String name = g + ":" + a;
         String v = resolve(raw, vars).replaceAll("!+$", "");
         if (v.contains("$")) col.miss(Ecosystem.MAVEN, name, raw, path, Phrase.of("reason.gradleVariable"));
         else if (v.contains("+") || v.startsWith("latest.") || v.startsWith("[") || v.startsWith("("))
             col.miss(Ecosystem.MAVEN, name, raw, path, Phrase.of("reason.dynamicVersion"));
-        else col.add(Ecosystem.MAVEN, name, v, path, scope, false);
+        else col.add(Ecosystem.MAVEN, name, v, path, new DependencyScope.Direct(configuration), false);
     }
 
     /**
@@ -225,9 +226,10 @@ public final class GradleReader {
         var inLock = new HashSet<String>();
         for (var l : lock) {
             if (!inLock.add(l.ga())) continue;
-            String scope = declared.contains(l.ga()) ? "direct" : l.testOnly() ? "transitive (test)" : "transitive";
+            boolean direct = declared.contains(l.ga());
             // a lockfile does not say what brings an entry: its parents not recorded
-            col.add(Ecosystem.MAVEN, l.ga(), l.version(), lockfile, scope, declared.contains(l.ga()) ? List.of() : null);
+            col.add(Ecosystem.MAVEN, l.ga(), l.version(), lockfile, DependencyScope.lockfile(direct, !direct && l.testOnly() ? "test" : null),
+                    direct ? List.of() : null);
         }
         for (Decl d : decls) {
             if (d.catalogRef() || inLock.contains(d.ga())) continue;
@@ -261,7 +263,7 @@ public final class GradleReader {
             if (!d.catalogRef()) {
                 if (d.raw() == null) {
                     if (v == null) col.miss(Ecosystem.MAVEN, d.ga(), "", file, Phrase.of("reason.platformVersion"));
-                    else col.add(Ecosystem.MAVEN, d.ga(), v, file, d.config(), false);
+                    else col.add(Ecosystem.MAVEN, d.ga(), v, file, new DependencyScope.Direct(d.config()), false);
                 } else addDep(col, d.group(), d.artifact(), d.raw(), file, d.config(), vars);
                 if (v != null) rowVersions.putIfAbsent(d.ga(), v);
             }
@@ -280,7 +282,7 @@ public final class GradleReader {
                     catalogVersions.merge(r.ga(), r.version(), GradleReader::higher);
                 continue;
             }
-            col.add(Ecosystem.MAVEN, r.ga(), r.version(), file, MavenTransitive.label(r.scope(), r.via()), r.path());
+            col.add(Ecosystem.MAVEN, r.ga(), r.version(), file, MavenTransitive.transitiveScope(r.scope(), r.via()), r.path());
         }
     }
 

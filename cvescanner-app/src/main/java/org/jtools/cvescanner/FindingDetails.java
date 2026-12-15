@@ -131,7 +131,7 @@ final class FindingDetails {
         row(match, "details.cve", f.cves().isEmpty() ? "—" : f.cves().stream()
                 .map(c -> link(nvdUrl(c), c)).collect(Collectors.joining(", ")));
         if (!f.aliases().isEmpty()) row(match, "details.aliases", SwingText.html(String.join(", ", f.aliases())));
-        row(match, "details.foundIn", SwingText.html(f.file()) + " · " + SwingText.html(f.scope()));
+        row(match, "details.foundIn", SwingText.html(f.file()) + " · " + SwingText.html(f.scope().label()));
         if (!f.published().isEmpty()) row(match, "details.published", SwingText.html(f.publishedDate()));
         row(match, f.basis() == MatchBasis.ADVISORY || f.basis() == MatchBasis.ADVISORY_NAME ? "details.advisory" : "details.cveRecord", link(f.url(), f.url()));
         card(sb, "details.card.match", table(match));

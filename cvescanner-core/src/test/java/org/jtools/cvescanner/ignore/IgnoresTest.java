@@ -39,6 +39,7 @@ import org.jtools.cvescanner.cvss.Severity;
 import org.jtools.cvescanner.i18n.I18n;
 import org.jtools.cvescanner.i18n.I18nLanguage;
 import org.jtools.cvescanner.i18n.Phrase;
+import org.jtools.cvescanner.model.DependencyScope;
 import org.jtools.cvescanner.model.Ecosystem;
 import org.jtools.cvescanner.model.Finding;
 import org.jtools.cvescanner.model.MatchBasis;
@@ -55,7 +56,7 @@ class IgnoresTest {
 
     static Finding finding(String pkg, String version, String id, List<String> cves, List<String> aliases) {
         return new Finding(Severity.HIGH, new Score(null, null, null, Severity.HIGH, null, null), Ecosystem.MAVEN, pkg, version, false,
-                "compile", "pom.xml", id, cves, aliases, "", "summary", "details", "", "https://example.org/" + id,
+                new DependencyScope.Direct("compile"), "pom.xml", id, cves, aliases, "", "summary", "details", "", "https://example.org/" + id,
                 MatchBasis.ADVISORY, Phrase.of("match.note.advisory"), new Rating(Severity.HIGH, null, null, null));
     }
 
@@ -171,11 +172,11 @@ class IgnoresTest {
     @Test
     void aPythonPackageIsNamedAsPep503NormalizesItAComponentByItsProductToo() {
         var python = new Finding(Severity.HIGH, new Score(null, null, null, Severity.HIGH, null, null), Ecosystem.PYPI, "Zope.Interface", "5.0",
-                false, "installed", "x", "PYSEC-1", List.of(), List.of(), "", "s", "d", "", "u", MatchBasis.ADVISORY,
+                false, DependencyScope.INSTALLED, "x", "PYSEC-1", List.of(), List.of(), "", "s", "d", "", "u", MatchBasis.ADVISORY,
                 Phrase.of("match.note.advisory"), new Rating(Severity.HIGH, null, null, null));
         assertTrue(rule("PYSEC-1", "zope-interface", "", null, 1).matches(python));
         var gdal = new Finding(Severity.HIGH, new Score(null, null, null, Severity.HIGH, null, null), Ecosystem.COTS, "osgeo:gdal", "3.4.1",
-                false, "inventory", "x", "CVE-1", List.of("CVE-1"), List.of(), "", "s", "d", "", "u", MatchBasis.CPE,
+                false, new DependencyScope.Direct("inventory"), "x", "CVE-1", List.of("CVE-1"), List.of(), "", "s", "d", "", "u", MatchBasis.CPE,
                 Phrase.of("match.note.advisory"), new Rating(Severity.HIGH, null, null, null));
         assertTrue(rule("CVE-1", "GDAL", "3.4.1", null, 1).matches(gdal), "a VEX document names it pkg:generic/gdal");
         assertFalse(rule("CVE-1", "ffmpeg", "", null, 1).matches(gdal));

@@ -23,6 +23,7 @@ package org.jtools.cvescanner.fix;
 import java.nio.file.Path;
 import java.util.LinkedHashSet;
 import java.util.List;
+import org.jtools.cvescanner.model.DependencyScope;
 import org.jtools.cvescanner.model.Ecosystem;
 import org.jtools.cvescanner.model.Finding;
 import org.jtools.cvescanner.model.PackageSummary;
@@ -36,7 +37,7 @@ import org.jtools.cvescanner.model.PackageSummary;
  */
 public record FixRequest(Ecosystem ecosystem, String pkg, String from, String to, List<Declaration> declarations) {
 
-    public record Declaration(Path file, String scope) {}
+    public record Declaration(Path file, DependencyScope scope) {}
 
     public FixRequest {
         declarations = List.copyOf(declarations);

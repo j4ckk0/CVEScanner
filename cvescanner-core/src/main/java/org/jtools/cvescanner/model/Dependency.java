@@ -30,29 +30,24 @@ import java.util.List;
  * @param parents the packages that bring it, from the declared one down to its parent, each "name@version": empty for
  *               a declared or installed package; null when its file does not record them (a Gradle lockfile)
  */
-public record Dependency(Ecosystem ecosystem, String name, String version, String file, String scope, boolean approximate,
+public record Dependency(Ecosystem ecosystem, String name, String version, String file, DependencyScope scope, boolean approximate,
                          String bundle, List<String> parents) {
 
     public Dependency {
         if (parents != null) parents = List.copyOf(parents);
     }
 
-    public Dependency(Ecosystem ecosystem, String name, String version, String file, String scope, boolean approximate, String bundle) {
+    public Dependency(Ecosystem ecosystem, String name, String version, String file, DependencyScope scope, boolean approximate, String bundle) {
         this(ecosystem, name, version, file, scope, approximate, bundle, List.of());
     }
 
-    public Dependency(Ecosystem ecosystem, String name, String version, String file, String scope, boolean approximate) {
+    public Dependency(Ecosystem ecosystem, String name, String version, String file, DependencyScope scope, boolean approximate) {
         this(ecosystem, name, version, file, scope, approximate, null);
     }
 
     /** Whether another package brings it: not declared by the project itself. */
     public boolean transitive() {
-        return isTransitive(scope);
-    }
-
-    /** Whether a dependency of this scope is brought by another package: "transitive", "transitive (test) via g:a". */
-    public static boolean isTransitive(String scope) {
-        return scope.startsWith("transitive");
+        return scope.transitive();
     }
 
     /** Whether this OSGi name is of that group's artifact: the group itself, or under it (org.apache.logging.log4j.core). */

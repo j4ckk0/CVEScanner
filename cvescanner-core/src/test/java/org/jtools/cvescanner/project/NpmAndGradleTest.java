@@ -75,7 +75,7 @@ class NpmAndGradleTest {
         var collector = new DependencyCollector(dir);
         NpmReader.scan(List.of(dir.resolve("package.json")), dir, collector, warning -> { });
         Map<String, String> scopes = new TreeMap<>();
-        collector.deps.forEach(d -> scopes.put(d.name() + "@" + d.version(), d.scope()));
+        collector.deps.forEach(d -> scopes.put(d.name() + "@" + d.version(), d.scope().label()));
         assertEquals(Map.of("async@2.6.3", "direct", "lodash@4.17.11", "direct", "lodash@4.17.15", "transitive"), scopes);
     }
 
@@ -87,7 +87,7 @@ class NpmAndGradleTest {
         NpmReader.scan(List.of(dir.resolve("package.json")), dir, collector, warning -> { });
         Map<String, String> out = new TreeMap<>();
         collector.deps.forEach(d -> out.put(d.name() + "@" + d.version(),
-                d.scope() + " " + (d.parents() == null ? "?" : String.join(" > ", d.parents()))));
+                d.scope().label() + " " + (d.parents() == null ? "?" : String.join(" > ", d.parents()))));
         return out;
     }
 
@@ -292,7 +292,7 @@ class NpmAndGradleTest {
         NpmReader.scan(List.of(dir.resolve("package.json"), dir.resolve("packages/a/package.json")), dir, collector, warning -> { });
         Map<String, String> out = new TreeMap<>();
         collector.deps.forEach(d -> out.put(d.name() + "@" + d.version(),
-                d.scope() + " " + (d.parents() == null ? "?" : String.join(" > ", d.parents()))));
+                d.scope().label() + " " + (d.parents() == null ? "?" : String.join(" > ", d.parents()))));
         return out;
     }
 

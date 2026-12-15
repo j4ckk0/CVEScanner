@@ -46,7 +46,7 @@ class ManifestReaderTest {
         else if (fileName.equals("vcpkg.json")) ManifestReader.scan(none, one, none, col, w -> { throw new AssertionError(w.text()); });
         else ManifestReader.scan(none, none, one, col, w -> { throw new AssertionError(w.text()); });
         var found = new TreeSet<String>();
-        col.deps.forEach(d -> found.add(d.name() + " " + d.version() + (d.approximate() ? " ≈" : "") + " " + d.scope()));
+        col.deps.forEach(d -> found.add(d.name() + " " + d.version() + (d.approximate() ? " ≈" : "") + " " + d.scope().label()));
         col.unresolved.forEach(u -> found.add(u.name() + (u.declared().isEmpty() ? "" : " " + u.declared()) + " unchecked: " + u.reason().key()));
         return found;
     }

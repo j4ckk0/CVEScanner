@@ -37,7 +37,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import org.jtools.cvescanner.i18n.Phrase;
 import org.jtools.cvescanner.json.Json;
-import org.jtools.cvescanner.model.Dependency;
+import org.jtools.cvescanner.model.DependencyScope;
 import org.jtools.cvescanner.model.Ecosystem;
 import org.jtools.cvescanner.project.MavenReader;
 import org.jtools.cvescanner.project.NpmReader;
@@ -105,7 +105,7 @@ public final class FixPlanner {
     FixPlan plan(FixRequest r) {
         if (r.to() == null || r.to().isEmpty()) return FixPlan.not(r, Phrase.of("fix.reason.noFix"));
         if (r.ecosystem() == Ecosystem.COTS) return FixPlan.not(r, Phrase.of("fix.reason.cots"));
-        if (r.declarations().stream().anyMatch(d -> d.scope().equals("installed"))) return FixPlan.not(r, Phrase.of("fix.reason.installed"));
+        if (r.declarations().stream().anyMatch(d -> d.scope() instanceof DependencyScope.Installed)) return FixPlan.not(r, Phrase.of("fix.reason.installed"));
         if (r.ecosystem() == Ecosystem.PYPI) return FixPlan.not(r, Phrase.of("fix.reason.pypi"));
         if (r.declarations().isEmpty()) return FixPlan.not(r, Phrase.of("fix.reason.notDeclared"));
         if (!SAFE_VERSION.matcher(r.to()).matches() || !(r.ecosystem() == Ecosystem.NPM ? SAFE_NPM_NAME : SAFE_MAVEN_NAME).matcher(r.pkg()).matches())
@@ -126,21 +126,20 @@ public final class FixPlanner {
         // per declaration: a declared one upgraded where written; a transitive Maven one follows a declared pom of its
         // chain (a parent managing it, the module itself) or of the sibling it comes through, else is pinned in its
         // topmost pom's dependencyManagement; a transitive Gradle one is left (a constraint to write by hand)
-        var declared = r.declarations().stream().filter(d -> !Dependency.isTransitive(d.scope())).toList();
+        var declared = r.declarations().stream().filter(d -> !d.scope().transitive()).toList();
         var declaredPoms = new java.util.HashSet<Path>();
         for (var d : declared) if (d.file().getFileName().toString().equals("pom.xml")) declaredPoms.add(d.file().toAbsolutePath().normalize());
         var pins = new LinkedHashMap<Path, List<FixRequest.Declaration>>();
         boolean governed = false, gradleLeft = false;
         for (var d : r.declarations()) {
-            if (!Dependency.isTransitive(d.scope())) continue;
+            if (!(d.scope() instanceof DependencyScope.Transitive transitive)) continue;
             if (!d.file().getFileName().toString().equals("pom.xml")) {
                 gradleLeft = true;
                 continue;
             }
             var chain = poms().chain(d.file());
             // governed: a declared pom of its chain, or the sibling module it comes through ("transitive via g:b"), upgraded
-            int via = d.scope().indexOf(" via ");
-            String[] through = via < 0 ? new String[0] : d.scope().substring(via + 5).strip().split(":");
+            String[] through = transitive.via() == null ? new String[0] : transitive.via().strip().split(":");
             var sibling = through.length == 2 ? poms().module(through[0], through[1]) : Optional.<Path>empty();
             boolean bySibling = sibling.isPresent() && poms().chain(sibling.get()).stream().anyMatch(declaredPoms::contains);
             if (bySibling || chain.stream().anyMatch(declaredPoms::contains)) governed = true;
@@ -176,7 +175,8 @@ public final class FixPlanner {
                 Path lockfile = name.endsWith(".lockfile") ? d.file() : null;
                 Path buildFile = lockfile == null ? d.file() : buildFileFor(lockfile);
                 if (buildFile == null) return FixPlan.not(r, Phrase.of("fix.reason.versionNotFound", rel(d.file())));
-                Step.TextEdit edit = GradleEdit.of(buildFile, lockfile == null ? d.scope() : "implementation", group, artifact, r.from(), r.to());
+                String configuration = lockfile == null && d.scope() instanceof DependencyScope.Direct direct ? direct.as() : "implementation";
+                Step.TextEdit edit = GradleEdit.of(buildFile, configuration, group, artifact, r.from(), r.to());
                 if (edit == null) return FixPlan.not(r, Phrase.of("fix.reason.versionNotFound", rel(buildFile)));
                 if (!edit.before().contains(r.pkg())) shared(r, edit.file() + " " + edit.before());
                 Path project = gradleProject(buildFile);
@@ -279,11 +279,12 @@ public final class FixPlanner {
         String projectNode = null;
         // a folder declaring the package upgrades it there; a folder having it only through others overrides it
         var declaredIn = new HashSet<Path>();
-        for (var d : r.declarations()) if (!Dependency.isTransitive(d.scope())) declaredIn.add(d.file().getParent());
+        for (var d : r.declarations()) if (!d.scope().transitive()) declaredIn.add(d.file().getParent());
         for (var d : r.declarations()) {
-            if (d.scope().equals("peerDependencies")) return FixPlan.not(r, Phrase.of("fix.reason.peer"));
+            if (d.scope() instanceof DependencyScope.Direct direct && direct.as().equals("peerDependencies"))
+                return FixPlan.not(r, Phrase.of("fix.reason.peer"));
             Path dir = d.file().getParent();
-            if (Dependency.isTransitive(d.scope())) {
+            if (d.scope().transitive()) {
                 if (declaredIn.contains(dir) || steps.containsKey(dir)) continue;
                 var override = override(r, d.file(), pinned);
                 if (override.notApplicable() != null) return FixPlan.not(r, override.notApplicable());

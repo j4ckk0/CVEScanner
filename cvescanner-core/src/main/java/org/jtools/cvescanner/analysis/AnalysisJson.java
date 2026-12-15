@@ -28,6 +28,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Predicate;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.jtools.cvescanner.cvss.Rating;
 import org.jtools.cvescanner.cvss.Score;
 import org.jtools.cvescanner.cvss.Severity;
@@ -36,6 +38,7 @@ import org.jtools.cvescanner.ignore.IgnoreRule;
 import org.jtools.cvescanner.ignore.VexStatement;
 import org.jtools.cvescanner.json.Json;
 import org.jtools.cvescanner.model.Dependency;
+import org.jtools.cvescanner.model.DependencyScope;
 import org.jtools.cvescanner.model.Ecosystem;
 import org.jtools.cvescanner.model.Finding;
 import org.jtools.cvescanner.model.MatchBasis;
@@ -62,7 +65,7 @@ final class AnalysisJson {
         m.put("name", d.name());
         m.put("version", d.version());
         m.put("file", d.file());
-        m.put("scope", d.scope());
+        scope(m, d.scope());
         m.put("approximate", d.approximate());
         m.put("bundle", d.bundle());
         m.put("parents", d.parents());   // null when its file does not record them, not the same as none
@@ -71,7 +74,7 @@ final class AnalysisJson {
 
     static Dependency dependency(Object o) {
         var m = Json.obj(o);
-        return new Dependency(ecosystem(m), required(m, "name"), required(m, "version"), required(m, "file"), required(m, "scope"),
+        return new Dependency(ecosystem(m), required(m, "name"), required(m, "version"), required(m, "file"), scope(m),
                 flag(m, "approximate"), text(m, "bundle"), m.get("parents") == null ? null : texts(m, "parents"));
     }
 
@@ -109,7 +112,7 @@ final class AnalysisJson {
         m.put("package", f.pkg());
         m.put("version", f.version());
         m.put("approximate", f.approximate());
-        m.put("scope", f.scope());
+        scope(m, f.scope());
         m.put("file", f.file());
         m.put("id", f.id());
         m.put("cves", f.cves());
@@ -144,10 +147,59 @@ final class AnalysisJson {
         Severity severity = severity(m, "severity");
         if (severity == null) throw new Malformed("a finding without its severity");
         return new Finding(severity, score, ecosystem(m), required(m, "package"), required(m, "version"), flag(m, "approximate"),
-                required(m, "scope"), required(m, "file"), required(m, "id"), texts(m, "cves"), texts(m, "aliases"), text(m, "fixedIn"),
+                scope(m), required(m, "file"), required(m, "id"), texts(m, "cves"), texts(m, "aliases"), text(m, "fixedIn"),
                 text(m, "summary"), text(m, "details"), text(m, "published"), text(m, "url"),
                 basis == null ? null : enumOf(MatchBasis.class, basis), m.get("basisNote") == null ? null : phrase(m.get("basisNote")), rating);
     }
+
+    // ------------------------------------------------------------------------------------------------- scopes
+    /** A scope as its label, which 1.9 to 1.11 read, and as its parts, which this program reads. */
+    private static void scope(Map<String, Object> m, DependencyScope scope) {
+        m.put("scope", scope.label());
+        var parts = new LinkedHashMap<String, Object>();
+        switch (scope) {
+            case DependencyScope.Direct d -> {
+                parts.put("kind", "direct");
+                parts.put("as", d.as());
+                parts.put("qualifier", d.qualifier());
+            }
+            case DependencyScope.Transitive t -> {
+                parts.put("kind", "transitive");
+                parts.put("qualifier", t.qualifier());
+                parts.put("via", t.via());
+            }
+            case DependencyScope.Installed _ -> parts.put("kind", "installed");
+        }
+        m.put("scopeParts", parts);
+    }
+
+    private static DependencyScope scope(Map<String, Object> m) {
+        if (m.get("scopeParts") == null) return scopeFromLabel(required(m, "scope"));
+        var parts = Json.obj(m.get("scopeParts"));
+        return switch (required(parts, "kind")) {
+            case "direct" -> new DependencyScope.Direct(required(parts, "as"), text(parts, "qualifier"));
+            case "transitive" -> new DependencyScope.Transitive(text(parts, "qualifier"), text(parts, "via"));
+            case "installed" -> DependencyScope.INSTALLED;
+            default -> throw new Malformed("a scope of an unknown kind");
+        };
+    }
+
+    /**
+     * The scope of a file written by 1.9 to 1.11, which kept only its label: read back as those versions wrote it.
+     * The one place a scope is read from its label.
+     */
+    static DependencyScope scopeFromLabel(String label) {
+        if (label.equals("installed")) return DependencyScope.INSTALLED;
+        Matcher transitive = TRANSITIVE.matcher(label);
+        if (transitive.matches()) return new DependencyScope.Transitive(transitive.group(1), transitive.group(2));
+        Matcher qualified = QUALIFIED.matcher(label);
+        return qualified.matches() ? new DependencyScope.Direct(qualified.group(1), qualified.group(2)) : new DependencyScope.Direct(label);
+    }
+
+    /** "transitive", "transitive (test)", "transitive via g:a": any other label, even one starting so, is a file's word. */
+    private static final Pattern TRANSITIVE = Pattern.compile("transitive(?: \\(([^()]+)\\))?(?: via (.+))?");
+    /** "direct (dev)": a file's word and what it adds. */
+    private static final Pattern QUALIFIED = Pattern.compile("(.+) \\(([^()]+)\\)");
 
     // ------------------------------------------------------------------------------------- ignore file, VEX
     static Map<String, Object> rule(IgnoreRule r) {

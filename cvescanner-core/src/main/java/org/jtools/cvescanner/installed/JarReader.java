@@ -38,6 +38,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import org.jtools.cvescanner.i18n.Phrase;
 import org.jtools.cvescanner.model.Dependency;
+import org.jtools.cvescanner.model.DependencyScope;
 import org.jtools.cvescanner.model.Ecosystem;
 import org.jtools.cvescanner.project.DependencyCollector;
 
@@ -84,7 +85,7 @@ public final class JarReader {
                 p.load(new StringReader(new String(small(zip), StandardCharsets.ISO_8859_1)));
                 String g = p.getProperty("groupId"), a = p.getProperty("artifactId"), v = p.getProperty("version");
                 if (g != null && a != null && v != null && !g.isBlank() && !a.isBlank() && !v.isBlank()) {
-                    col.add(Ecosystem.MAVEN, g.strip() + ":" + a.strip(), v.strip(), shown, "installed", false);
+                    col.add(Ecosystem.MAVEN, g.strip() + ":" + a.strip(), v.strip(), shown, DependencyScope.INSTALLED, false);
                     coordinates = true;
                 }
             } else if (n.equals("META-INF/MANIFEST.MF")) {
@@ -129,7 +130,7 @@ public final class JarReader {
                     version, shown, Phrase.of("reason.jarNoCoordinates"));
             return;
         }
-        col.add(new Dependency(Ecosystem.MAVEN, artifact, version.strip(), shown, "installed", false,
+        col.add(new Dependency(Ecosystem.MAVEN, artifact, version.strip(), shown, DependencyScope.INSTALLED, false,
                 symbolic == null || symbolic.isEmpty() ? null : symbolic));
     }
 

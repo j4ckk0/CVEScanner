@@ -30,6 +30,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import org.jtools.cvescanner.i18n.Phrase;
+import org.jtools.cvescanner.model.DependencyScope;
 import org.jtools.cvescanner.model.Ecosystem;
 
 /**
@@ -131,7 +132,7 @@ final class MavenTransitive {
             }
         }
         for (Node n : found.values())
-            col.add(Ecosystem.MAVEN, n.group() + ":" + n.artifact(), n.version(), pom.path, label(n.scope(), n.via()), n.path());
+            col.add(Ecosystem.MAVEN, n.group() + ":" + n.artifact(), n.version(), pom.path, transitiveScope(n.scope(), n.via()), n.path());
     }
 
     static int rank(String scope) {
@@ -179,8 +180,8 @@ final class MavenTransitive {
         };
     }
 
-    /** As the tables show it: "transitive via g:a", its scope said when not compile. */
-    static String label(String scope, String via) {
-        return (scope.equals("compile") ? "transitive" : "transitive (" + scope + ")") + " via " + via;
+    /** The scope of a dependency the walk reached by this declaration: "transitive via g:a", its Maven scope said when not compile. */
+    static DependencyScope transitiveScope(String scope, String via) {
+        return new DependencyScope.Transitive(scope.equals("compile") ? null : scope, via);
     }
 }

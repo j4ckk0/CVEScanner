@@ -114,12 +114,12 @@ public record DependencyTree(String file, List<Node> roots, List<Dependency> unr
     public static Map<String, List<Finding>> findingsBy(List<Finding> findings) {
         var out = new HashMap<String, List<Finding>>();
         for (Finding f : findings)
-            out.computeIfAbsent(key(f.ecosystem(), f.pkg(), f.version(), f.file(), f.scope()), _ -> new ArrayList<>()).add(f);
+            out.computeIfAbsent(key(f.ecosystem(), f.pkg(), f.version(), f.file(), f.scope().label()), _ -> new ArrayList<>()).add(f);
         return out;
     }
 
     public static String key(Dependency d) {
-        return key(d.ecosystem(), d.name(), d.version(), d.file(), d.scope());
+        return key(d.ecosystem(), d.name(), d.version(), d.file(), d.scope().label());
     }
 
     private static String key(Ecosystem e, String name, String version, String file, String scope) {

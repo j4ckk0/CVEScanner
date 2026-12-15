@@ -103,7 +103,7 @@ class RecheckTest {
         var again = Engine.recheck(analysis, List.of(GHSA), options(null, 0, TODAY, true), QUIET);
         assertTrue(again.dependencies().stream().noneMatch(Dependency::transitive));
         assertTrue(again.directOnly());
-        assertTrue(again.findings().stream().noneMatch(f -> Dependency.isTransitive(f.scope())));
+        assertTrue(again.findings().stream().noneMatch(f -> f.scope().transitive()));
     }
 
     @Test

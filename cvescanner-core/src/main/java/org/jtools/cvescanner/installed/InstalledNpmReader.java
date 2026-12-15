@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.function.Consumer;
 import org.jtools.cvescanner.i18n.Phrase;
 import org.jtools.cvescanner.json.Json;
+import org.jtools.cvescanner.model.DependencyScope;
 import org.jtools.cvescanner.model.Ecosystem;
 import org.jtools.cvescanner.project.DependencyCollector;
 import org.jtools.cvescanner.project.ProjectFiles;
@@ -44,7 +45,7 @@ public final class InstalledNpmReader {
                 var json = Json.obj(Json.parse(ProjectFiles.readText(file)));
                 String name = Json.str(json, "name"), version = Json.str(json, "version");
                 if (name != null && version != null && !name.isBlank() && !version.isBlank())
-                    col.add(Ecosystem.NPM, name.strip(), version.strip(), file, "installed", false);
+                    col.add(Ecosystem.NPM, name.strip(), version.strip(), file, DependencyScope.INSTALLED, false);
             } catch (IOException | RuntimeException e) {
                 warn.accept(Phrase.of("warning.skipped", col.rel(file), e.getMessage()));
             }

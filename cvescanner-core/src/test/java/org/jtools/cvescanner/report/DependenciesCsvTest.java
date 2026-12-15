@@ -28,6 +28,7 @@ import org.jtools.cvescanner.cvss.Score;
 import org.jtools.cvescanner.cvss.Severity;
 import org.jtools.cvescanner.i18n.Phrase;
 import org.jtools.cvescanner.model.Dependency;
+import org.jtools.cvescanner.model.DependencyScope;
 import org.jtools.cvescanner.model.Ecosystem;
 import org.jtools.cvescanner.model.Finding;
 import org.jtools.cvescanner.model.MatchBasis;
@@ -35,25 +36,25 @@ import org.junit.jupiter.api.Test;
 
 class DependenciesCsvTest {
 
-    private static Dependency dep(String name, String version, String file, String scope, List<String> parents) {
+    private static Dependency dep(String name, String version, String file, DependencyScope scope, List<String> parents) {
         return new Dependency(Ecosystem.NPM, name, version, file, scope, false, null, parents);
     }
 
     private static Finding finding(String name, String version, String file, Severity severity, String id) {
         return new Finding(severity, new Score(null, null, null, severity, null, null), Ecosystem.NPM, name, version, false,
-                "transitive", file, id, List.of(), List.of(), "", "summary", "details", "", "https://example.org/" + id,
+                new DependencyScope.Transitive(null, null), file, id, List.of(), List.of(), "", "summary", "details", "", "https://example.org/" + id,
                 MatchBasis.ADVISORY, Phrase.of("match.note.advisory"), new Rating(severity, null, null, null));
     }
 
     @Test
     void eachDependencyFollowedByWhatItBringsItsPathAndItsWorstFinding() {
         var deps = List.of(
-                dep("b", "1.0.0", "x/package-lock.json", "transitive", List.of("a@1.0.0")),
-                dep("a", "1.0.0", "x/package-lock.json", "direct", List.of()),
-                dep("z", "2.0.0", "x/package-lock.json", "direct", List.of()),
-                dep("c", "1.0.0", "x/package-lock.json", "transitive", List.of("a@1.0.0", "b@1.0.0")),
-                dep("q", "3.0.0", "x/package-lock.json", "transitive", null),
-                dep("a", "1.0.0", "a/package-lock.json", "direct", List.of()));
+                dep("b", "1.0.0", "x/package-lock.json", new DependencyScope.Transitive(null, null), List.of("a@1.0.0")),
+                dep("a", "1.0.0", "x/package-lock.json", new DependencyScope.Direct("direct"), List.of()),
+                dep("z", "2.0.0", "x/package-lock.json", new DependencyScope.Direct("direct"), List.of()),
+                dep("c", "1.0.0", "x/package-lock.json", new DependencyScope.Transitive(null, null), List.of("a@1.0.0", "b@1.0.0")),
+                dep("q", "3.0.0", "x/package-lock.json", new DependencyScope.Transitive(null, null), null),
+                dep("a", "1.0.0", "a/package-lock.json", new DependencyScope.Direct("direct"), List.of()));
         var findings = List.of(finding("c", "1.0.0", "x/package-lock.json", Severity.MEDIUM, "GHSA-2"),
                 finding("c", "1.0.0", "x/package-lock.json", Severity.CRITICAL, "GHSA-1"),
                 finding("c", "1.0.0", "other/package-lock.json", Severity.LOW, "GHSA-3"));
@@ -68,13 +69,14 @@ class DependenciesCsvTest {
                 """, Reports.dependenciesCsv(deps, findings),
                 "files in order; b's row before c's though c found later; q, its parents not recorded, last");
         // one package version in two scopes of one file (managed, and used): two rows, each with its own findings
-        var twice = List.of(dep("j", "2.9.8", "pom.xml", "dependencyManagement", List.of()), dep("j", "2.9.8", "pom.xml", "compile", List.of()),
-                dep("k", "1.0", "pom.xml", "transitive via j", List.of("j@2.9.8")));
+        var twice = List.of(dep("j", "2.9.8", "pom.xml", new DependencyScope.Direct("dependencyManagement"), List.of()),
+                dep("j", "2.9.8", "pom.xml", new DependencyScope.Direct("compile"), List.of()),
+                dep("k", "1.0", "pom.xml", new DependencyScope.Transitive(null, "j"), List.of("j@2.9.8")));
         var managed = finding("j", "2.9.8", "pom.xml", Severity.HIGH, "GHSA-m");
-        var used = new Finding(Severity.LOW, managed.score(), Ecosystem.NPM, "j", "2.9.8", false, "compile", "pom.xml", "GHSA-u",
+        var used = new Finding(Severity.LOW, managed.score(), Ecosystem.NPM, "j", "2.9.8", false, new DependencyScope.Direct("compile"), "pom.xml", "GHSA-u",
                 List.of(), List.of(), "", "s", "d", "", "https://example.org/u", MatchBasis.ADVISORY, Phrase.of("match.note.advisory"),
                 new Rating(Severity.LOW, null, null, null));
-        managed = new Finding(Severity.HIGH, managed.score(), Ecosystem.NPM, "j", "2.9.8", false, "dependencyManagement", "pom.xml", "GHSA-m",
+        managed = new Finding(Severity.HIGH, managed.score(), Ecosystem.NPM, "j", "2.9.8", false, new DependencyScope.Direct("dependencyManagement"), "pom.xml", "GHSA-m",
                 List.of(), List.of(), "", "s", "d", "", "https://example.org/m", MatchBasis.ADVISORY, Phrase.of("match.note.advisory"),
                 new Rating(Severity.HIGH, null, null, null));
         assertEquals("""

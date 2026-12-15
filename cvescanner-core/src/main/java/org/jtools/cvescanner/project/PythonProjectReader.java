@@ -36,6 +36,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.jtools.cvescanner.i18n.Phrase;
 import org.jtools.cvescanner.json.Json;
+import org.jtools.cvescanner.model.DependencyScope;
 import org.jtools.cvescanner.model.Ecosystem;
 
 /**
@@ -187,8 +188,8 @@ public final class PythonProjectReader {
             }
     }
 
-    private static String scope(boolean direct, boolean dev) {
-        return (direct ? "direct" : "transitive") + (dev ? " (dev)" : "");
+    private static DependencyScope scope(boolean direct, boolean dev) {
+        return DependencyScope.lockfile(direct, dev ? "dev" : null);
     }
 
     /** The names pyproject.toml (PEP 621, Poetry) and the Pipfile declare; those for development apart. */
@@ -310,7 +311,7 @@ public final class PythonProjectReader {
 
     private static void emit(String name, Version v, String declared, Path file, String scope, DependencyCollector col, Set<String> pinned) {
         if (v.version() == null) col.miss(Ecosystem.PYPI, name, declared, file, v.reason());
-        else col.add(Ecosystem.PYPI, name, v.version(), file, scope, !v.exact());
+        else col.add(Ecosystem.PYPI, name, v.version(), file, new DependencyScope.Direct(scope), !v.exact());
     }
 
     /** PEP 440 specifiers: ==1.2.3 exact; >=, ~=, > their version, approximate; only an upper bound, none; none, unpinned. */

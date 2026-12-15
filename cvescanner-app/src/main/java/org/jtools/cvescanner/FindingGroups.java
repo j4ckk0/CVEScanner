@@ -120,7 +120,7 @@ final class FindingGroups extends AbstractTableModel {
                 new GColumn("column.ecosystem", String.class, 90, g -> g.summary().ecosystem().id(), f -> "", TEXT, f -> f.ecosystem().id()),
                 new GColumn("column.upgradeTo", String.class, 140, g -> g.summary().upgradeTo(), f -> "", VERSION_ORDER, none),
                 new GColumn("column.match", String.class, 125, g -> "", f -> f.basis().label(), TEXT, f -> f.basis().label()),
-                new GColumn("column.scope", String.class, 160, g -> "", Finding::scope, TEXT, Finding::scope),
+                new GColumn("column.scope", String.class, 160, g -> "", f -> f.scope().label(), TEXT, f -> f.scope().label()),
                 new GColumn("column.path", String.class, 180, g -> String.join(", ", new TreeSet<>(g.findings().stream()
                         .map(Finding::folder).toList())), Finding::folder, TEXT, Finding::folder),
                 new GColumn("column.file", String.class, 220, g -> g.summary().files(), Finding::file, TEXT, Finding::file));

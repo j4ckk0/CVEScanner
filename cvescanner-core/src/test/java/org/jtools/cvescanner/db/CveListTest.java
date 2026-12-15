@@ -28,6 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.List;
 import org.jtools.cvescanner.json.Json;
 import org.jtools.cvescanner.model.Dependency;
+import org.jtools.cvescanner.model.DependencyScope;
 import org.jtools.cvescanner.model.Ecosystem;
 import org.jtools.cvescanner.model.MatchBasis;
 import org.junit.jupiter.api.Test;
@@ -48,11 +49,11 @@ class CveListTest {
     }
 
     private static Dependency maven(String name, String version) {
-        return new Dependency(Ecosystem.MAVEN, name, version, "pom.xml", "compile", false);
+        return new Dependency(Ecosystem.MAVEN, name, version, "pom.xml", new DependencyScope.Direct("compile"), false);
     }
 
     private static Dependency npm(String name, String version) {
-        return new Dependency(Ecosystem.NPM, name, version, "package.json", "dependencies", false);
+        return new Dependency(Ecosystem.NPM, name, version, "package.json", new DependencyScope.Direct("dependencies"), false);
     }
 
     @Test
@@ -81,7 +82,7 @@ class CveListTest {
     }
 
     private static Dependency python(String name, String version) {
-        return new Dependency(Ecosystem.PYPI, name, version, "requirements.txt", "direct", false);
+        return new Dependency(Ecosystem.PYPI, name, version, "requirements.txt", new DependencyScope.Direct("direct"), false);
     }
 
     @Test

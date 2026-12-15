@@ -70,7 +70,7 @@ public record PackageSummary(Severity worst, Ecosystem ecosystem, String pkg, St
             a.fixes.add(f.fixedIn());
             if (f.severity().compareTo(a.worst) > 0) a.worst = f.severity();
             a.approximate |= f.approximate();
-            a.installed &= f.scope().equals("installed");
+            a.installed &= f.scope() instanceof DependencyScope.Installed;
         }
         var out = new ArrayList<PackageSummary>();
         map.forEach((k, a) -> {

@@ -36,6 +36,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 import org.jtools.cvescanner.i18n.Phrase;
 import org.jtools.cvescanner.model.Dependency;
+import org.jtools.cvescanner.model.DependencyScope;
 import org.jtools.cvescanner.model.Ecosystem;
 import org.jtools.cvescanner.model.ScanMode;
 import org.jtools.cvescanner.project.DependencyCollector;
@@ -72,7 +73,7 @@ class InstalledReadersTest {
         var warnings = new ArrayList<Phrase>();
         JarReader.scan(jars, col, warnings::add);
         var found = new TreeSet<String>();
-        col.deps.forEach(d -> found.add(d.name() + " " + d.version() + " " + d.file() + " " + d.scope() + (d.bundle() == null ? "" : " " + d.bundle())));
+        col.deps.forEach(d -> found.add(d.name() + " " + d.version() + " " + d.file() + " " + d.scope().label() + (d.bundle() == null ? "" : " " + d.bundle())));
         col.unresolved.forEach(u -> found.add("unchecked " + u.name() + " " + u.declared() + " " + u.file()));
         warnings.forEach(w -> found.add("warning " + w.key()));
         return List.copyOf(found);
@@ -120,14 +121,14 @@ class InstalledReadersTest {
 
     @Test
     void anAdvisoryIsAJarsOwnWhenItsOsgiNameIsOfTheAdvisorysGroupANameMatchOtherwise() {
-        var guava = new Dependency(Ecosystem.MAVEN, "guava", "31.1-jre", "guava-31.1-jre.jar", "installed", false, "com.google.guava");
+        var guava = new Dependency(Ecosystem.MAVEN, "guava", "31.1-jre", "guava-31.1-jre.jar", DependencyScope.INSTALLED, false, "com.google.guava");
         assertTrue(guava.bundleOf("com.google.guava"), "the group itself");
         assertFalse(guava.bundleOf("com.google.guava.testing"), "a group below it is another's");
-        var log4j = new Dependency(Ecosystem.MAVEN, "log4j-core", "2.14.1", "x.jar", "installed", false, "org.apache.logging.log4j.core");
+        var log4j = new Dependency(Ecosystem.MAVEN, "log4j-core", "2.14.1", "x.jar", DependencyScope.INSTALLED, false, "org.apache.logging.log4j.core");
         assertTrue(log4j.bundleOf("org.apache.logging.log4j"), "under the group");
-        var collections = new Dependency(Ecosystem.MAVEN, "commons-collections", "3.2.1", "x.jar", "installed", false, "org.apache.commons.collections");
+        var collections = new Dependency(Ecosystem.MAVEN, "commons-collections", "3.2.1", "x.jar", DependencyScope.INSTALLED, false, "org.apache.commons.collections");
         assertFalse(collections.bundleOf("commons-collections"), "another group: a name match, to check");
-        assertFalse(new Dependency(Ecosystem.MAVEN, "a", "1", "x.jar", "installed", false).bundleOf("g"));
+        assertFalse(new Dependency(Ecosystem.MAVEN, "a", "1", "x.jar", DependencyScope.INSTALLED, false).bundleOf("g"));
     }
 
     @Test
@@ -153,7 +154,7 @@ class InstalledReadersTest {
         InstalledNpmReader.scan(files.installedPackageJsons, col, w -> { throw new AssertionError(w); });
         PythonReader.scan(files.pythonMetadata, col, w -> { throw new AssertionError(w); });
         var found = new TreeSet<String>();
-        col.deps.forEach(d -> found.add(d.ecosystem() + " " + d.name() + " " + d.version() + " " + d.scope()));
+        col.deps.forEach(d -> found.add(d.ecosystem() + " " + d.name() + " " + d.version() + " " + d.scope().label()));
         assertEquals(List.of("PyPI Requests 2.25.0 installed", "npm @scope/pkg 2.0.0 installed", "npm minimist 1.2.5 installed"), List.copyOf(found));
         assertTrue(ProjectFiles.find(root, ScanMode.SOURCES).jars.isEmpty(), "a sources scan reads no jar");
     }

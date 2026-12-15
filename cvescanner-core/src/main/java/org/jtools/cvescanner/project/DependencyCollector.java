@@ -28,6 +28,7 @@ import java.util.List;
 import java.util.Set;
 import org.jtools.cvescanner.i18n.Phrase;
 import org.jtools.cvescanner.model.Dependency;
+import org.jtools.cvescanner.model.DependencyScope;
 import org.jtools.cvescanner.model.Ecosystem;
 import org.jtools.cvescanner.model.Unresolved;
 
@@ -41,17 +42,17 @@ public final class DependencyCollector {
 
     public String rel(Path p) { return root.relativize(p.toAbsolutePath().normalize()).toString().replace('\\', '/'); }
 
-    public void add(Ecosystem eco, String name, String version, Path file, String scope, boolean approximate) {
+    public void add(Ecosystem eco, String name, String version, Path file, DependencyScope scope, boolean approximate) {
         add(eco, name, version, rel(file), scope, approximate);
     }
 
     /** A dependency found in a file named as shown: a jar inside another, "app.war!/WEB-INF/lib/x.jar". */
-    public void add(Ecosystem eco, String name, String version, String f, String scope, boolean approximate) {
+    public void add(Ecosystem eco, String name, String version, String f, DependencyScope scope, boolean approximate) {
         add(new Dependency(eco, name, version, f, scope, approximate));
     }
 
     /** A dependency with the packages that bring it ("name@version", the declared one first): empty when declared, null when unknown. */
-    public void add(Ecosystem eco, String name, String version, Path file, String scope, List<String> parents) {
+    public void add(Ecosystem eco, String name, String version, Path file, DependencyScope scope, List<String> parents) {
         add(new Dependency(eco, name, version, rel(file), scope, false, null, parents));
     }
 

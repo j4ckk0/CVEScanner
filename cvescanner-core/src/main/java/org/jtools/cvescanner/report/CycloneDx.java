@@ -119,7 +119,7 @@ final class CycloneDx {
                     + ":*:*:*:*:*:*:*");
         var properties = new ArrayList<Map<String, Object>>();
         properties.add(property("cvescanner:ecosystem", d.ecosystem().id()));
-        properties.add(property("cvescanner:scope", d.scope()));
+        properties.add(property("cvescanner:scope", d.scope().label()));
         if (d.approximate()) properties.add(property("cvescanner:approximate", "true"));
         c.put("properties", properties);
         return c;

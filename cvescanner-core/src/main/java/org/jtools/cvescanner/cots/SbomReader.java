@@ -29,6 +29,7 @@ import java.util.Map;
 import java.util.function.Consumer;
 import org.jtools.cvescanner.i18n.Phrase;
 import org.jtools.cvescanner.json.Json;
+import org.jtools.cvescanner.model.DependencyScope;
 import org.jtools.cvescanner.model.Ecosystem;
 import org.jtools.cvescanner.project.DependencyCollector;
 import org.jtools.cvescanner.project.ProjectFiles;
@@ -90,7 +91,7 @@ public final class SbomReader {
             String id = ecosystem == Ecosystem.MAVEN ? p.namespace() + ":" + p.name()
                     : p.namespace().isEmpty() ? p.name() : p.namespace() + "/" + p.name();
             if (v.isEmpty()) col.miss(ecosystem, id, "", file, Phrase.of("reason.noVersion"));
-            else col.add(ecosystem, id, v, file, "sbom", false);
+            else col.add(ecosystem, id, v, file, new DependencyScope.Direct("sbom"), false);
             return;
         }
         String id;
@@ -105,7 +106,7 @@ public final class SbomReader {
             return;
         }
         if (v.isEmpty()) col.miss(Ecosystem.COTS, id, "", file, Phrase.of("reason.noVersion"));
-        else col.add(Ecosystem.COTS, id, v, file, "sbom", false);
+        else col.add(Ecosystem.COTS, id, v, file, new DependencyScope.Direct("sbom"), false);
     }
 
     private static String text(Object o) {

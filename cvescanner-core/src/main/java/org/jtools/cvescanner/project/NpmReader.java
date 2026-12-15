@@ -36,6 +36,7 @@ import java.util.function.Consumer;
 import java.util.regex.Pattern;
 import org.jtools.cvescanner.i18n.Phrase;
 import org.jtools.cvescanner.json.Json;
+import org.jtools.cvescanner.model.DependencyScope;
 import org.jtools.cvescanner.model.Ecosystem;
 import org.jtools.cvescanner.version.Versions;
 
@@ -109,7 +110,7 @@ public final class NpmReader {
                             col.miss(Ecosystem.NPM, e.name(), e.version(), lock, Phrase.of("reason.nonRegistryLock"));
                             continue;
                         }
-                        col.add(Ecosystem.NPM, e.name(), e.version(), lock, (e.direct() ? "direct" : "transitive") + (e.dev() ? " (dev)" : ""),
+                        col.add(Ecosystem.NPM, e.name(), e.version(), lock, DependencyScope.lockfile(e.direct(), e.dev() ? "dev" : null),
                                 e.direct() ? List.of() : e.parents());
                     }
                     continue;
@@ -126,7 +127,7 @@ public final class NpmReader {
                     spec = at > 0 ? target.substring(at + 1) : "";
                 }
                 var mv = minVersion(spec);
-                if (mv.version() != null) col.add(Ecosystem.NPM, name, mv.version(), pkgPath, specAndSection[1], !mv.exact());
+                if (mv.version() != null) col.add(Ecosystem.NPM, name, mv.version(), pkgPath, new DependencyScope.Direct(specAndSection[1]), !mv.exact());
                 else col.miss(Ecosystem.NPM, name, specAndSection[0], pkgPath, mv.reason());
             });
         }

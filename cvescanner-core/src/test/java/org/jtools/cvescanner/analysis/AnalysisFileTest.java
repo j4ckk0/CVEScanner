@@ -36,6 +36,7 @@ import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
@@ -48,6 +49,7 @@ import org.jtools.cvescanner.i18n.Phrase;
 import org.jtools.cvescanner.ignore.IgnoreFile;
 import org.jtools.cvescanner.ignore.IgnoreRule;
 import org.jtools.cvescanner.json.Json;
+import org.jtools.cvescanner.model.DependencyScope;
 import org.jtools.cvescanner.model.ScanListener;
 import org.jtools.cvescanner.model.ScanMode;
 import org.jtools.cvescanner.model.ScanResult;
@@ -96,24 +98,59 @@ class AnalysisFileTest {
     @Test
     void aFileWithoutFactsHasThemReadFromItsWarnings() throws Exception {
         var scan = samples();
+        var facts = AnalysisFile.read(older(scan, json -> assertTrue(json.remove("facts") != null))).facts();
+        assertEquals(said(scan.facts().ignoreFileWarnings()), said(facts.ignoreFileWarnings()));
+        assertEquals(said(scan.facts().databaseWarnings()), said(facts.databaseWarnings()));
+        assertEquals(scan.facts().uncovered(), facts.uncovered());
+        assertEquals(scan.facts().oldestDatabaseDays(), facts.oldestDatabaseDays());
+    }
+
+    @Test
+    void aFileWithoutScopePartsHasThemReadFromTheLabels() throws Exception {
+        var scan = samples();
+        assertTrue(scan.dependencies().stream().anyMatch(d -> d.scope().transitive()), "a transitive dependency: " + scan.dependencies());
+        var back = AnalysisFile.read(older(scan, json -> {
+            for (String records : List.of("dependencies", "findings"))
+                for (Object o : Json.arr(json.get(records))) assertTrue(Json.obj(o).remove("scopeParts") != null);
+        }));
+        assertEquals(scan.dependencies(), back.dependencies());
+        assertEquals(scan.findings(), back.findings());
+    }
+
+    @Test
+    void eachScopeTheReadersGiveIsReadBackFromItsLabel() {
+        for (var scope : List.of(new DependencyScope.Direct("compile"), new DependencyScope.Direct("dependencyManagement"),
+                new DependencyScope.Direct("implementation"), new DependencyScope.Direct("peerDependencies"),
+                new DependencyScope.Direct("group:dev"), new DependencyScope.Direct("optional:socks"), new DependencyScope.Direct("sbom"),
+                DependencyScope.lockfile(true, null), DependencyScope.lockfile(true, "dev"), DependencyScope.lockfile(false, null),
+                DependencyScope.lockfile(false, "dev"), DependencyScope.lockfile(false, "test"), new DependencyScope.Transitive(null, "g:a"),
+                new DependencyScope.Transitive("runtime", "g:a"), DependencyScope.INSTALLED))
+            assertEquals(scope, AnalysisJson.scopeFromLabel(scope.label()), scope.label());
+    }
+
+    @Test
+    void anyLabelReadBackIsShownAsItWas() {
+        for (String label : List.of("transitiveImplementation", "transitive-x", "transitive (a) (b)", "a (b) (c)", "group:docs (extra)",
+                "transitive via g:a ", "installed (x)", "x ()"))
+            assertEquals(label, AnalysisJson.scopeFromLabel(label).label());
+    }
+
+    /** The file this scan writes, as an older version would have: its JSON changed so. */
+    private Path older(ScanResult scan, Consumer<Map<String, Object>> change) throws IOException {
         Path file = dir.resolve("samples" + AnalysisFile.EXTENSION);
         AnalysisFile.write(scan, file, Environment.NONE, true, EXPORTED);
         Map<String, Object> json;
         try (var zip = new java.util.zip.ZipFile(file.toFile())) {
             json = Json.obj(Json.parse(new String(zip.getInputStream(zip.getEntry(AnalysisFile.ENTRY)).readAllBytes(), StandardCharsets.UTF_8)));
         }
-        assertTrue(json.remove("facts") != null);
+        change.accept(json);
         Path older = dir.resolve("older" + AnalysisFile.EXTENSION);
         try (var out = new ZipOutputStream(Files.newOutputStream(older))) {
             out.putNextEntry(new ZipEntry(AnalysisFile.ENTRY));
             out.write(Json.write(json).getBytes(StandardCharsets.UTF_8));
             out.closeEntry();
         }
-        var facts = AnalysisFile.read(older).facts();
-        assertEquals(said(scan.facts().ignoreFileWarnings()), said(facts.ignoreFileWarnings()));
-        assertEquals(said(scan.facts().databaseWarnings()), said(facts.databaseWarnings()));
-        assertEquals(scan.facts().uncovered(), facts.uncovered());
-        assertEquals(scan.facts().oldestDatabaseDays(), facts.oldestDatabaseDays());
+        return older;
     }
 
     @Test
