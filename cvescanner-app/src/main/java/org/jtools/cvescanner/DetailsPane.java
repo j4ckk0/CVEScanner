@@ -65,6 +65,7 @@ final class DetailsPane {
 
     private static final int FINDINGS = MainWindow.FINDINGS_TAB, IGNORED = MainWindow.IGNORED_TAB;
 
+    private final FindingsTable findings;
     private final FindingTables tables;
     private final Host host;
     private final JEditorPane pane = new JEditorPane("text/html", "");
@@ -76,7 +77,8 @@ final class DetailsPane {
     private Finding shown;
     private IgnoredFinding shownIgnored;
 
-    DetailsPane(FindingTables tables, I18nLabels labels, Host host) {
+    DetailsPane(FindingsTable findings, FindingTables tables, I18nLabels labels, Host host) {
+        this.findings = findings;
         this.tables = tables;
         this.host = host;
         pane.setName("details");   // for the window test (WindowDriver)
@@ -131,7 +133,7 @@ final class DetailsPane {
     /** The details of the selection in this tab. */
     void show(int tab) {
         switch (tab) {
-            case FINDINGS -> show(tables.selectedFinding());
+            case FINDINGS -> show(findings.selectedFinding());
             case IGNORED -> showIgnored();
             default -> show((Finding) null);
         }

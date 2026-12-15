@@ -67,18 +67,18 @@ final class FixActions {
     }
 
     private final Component owner;
-    private final FindingTables tables;
+    private final FindingsTable findings;
     private final Host host;
     private final JButton button = new JButton();
     private boolean running;
 
-    FixActions(Component owner, I18nLabels labels, FindingTables tables, Host host) {
+    FixActions(Component owner, I18nLabels labels, FindingsTable findings, Host host) {
         this.owner = owner;
-        this.tables = tables;
+        this.findings = findings;
         this.host = host;
         button.setName("applyFixes");
         button.addActionListener(_ -> apply());
-        tables.onTicked = this::update;
+        findings.onTicked = this::update;
         labels.on(this::update);
     }
 
@@ -88,7 +88,7 @@ final class FixActions {
 
     /** The button says how many package versions are ticked; it acts once a scan is shown and nothing runs. */
     void update() {
-        int n = tables.ticked.size();
+        int n = findings.ticked.size();
         button.setText(I18n.text("toolbar.applyFixes", n));
         // an analysis made on another computer: its projects are there, not here
         boolean imported = host.result() != null && host.result().imported() != null;
@@ -102,7 +102,7 @@ final class FixActions {
         var reported = host.reported();
         var requests = new ArrayList<FixRequest>();
         for (PackageSummary p : PackageSummary.of(reported))   // all the findings, whatever the filters show
-            if (tables.ticked.contains(FindingTables.PackageKey.of(p))) requests.add(FixRequest.of(p, reported, result.root()));
+            if (findings.ticked.contains(FindingsTable.PackageKey.of(p))) requests.add(FixRequest.of(p, reported, result.root()));
         if (requests.isEmpty()) return;
         setRunning(true);
         host.say(() -> I18n.text("fixDialog.checking", requests.size()));
@@ -166,7 +166,7 @@ final class FixActions {
                 for (FixOutcome o : outcomes)
                     if (o.applied()) {
                         var r = o.plan().request();
-                        tables.ticked.remove(new FindingTables.PackageKey(r.ecosystem(), r.pkg(), r.from()));
+                        findings.ticked.remove(new FindingsTable.PackageKey(r.ecosystem(), r.pkg(), r.from()));
                     }
                 setRunning(false);
                 long applied = outcomes.stream().filter(FixOutcome::applied).count();

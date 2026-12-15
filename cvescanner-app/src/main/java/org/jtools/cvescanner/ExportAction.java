@@ -41,13 +41,13 @@ final class ExportAction {
 
     private ExportAction() {}
 
-    static void run(Component owner, Path outDir, ScanResult result, Ignores.Split split, FindingTables tables,
+    static void run(Component owner, Path outDir, ScanResult result, Ignores.Split split, FindingsTable findings,
                     EnvironmentBar environmentBar, StatusLine status) {
         if (result == null) return;
         var chooser = new JFileChooser(outDir.toAbsolutePath().toFile());
         chooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
-        var visible = tables.shownFindings();
-        int total = tables.allFindings().size();
+        var visible = findings.shownFindings();
+        int total = findings.allFindings().size();
         chooser.setDialogTitle(I18n.text("export.chooser.title", visible.size()));
         chooser.setApproveButtonText(I18n.text("export.chooser.approve"));
         if (chooser.showSaveDialog(owner) != JFileChooser.APPROVE_OPTION) return;
@@ -55,7 +55,7 @@ final class ExportAction {
         try {
             var written = Reports.writeAll(result, split.withActive(visible), chooser.getSelectedFile().toPath(),
                     filtered ? List.of(Phrase.of("export.filter", visible.size(), total)) : List.of(),
-                    environmentBar.environment(), environmentBar.preferV4(), I18n.language(), tables.facets().hideTransitive());
+                    environmentBar.environment(), environmentBar.preferV4(), I18n.language(), findings.facets().hideTransitive());
             String folder = chooser.getSelectedFile().getAbsolutePath();
             int choice = JOptionPane.showOptionDialog(owner,
                     SwingText.plain(I18n.text("export.done", written.stream().map(Path::toString).collect(Collectors.joining("\n")))),

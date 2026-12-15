@@ -80,6 +80,7 @@ final class MainWindow extends JFrame {
     private final Options opts;
     private final Settings settings;
     private final I18nLabels labels = new I18nLabels();
+    private final FindingsTable findings = new FindingsTable(labels);
     private final FindingTables tables = new FindingTables(labels);
     private final I18nLanguageBox languageBox = new I18nLanguageBox(labels);
     private final JTabbedPane tabs = new JTabbedPane();
@@ -147,7 +148,7 @@ final class MainWindow extends JFrame {
             public Ignores carried() { return analysisActions.carried(); }
         }, opts.ignoreChoice(), this::targetFolder);
         vexDocuments = new VexDocuments(this, labels, settings, opts.vexFiles, this::targetFolder);
-        fixActions = new FixActions(this, labels, tables, new FixActions.Host() {
+        fixActions = new FixActions(this, labels, findings, new FixActions.Host() {
             public ScanResult result() { return result; }
             public List<Finding> reported() { return split.active(); }
             public void say(Supplier<String> message) { status.say(message); }
@@ -177,10 +178,10 @@ final class MainWindow extends JFrame {
             rescore();
         });
         filterBar = new FilterBar(labels, opts.cveOnly, this::applyFilters);
-        filterBar.onClear(tables.headerFilters::clear);
-        tables.onHeaderFilter = this::applyFilters;
+        filterBar.onClear(findings.headerFilters::clear);
+        findings.onHeaderFilter = this::applyFilters;
         summaryBar = new SummaryBar(labels, filterBar::minSeverity, filterBar::minSeverityIndex);
-        details = new DetailsPane(tables, labels, new DetailsPane.Host() {
+        details = new DetailsPane(findings, tables, labels, new DetailsPane.Host() {
             public boolean scanned() { return result != null; }
             public Ignores.Split split() { return split; }
             public Ignores ignores() { return ignoreActions.ignores(); }
@@ -206,14 +207,14 @@ final class MainWindow extends JFrame {
             @Override public void componentResized(ComponentEvent e) { north.revalidate(); }
         });
 
-        TableActions.wire(tables, labels, new TableActions.Host() {
+        TableActions.wire(findings, tables, labels, new TableActions.Host() {
             public void showSelected() { MainWindow.this.showSelected(); }
             public void copyLink(String url) { MainWindow.this.copyLink(url); }
             public void search(String text) { filterBar.search(text); }
             public void ignore(Finding f) { MainWindow.this.ignore(f); }
             public void stopIgnoring(IgnoredFinding i) { ignoreActions.stopIgnoring(i); }
         });
-        tabs.addTab("", new JScrollPane(tables.findingsTable));
+        tabs.addTab("", new JScrollPane(findings.table));
         tabs.addTab("", dependencyTab.component());
         tabs.addTab("", new JScrollPane(tables.unresolvedTable));
         tabs.addTab("", new JScrollPane(tables.ignoredTable));
@@ -244,7 +245,7 @@ final class MainWindow extends JFrame {
         labels.on(this::updateCounts);
         labels.on(this::showSelected);
         labels.on(this::updateSeverityHeader);
-        labels.on(() -> List.of(tables.findingsTable, dependencyTab.tree(), tables.unresolvedTable,
+        labels.on(() -> List.of(findings.table, dependencyTab.tree(), tables.unresolvedTable,
                 tables.ignoredTable).forEach(JComponent::repaint));
         setSize(1480, 940);
         setMinimumSize(new Dimension(1000, 640));
@@ -288,8 +289,8 @@ final class MainWindow extends JFrame {
 
     /** The divider set for the findings' table to show ROWS_SHOWN rows, the details below having the rest. */
     private void showRows() {
-        var viewport = (javax.swing.JViewport) tables.findingsTable.getParent();
-        int delta = ROWS_SHOWN * tables.findingsTable.getRowHeight() - viewport.getExtentSize().height;
+        var viewport = (javax.swing.JViewport) findings.table.getParent();
+        int delta = ROWS_SHOWN * findings.table.getRowHeight() - viewport.getExtentSize().height;
         centre.setDividerLocation(Math.max(0, centre.getDividerLocation() + delta));
     }
 
@@ -396,37 +397,38 @@ final class MainWindow extends JFrame {
 
     /** The severity column says it is the environmental severity when an environment applies. */
     private void updateSeverityHeader() {
-        var header = tables.findingsTable.getColumnModel().getColumn(tables.findingsTable.convertColumnIndexToView(FindingGroups.SEVERITY));
+        var header = findings.table.getColumnModel().getColumn(findings.table.convertColumnIndexToView(FindingGroups.SEVERITY));
         header.setHeaderValue(I18n.text(environmentBar.environment().active() ? "column.envSeverity" : "column.severity"));
-        tables.findingsTable.getTableHeader().repaint();
+        findings.table.getTableHeader().repaint();
     }
 
     /** Recomputes every finding's scores for the current environment (no rescan needed). */
     private void rescore() {
         if (result == null) return;
-        refreshFindings();   // the row selected kept, a finding or a package version (FindingTables.filter)
+        refreshFindings();   // the row selected kept, a finding or a package version (FindingsTable.filter)
         showSelected();
     }
 
     // ----------------------------------------------------------------------------------- filtering
     /** The filters applied to every table, then the counts; the first row selected when none is. */
     private void applyFilters() {
-        tables.filter(filterBar.facets(), filterBar.searchTerms(), filterBar.ecosystem());
+        findings.filter(filterBar.facets(), filterBar.searchTerms());
+        tables.filter(filterBar.searchTerms(), filterBar.ecosystem());
         dependencyTab.filter(filterBar.ecosystem(), filterBar.searchTerms(), filterBar.facets().hideTransitive());
         summaryBar.active();
         updateCounts();
-        if (tables.selectedRow() < 0) tables.selectRow(0);
-        if (tables.selectedFinding() == null) details.show((Finding) null);
+        if (findings.selectedRow() < 0) findings.selectRow(0);
+        if (findings.selectedFinding() == null) details.show((Finding) null);
     }
 
     /** The tabs' titles and the line saying how many findings are shown. */
     private void updateCounts() {
-        int shown = tables.shownFindings().size(), total = tables.allFindings().size();
+        int shown = findings.shownFindings().size(), total = findings.allFindings().size();
         tabs.setTitleAt(FINDINGS_TAB, shown == total ? I18n.text("tab.findings", total) : I18n.text("tab.findings.filtered", shown, total));
         tabs.setTitleAt(DEPENDENCIES_TAB, dependencyTab.title());
         tabs.setTitleAt(UNRESOLVED_TAB, I18n.text("tab.unresolved", tables.unresolvedTable.getRowCount()));
         tabs.setTitleAt(IGNORED_TAB, I18n.text("tab.ignored", tables.ignoredTable.getRowCount()));
-        int packages = tables.shownPackages();
+        int packages = findings.shownPackages();
         summaryBar.showing(result == null ? " " : shown == total ? I18n.text("showing.all", total, packages)
                 : I18n.text("showing.some", shown, total, packages));
     }
@@ -438,7 +440,7 @@ final class MainWindow extends JFrame {
     }
 
     private void updateChips() {
-        summaryBar.count(tables.allFindings());
+        summaryBar.count(findings.allFindings());
     }
 
     private void showSelected() {
@@ -500,14 +502,14 @@ final class MainWindow extends JFrame {
         showBlocks();
         if (first) SwingUtilities.invokeLater(this::showRows);   // once laid out
         ignoreActions.scanned(r.ignores());
-        tables.findingsTable.clearSelection();
+        findings.table.clearSelection();
         tables.ignoredTable.clearSelection();
         tables.unresolvedModel.setRows(r.unresolved());
         refreshFindings();
         toolbar.exportEnabled(true);
         // a tick stays only on a package version this scan still reports: another folder's mean nothing here
-        var reported = PackageSummary.of(split.active()).stream().map(FindingTables.PackageKey::of).collect(Collectors.toSet());
-        tables.ticked.retainAll(reported);
+        var reported = PackageSummary.of(split.active()).stream().map(FindingsTable.PackageKey::of).collect(Collectors.toSet());
+        findings.ticked.retainAll(reported);
         fixActions.update();
         int files = r.fileCounts().values().stream().mapToInt(Integer::intValue).sum();
         status.say(() -> {
@@ -542,7 +544,7 @@ final class MainWindow extends JFrame {
     private void refreshFindings() {
         if (result == null) return;
         split = ignoreActions.ignores().split(Scoring.applyAll(result.findings(), environmentBar.environment(), environmentBar.preferV4()), LocalDate.now());
-        tables.setFindings(split.active());
+        findings.setFindings(split.active());
         tables.ignoredModel.setRows(split.ignored());
         dependencyTab.show(result.dependencies(), split.active());
         updateChips();
@@ -571,14 +573,14 @@ final class MainWindow extends JFrame {
 
     /** Ignore… on a finding; once the entry is written, the row now in its place is selected. */
     private void ignore(Finding f) {
-        int row = tables.selectedRow();
+        int row = findings.selectedRow();
         if (!ignoreActions.ignore(f)) return;
-        tables.selectRow(row);
+        findings.selectRow(row);
     }
 
     // ----------------------------------------------------------------------------- export, misc
     private void export() {
-        ExportAction.run(this, opts.outDir, result, split, tables, environmentBar, status);
+        ExportAction.run(this, opts.outDir, result, split, findings, environmentBar, status);
     }
 
     /** A link is copied, never opened: the program starts no browser (README, "No network"). */

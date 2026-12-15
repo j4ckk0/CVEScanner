@@ -49,7 +49,7 @@ final class FindingGroups extends AbstractTableModel {
     sealed interface Row permits Group, Child {}
 
     /** A package version and its findings that the filters let through. */
-    record Group(PackageSummary summary, FindingTables.PackageKey key, List<Finding> findings) implements Row {
+    record Group(PackageSummary summary, FindingsTable.PackageKey key, List<Finding> findings) implements Row {
         Finding worst() {
             return findings.stream().max(Comparator.comparing(Finding::severity)).orElseThrow();
         }
@@ -85,17 +85,17 @@ final class FindingGroups extends AbstractTableModel {
     }
 
     private final List<GColumn> columns;
-    private final Set<FindingTables.PackageKey> ticked;
+    private final Set<FindingsTable.PackageKey> ticked;
     private final Runnable onTicked;
     /** The package versions opened, their findings shown below them; kept through the filters and a new scoring. */
-    private final Set<FindingTables.PackageKey> expanded = new HashSet<>();
+    private final Set<FindingsTable.PackageKey> expanded = new HashSet<>();
     private List<Group> groups = List.of();
     private List<Row> rows = List.of();
     private boolean expandAll;
     private int sortColumn = SEVERITY;
     private boolean ascending;
 
-    FindingGroups(Set<FindingTables.PackageKey> ticked, Runnable onTicked) {
+    FindingGroups(Set<FindingsTable.PackageKey> ticked, Runnable onTicked) {
         this.ticked = ticked;
         this.onTicked = onTicked;
         Function<Finding, ?> none = null;
@@ -115,7 +115,7 @@ final class FindingGroups extends AbstractTableModel {
                 new GColumn("column.published", String.class, 85, g -> "", Finding::publishedDate, TEXT, Finding::publishedDate),
                 new GColumn("column.summary", String.class, 380, g -> "", Finding::summary, TEXT, Finding::summary),
                 new GColumn("column.advisory", String.class, 150, g -> "", Finding::id, TEXT, Finding::id),
-                new GColumn("column.apply", Boolean.class, 50, g -> FindingTables.fixable(g.summary()) ? ticked.contains(g.key()) : null,
+                new GColumn("column.apply", Boolean.class, 50, g -> FindingsTable.fixable(g.summary()) ? ticked.contains(g.key()) : null,
                         f -> null, natural(), none),
                 new GColumn("column.ecosystem", String.class, 90, g -> g.summary().ecosystem().id(), f -> "", TEXT, f -> f.ecosystem().id()),
                 new GColumn("column.upgradeTo", String.class, 140, g -> g.summary().upgradeTo(), f -> "", VERSION_ORDER, none),
@@ -133,12 +133,12 @@ final class FindingGroups extends AbstractTableModel {
     /** These findings, those the filters let through, grouped anew; every group opened while searching. */
     void show(List<Finding> findings, boolean expandAll) {
         this.expandAll = expandAll;
-        var byKey = new LinkedHashMap<FindingTables.PackageKey, List<Finding>>();
+        var byKey = new LinkedHashMap<FindingsTable.PackageKey, List<Finding>>();
         for (Finding f : findings)
-            byKey.computeIfAbsent(new FindingTables.PackageKey(f.ecosystem(), f.pkg(), f.version()), _ -> new ArrayList<>()).add(f);
+            byKey.computeIfAbsent(new FindingsTable.PackageKey(f.ecosystem(), f.pkg(), f.version()), _ -> new ArrayList<>()).add(f);
         var out = new ArrayList<Group>();
         for (PackageSummary s : PackageSummary.of(findings)) {
-            var key = FindingTables.PackageKey.of(s);
+            var key = FindingsTable.PackageKey.of(s);
             out.add(new Group(s, key, List.copyOf(byKey.get(key))));
         }
         groups = out;
@@ -146,7 +146,7 @@ final class FindingGroups extends AbstractTableModel {
     }
 
     /** The package versions opened that this scan does not report, forgotten. */
-    void retainOpened(Set<FindingTables.PackageKey> reported) {
+    void retainOpened(Set<FindingsTable.PackageKey> reported) {
         expanded.retainAll(reported);
     }
 
@@ -244,7 +244,7 @@ final class FindingGroups extends AbstractTableModel {
     }
 
     /** The row of this package version; -1 when it is not let through. */
-    int rowOf(FindingTables.PackageKey key) {
+    int rowOf(FindingsTable.PackageKey key) {
         for (int i = 0; i < rows.size(); i++) if (rows.get(i) instanceof Group g && g.key().equals(key)) return i;
         return -1;
     }
@@ -269,7 +269,7 @@ final class FindingGroups extends AbstractTableModel {
 
     @Override
     public boolean isCellEditable(int r, int c) {
-        return c == FIX && rows.get(r) instanceof Group g && FindingTables.fixable(g.summary());
+        return c == FIX && rows.get(r) instanceof Group g && FindingsTable.fixable(g.summary());
     }
 
     @Override

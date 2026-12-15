@@ -33,6 +33,9 @@ import javax.swing.table.TableModel;
  */
 final class ScrollingTable extends JTable {
 
+    /** The narrowest a column can be dragged to: down to its first letters. */
+    static final int MIN_WIDTH = 40;
+
     /** The rows drawn in bold: a package version's among its findings. */
     private IntPredicate strong = _ -> false;
 

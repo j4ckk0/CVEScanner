@@ -32,9 +32,9 @@ import org.jtools.cvescanner.ignore.IgnoredFinding;
 import org.jtools.cvescanner.model.Finding;
 
 /**
- * What a click, a double-click, a right-click does in the tables: a selection shows its details, a double-click on a
- * finding copies its link, on a package version opens or closes it; the right-click menus copy, ignore, stop ignoring
- * (on a package version's row, its most severe finding).
+ * What a selection, a double-click, a right-click does in the tables: a selection shows its details, a double-click on a
+ * finding copies its link (a package version's row opens or closes in FindingsTable itself); the right-click menus
+ * copy, ignore, stop ignoring (on a package version's row, its most severe finding).
  */
 final class TableActions {
 
@@ -52,42 +52,30 @@ final class TableActions {
         void stopIgnoring(IgnoredFinding i);
     }
 
+    private final FindingsTable findings;
     private final FindingTables tables;
     private final I18nLabels labels;
     private final Host host;
 
-    private TableActions(FindingTables tables, I18nLabels labels, Host host) {
+    private TableActions(FindingsTable findings, FindingTables tables, I18nLabels labels, Host host) {
+        this.findings = findings;
         this.tables = tables;
         this.labels = labels;
         this.host = host;
     }
 
-    static void wire(FindingTables tables, I18nLabels labels, Host host) {
-        new TableActions(tables, labels, host).wire();
+    static void wire(FindingsTable findings, FindingTables tables, I18nLabels labels, Host host) {
+        new TableActions(findings, tables, labels, host).wire();
     }
 
     private void wire() {
-        for (JTable t : new JTable[]{tables.findingsTable, tables.ignoredTable})
+        for (JTable t : new JTable[]{findings.table, tables.ignoredTable})
             t.getSelectionModel().addListSelectionListener(e -> {
                 if (!e.getValueIsAdjusting()) host.showSelected();
             });
-        selectOnRightClick(tables.findingsTable);
-        tables.findingsTable.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseClicked(MouseEvent e) {
-                if (e.getClickCount() != 2 || !SwingUtilities.isLeftMouseButton(e)) return;
-                int column = tables.findingsTable.columnAtPoint(e.getPoint());
-                if (tables.isTickColumn(column)) return;   // a tick, not a look
-                if (tables.packageSelected()) {
-                    if (tables.findingsTable.convertColumnIndexToModel(column) != FindingGroups.EXPAND)   // the ▸ toggles on one click
-                        tables.toggle(tables.selectedRow(), null);
-                    return;
-                }
-                var f = tables.selectedFinding();
-                if (f != null) host.copyLink(f.url());
-            }
-        });
-        tables.findingsTable.setComponentPopupMenu(findingsMenu());
+        selectOnRightClick(findings.table);
+        findings.onFindingDoubleClicked = f -> host.copyLink(f.url());
+        findings.table.setComponentPopupMenu(findingsMenu());
 
         selectOnRightClick(tables.ignoredTable);
         tables.ignoredTable.addMouseListener(new MouseAdapter() {
@@ -149,7 +137,7 @@ final class TableActions {
     private JMenuItem findingItem(String key, Consumer<Finding> action) {
         var item = labels.text(new JMenuItem(), key);
         item.addActionListener(_ -> {
-            var f = tables.selectedFinding();
+            var f = findings.selectedFinding();
             if (f != null) action.accept(f);
         });
         return item;
