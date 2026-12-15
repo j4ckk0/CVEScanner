@@ -88,7 +88,7 @@ final class IndexCache {
             doc.put("file", db.toAbsolutePath().normalize().toString());
             doc.put("fingerprint", fingerprint(db));
             doc.put("covered", covered(covered));
-            doc.put("kind", part.kind);
+            doc.put("kind", part.kind.key);
             doc.put("records", part.records);
             doc.put("newest", part.newest);
             doc.put("nvdFeed", part.nvdFeed);
@@ -217,7 +217,7 @@ final class IndexCache {
     @SuppressWarnings("unchecked")
     private static VulnDb.Part part(Map<String, Object> doc) {
         var part = new VulnDb.Part();
-        part.kind = Json.str(doc, "kind");
+        part.kind = DatabaseKind.ofKey(Json.str(doc, "kind"));
         part.records = ((Number) doc.get("records")).intValue();
         part.newest = Json.str(doc, "newest");
         part.nvdFeed = Boolean.TRUE.equals(doc.get("nvdFeed"));

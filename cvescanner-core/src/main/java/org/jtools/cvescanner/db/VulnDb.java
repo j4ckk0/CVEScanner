@@ -124,7 +124,7 @@ public final class VulnDb {
         final Map<String, Map<String, List<Osv.Match>>> osv = new HashMap<>();
         final Map<String, List<CveList.Rule>> cve = new HashMap<>();
         final Map<String, List<NvdFeed.Rule>> nvd = new HashMap<>();
-        String kind;
+        DatabaseKind kind;
         int records;
         String newest;   // yyyy-MM-dd, null when its records are not dated
         boolean nvdFeed;
@@ -262,10 +262,10 @@ public final class VulnDb {
             if (newest != null) index.newest.put(name, newest);
             if (part.nvdFeed) index.nvdFeeds.add(name);
             if (part.records > 0) {
-                index.packages |= !part.kind.equals("database.kind.nvd");
-                index.components |= !part.kind.equals("database.kind.osv");
+                index.packages |= part.kind.coversPackages();
+                index.components |= part.kind.coversComponents();
             }
-            Phrase kind = Phrase.of(part.kind);
+            Phrase kind = part.kind.phrase();
             index.sources.put(name, newest == null ? Phrase.of("database.description", kind, part.records, used, fileDate)
                     : Phrase.of("database.descriptionNewest", kind, part.records, used, fileDate, newest.toString()));
         }
@@ -305,8 +305,8 @@ public final class VulnDb {
         } catch (ZipException e) {
             throw new IOException(I18n.text("error.notZip", file.getFileName(), e.getMessage()), e);
         }
-        part.kind = counts.nvd > 0 ? "database.kind.nvd" : counts.osv > 0 && counts.cve > 0 ? "database.kind.both"
-                : counts.cve > 0 ? "database.kind.cve" : "database.kind.osv";
+        part.kind = counts.nvd > 0 ? DatabaseKind.NVD : counts.osv > 0 && counts.cve > 0 ? DatabaseKind.BOTH
+                : counts.cve > 0 ? DatabaseKind.CVE : DatabaseKind.OSV;
         part.records = counts.osv + counts.cve + counts.nvd;
         part.newest = counts.newest;
         part.nvdFeed = counts.nvd > 0;

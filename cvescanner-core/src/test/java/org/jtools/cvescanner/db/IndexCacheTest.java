@@ -24,14 +24,18 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.FileTime;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.zip.GZIPInputStream;
+import java.util.zip.GZIPOutputStream;
 import org.jtools.cvescanner.engine.Engine;
 import org.jtools.cvescanner.engine.ScanOptions;
 import org.jtools.cvescanner.model.ScanListener;
@@ -102,6 +106,27 @@ class IndexCacheTest {
         spoil(db);
         assertEquals(npmFirst, said(scan(npm, List.of(db), cache)), "the cache now covers both projects");
         assertEquals(mavenFirst, said(scan(maven, List.of(db), cache)));
+    }
+
+    @Test
+    void aCachedKindThisProgramDoesNotKnowIsReadAgain() throws IOException {
+        Path db = copy("db/advisory-database-main.zip");
+        Path cache = dir.resolve("cache");
+        scan(SAMPLES.resolve("projects/npm-lock"), List.of(db), cache);
+        assertNotNull(IndexCache.read(cache, db));
+        try (var files = Files.list(cache)) {
+            for (Path f : files.toList()) {
+                String json;
+                try (var in = new GZIPInputStream(Files.newInputStream(f))) {
+                    json = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+                }
+                assertTrue(json.contains("\"database.kind.osv\""), "the kind kept as its message key");
+                try (var out = new GZIPOutputStream(Files.newOutputStream(f))) {
+                    out.write(json.replace("\"database.kind.osv\"", "\"database.kind.later\"").getBytes(StandardCharsets.UTF_8));
+                }
+            }
+        }
+        assertNull(IndexCache.read(cache, db));
     }
 
     @Test
