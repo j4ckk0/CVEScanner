@@ -22,13 +22,8 @@ package org.jtools.cvescanner;
 
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
-import java.awt.Component;
 import java.awt.Cursor;
 import java.awt.Dimension;
-import java.awt.Font;
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
-import java.awt.Insets;
 import java.awt.Toolkit;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
@@ -45,13 +40,8 @@ import java.util.stream.Collectors;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
-import javax.swing.JButton;
-import javax.swing.JCheckBox;
-import javax.swing.JComboBox;
 import javax.swing.JComponent;
-import javax.swing.JFileChooser;
 import javax.swing.JFrame;
-import javax.swing.JLabel;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
@@ -61,7 +51,6 @@ import javax.swing.JScrollPane;
 import javax.swing.JSeparator;
 import javax.swing.JSplitPane;
 import javax.swing.JTabbedPane;
-import javax.swing.JTextField;
 import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
 import org.jtools.cvescanner.cli.Options;
@@ -76,7 +65,6 @@ import org.jtools.cvescanner.ignore.IgnoredFinding;
 import org.jtools.cvescanner.ignore.Ignores;
 import org.jtools.cvescanner.model.Finding;
 import org.jtools.cvescanner.model.PackageSummary;
-import org.jtools.cvescanner.model.ScanMode;
 import org.jtools.cvescanner.model.ScanResult;
 import org.jtools.cvescanner.model.Scoring;
 
@@ -94,21 +82,13 @@ final class MainWindow extends JFrame {
     private final I18nLabels labels = new I18nLabels();
     private final FindingTables tables = new FindingTables(labels);
     private final I18nLanguageBox languageBox = new I18nLanguageBox(labels);
-    private final JTextField dirField = new JTextField(40);
-    private final JButton scanButton = new JButton();
-    private final JButton exportButton = new JButton();
-    /** What a scan reads: source projects, or an installed product from its binaries. */
-    private final JComboBox<Choice<ScanMode>> scanModeCombo = new JComboBox<>(List.of(
-            new Choice<>("toolbar.scanMode.sources", ScanMode.SOURCES), new Choice<>("toolbar.scanMode.installed", ScanMode.INSTALLED))
-            .toArray(Choice[]::new));
-    /** A scan of the declared dependencies only (--direct-only): for source projects; an installed product has none. */
-    private final JCheckBox directOnlyBox = new JCheckBox();
     private final JTabbedPane tabs = new JTabbedPane();
     /** The tabs, in their order. */
     static final int FINDINGS_TAB = 0, DEPENDENCIES_TAB = 1, UNRESOLVED_TAB = 2, IGNORED_TAB = 3;
     private final DependencyTreeTab dependencyTab = new DependencyTreeTab(this::showSelected);
 
     private final DatabaseChoice databases;
+    private final Toolbar toolbar;
     private final EnvironmentBar environmentBar;
     private final FixActions fixActions;
     private final IgnoreActions ignoreActions;
@@ -129,18 +109,6 @@ final class MainWindow extends JFrame {
     private final List<JComponent> afterScan = new ArrayList<>();
     /** The environment's row and the line below it: shown with the other settings, on the welcome too. */
     private final List<JComponent> environment = new ArrayList<>();
-    /** The toolbar's rows below the folder's (the databases, what a scan reads), hidden when the settings are collapsed. */
-    private final List<Component> collapsible = new ArrayList<>();
-    /** The ignore file's and the VEX documents' rows: expert mode's, hidden too when the settings are collapsed. */
-    private final List<Component> expertRows = new ArrayList<>();
-    private final JButton collapseButton = new JButton();
-    /** The toolbar's grid: Apply fixes moves to the folder's row when the settings are collapsed. */
-    private JPanel toolbarRows;
-    /**
-     * The settings collapsed to the folder's row from the first scan, the room left to the tables and the details: so at
-     * each start, whatever was chosen before; ▾ shows them again for the session.
-     */
-    private boolean collapsed = true;
     /** The findings' table above, the details below. */
     private JSplitPane centre;
     /** The findings rows the table shows when the first scan's findings appear; the details have the rest. */
@@ -160,7 +128,6 @@ final class MainWindow extends JFrame {
         nameForTests();
         labels.on(this::updateTitle);
         updateTitle();
-        dirField.setText(opts.fromAnalysis != null ? opts.fromAnalysis.toString() : startFolder(opts, settings).toString());
         status = new StatusLine(labels);
         scanRun = new ScanRun(this, status, new ScanRun.Host() {
             public boolean busy() { return busy; }
@@ -178,8 +145,8 @@ final class MainWindow extends JFrame {
             }
             public void say(Supplier<String> message) { status.say(message); }
             public Ignores carried() { return analysisActions.carried(); }
-        }, opts.ignoreChoice(), this::scanFolder);
-        vexDocuments = new VexDocuments(this, labels, settings, opts.vexFiles, this::scanFolder);
+        }, opts.ignoreChoice(), this::fieldPath);
+        vexDocuments = new VexDocuments(this, labels, settings, opts.vexFiles, this::fieldPath);
         fixActions = new FixActions(this, labels, tables, new FixActions.Host() {
             public ScanResult result() { return result; }
             public List<Finding> reported() { return split.active(); }
@@ -199,6 +166,12 @@ final class MainWindow extends JFrame {
             public Environment environment() { return environmentBar.environment(); }
             public boolean preferV4() { return environmentBar.preferV4(); }
         }, scanRun);
+        toolbar = new Toolbar(this, labels, settings, opts, new Toolbar.Host() {
+            public void scan() { startScan(); }
+            public void export() { MainWindow.this.export(); }
+            public void collapsedChanged() { showBlocks(); }
+            public void fieldChanged() { updateReady(); }
+        }, recentFolders, databases, ignoreActions, vexDocuments, fixActions.button());
         environmentBar = new EnvironmentBar(this, labels, settings, opts, () -> {
             updateSeverityHeader();
             rescore();
@@ -222,7 +195,7 @@ final class MainWindow extends JFrame {
         var north = new JPanel();
         north.setLayout(new BoxLayout(north, BoxLayout.Y_AXIS));
         // the rows of controls, each group apart: where to scan, how to score, what to show
-        north.add(toolbar());
+        north.add(toolbar.panel());
         north.add(separator());
         environment.addAll(List.of(environmentBar.panel(), separator()));
         environment.forEach(north::add);
@@ -263,7 +236,7 @@ final class MainWindow extends JFrame {
         int menuKey = Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx();
         getRootPane().registerKeyboardAction(_ -> filterBar.focusSearch(), KeyStroke.getKeyStroke(KeyEvent.VK_F, menuKey),
                 JComponent.WHEN_IN_FOCUSED_WINDOW);
-        getRootPane().setDefaultButton(scanButton);
+        getRootPane().setDefaultButton(toolbar.scanButton());
 
         // what is shown from data rather than bound to one key: said again in the language chosen
         labels.on(this::updateChips);
@@ -271,7 +244,6 @@ final class MainWindow extends JFrame {
         labels.on(this::updateCounts);
         labels.on(this::showSelected);
         labels.on(this::updateSeverityHeader);
-        labels.on(scanModeCombo::repaint);
         labels.on(() -> List.of(tables.findingsTable, dependencyTab.tree(), tables.unresolvedTable,
                 tables.ignoredTable).forEach(JComponent::repaint));
         setSize(1480, 940);
@@ -279,11 +251,6 @@ final class MainWindow extends JFrame {
         setLocationRelativeTo(null);
         applyMode(viewMenu.expert());
         databases.onChange(this::updateReady);
-        dirField.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
-            public void insertUpdate(javax.swing.event.DocumentEvent e) { updateReady(); }
-            public void removeUpdate(javax.swing.event.DocumentEvent e) { updateReady(); }
-            public void changedUpdate(javax.swing.event.DocumentEvent e) { updateReady(); }
-        });
         labels.on(this::updateReady);
         if (opts.fromAnalysis != null) SwingUtilities.invokeLater(() -> analysisActions.open(opts.fromAnalysis));
         else if (opts.dirGiven) SwingUtilities.invokeLater(this::startScan);
@@ -306,24 +273,15 @@ final class MainWindow extends JFrame {
     }
 
     /**
-     * What the window shows of its controls: the folder's row always; the other settings unless collapsed, the ignore
-     * file and the VEX documents in expert mode only; the search, the filters and the counters from the first scan.
+     * What the window shows of its controls: the toolbar's rows as the mode and the collapse give them, the environment
+     * with the other settings; the search, the filters and the counters from the first scan.
      */
     private void showBlocks() {
-        boolean collapsed = this.collapsed && result != null;   // before the first scan, the folder and the database to choose
-        collapsible.forEach(c -> c.setVisible(!collapsed));
-        expertRows.forEach(c -> c.setVisible(expert && !collapsed));
-        environment.forEach(c -> c.setVisible(!collapsed));
-        afterScan.forEach(c -> c.setVisible(result != null));
-        collapseButton.setVisible(result != null);
-        collapseButton.setText(collapsed ? "▾" : "▴");
-        var fix = new GridBagConstraints();
-        fix.insets = new Insets(5, 6, 5, 6);
-        fix.anchor = GridBagConstraints.WEST;
-        fix.gridx = collapsed ? 5 : 4;   // beside Export on the folder's row, else below it
-        fix.gridy = collapsed ? 0 : 1;
-        ((GridBagLayout) toolbarRows.getLayout()).setConstraints(fixActions.button(), fix);
-        collapseButton.setToolTipText(I18n.text(collapsed ? "toolbar.expand" : "toolbar.collapse"));
+        boolean scanned = result != null;
+        toolbar.show(scanned, expert);
+        boolean hidden = toolbar.settingsHidden(scanned);
+        environment.forEach(c -> c.setVisible(!hidden));
+        afterScan.forEach(c -> c.setVisible(scanned));
         getContentPane().revalidate();
         getContentPane().repaint();
     }
@@ -335,12 +293,6 @@ final class MainWindow extends JFrame {
         centre.setDividerLocation(Math.max(0, centre.getDividerLocation() + delta));
     }
 
-    /** ▴ / ▾ at the end of the folder's row: the settings collapsed or shown again, for this session. */
-    private void toggleCollapsed() {
-        collapsed = !collapsed;
-        showBlocks();
-    }
-
     /** View ▸ Mode: the findings shown as the mode's settings give them, scanned again when the files read change. */
     private void setExpert(boolean expert) {
         Path ignore = ignoreActions.choice();
@@ -350,68 +302,25 @@ final class MainWindow extends JFrame {
         if (result == null || busy) return;
         boolean filesChanged = !Objects.equals(ignore, ignoreActions.choice()) || !vex.equals(vexDocuments.files());
         // an analysis from another computer and no database to re-check it against: shown as it is, not re-checked
-        boolean canScan = !(analysisInField() && databases.files().isEmpty());
+        boolean canScan = !(toolbar.analysisInField() && databases.files().isEmpty());
         if (filesChanged && canScan) startScan();
         else if (v4 != environmentBar.preferV4()) rescore();
     }
 
     /** The components the window test (WindowDriver) looks up, by a name no language changes. */
     private void nameForTests() {
-        scanButton.setName("scan");
-        dirField.setName("folder");
         tabs.setName("tabs");
-        scanModeCombo.setName("scanMode");
         languageBox.setName("language");
     }
 
-    private Path scanFolder() {
-        return Path.of(dirField.getText().strip());
+    /** The folder field's path, for IgnoreActions and VexDocuments: made before the toolbar that holds their rows. */
+    private Path fieldPath() {
+        return toolbar.fieldPath();
     }
 
-    /** The folder the window opens on: the command line's, else the one analyzed last (Settings), else the working one. */
-    private static Path startFolder(Options opts, Settings settings) {
-        if (!opts.dirGiven) {
-            String last = settings.get(Settings.LAST_FOLDER, "");
-            try {
-                if (!last.isBlank() && Files.isDirectory(Path.of(last))) return Path.of(last);
-            } catch (java.nio.file.InvalidPathException _) {
-                // a path of another system: the working folder
-            }
-        }
-        return opts.scanDir.toAbsolutePath().normalize();
-    }
-
-    /**
-     * Scan, here and in the welcome, only once there is a folder to analyze and a database to read: the field missing
-     * one outlined in red, the button saying why.
-     */
+    /** Scan, in the toolbar and in the welcome, only once there is a folder to analyze and a database to read. */
     private void updateReady() {
-        boolean analysis = analysisInField();
-        boolean folder;
-        try {
-            folder = analysis ? Files.isRegularFile(scanFolder()) : !dirField.getText().isBlank() && Files.isDirectory(scanFolder());
-        } catch (java.nio.file.InvalidPathException _) {
-            folder = false;
-        }
-        boolean database = !databases.files().isEmpty();
-        dirField.putClientProperty("JComponent.outline", folder ? null : "error");
-        databases.outline(!database);
-        boolean ready = folder && database;
-        // an analysis file in the field: Scan matches its dependencies again, with the databases chosen here
-        scanButton.setText(I18n.text(analysis ? "toolbar.recheck" : "toolbar.scan"));
-        scanButton.setEnabled(!busy && ready);
-        scanButton.setToolTipText(!ready ? I18n.text("toolbar.scan.needs") : analysis ? I18n.text("toolbar.recheck.tip") : null);
-        scanModeCombo.setEnabled(!analysis);
-        welcome.ready(ready);
-    }
-
-    /** Whether the folder field names an analysis file (AnalysisFile) rather than a folder. */
-    private boolean analysisInField() {
-        try {
-            return AnalysisFile.named(scanFolder());
-        } catch (java.nio.file.InvalidPathException _) {
-            return false;
-        }
+        welcome.ready(toolbar.updateReady(busy));
     }
 
     /** The window's title, with the analysis file shown when it is one carried from another computer. */
@@ -427,7 +336,7 @@ final class MainWindow extends JFrame {
      */
     private void scanFolder(Path folder) {
         if (busy) return;
-        dirField.setText(folder.toString());
+        toolbar.setFieldPath(folder);
         if (AnalysisFile.named(folder)) analysisActions.open(folder);
         else startScan();
     }
@@ -485,88 +394,6 @@ final class MainWindow extends JFrame {
         return line;
     }
 
-    /** The rows of the toolbar: the folder, the databases, what a scan reads, the ignore file, the VEX documents. */
-    private JPanel toolbar() {
-        var rows = new JPanel(new GridBagLayout());
-        toolbarRows = rows;
-        rows.setBorder(BorderFactory.createEmptyBorder(12, 14, 8, 14));
-        var browse = labels.text(new JButton(), "toolbar.browse");
-        browse.addActionListener(_ -> chooseFolder());
-        labels.text(scanButton, "toolbar.scan");
-        scanButton.addActionListener(_ -> startScan());
-        scanButton.setFont(scanButton.getFont().deriveFont(Font.BOLD));
-        labels.text(exportButton, "toolbar.export");
-        exportButton.addActionListener(_ -> export());
-        exportButton.setEnabled(false);
-
-        var c = new GridBagConstraints();
-        c.insets = new Insets(5, 6, 5, 6);
-        c.anchor = GridBagConstraints.WEST;
-        c.gridy = 0;
-        c.gridx = 0;
-        rows.add(labels.text(new JLabel(), "toolbar.folder"), c);
-        c.gridx = 1;
-        c.fill = GridBagConstraints.HORIZONTAL;
-        c.weightx = 1;
-        var folder = new JPanel(new BorderLayout(4, 0));
-        folder.add(dirField, BorderLayout.CENTER);
-        folder.add(recentFolders.button(), BorderLayout.EAST);
-        rows.add(folder, c);
-        c.fill = GridBagConstraints.NONE;
-        c.weightx = 0;
-        c.gridx = 2;
-        rows.add(browse, c);
-        c.gridx = 3;
-        rows.add(scanButton, c);
-        c.gridx = 4;
-        rows.add(exportButton, c);
-        c.gridx = 6;
-        collapseButton.setName("collapseSettings");   // for the window test (WindowDriver)
-        collapseButton.addActionListener(_ -> toggleCollapsed());
-        labels.on(() -> collapseButton.setToolTipText(I18n.text(collapsed ? "toolbar.expand" : "toolbar.collapse")));
-        rows.add(collapseButton, c);
-
-        c.gridy = 1;
-        int before = rows.getComponentCount();
-        databases.addRow(rows, c);
-        collapsible.addAll(List.of(rows.getComponents()).subList(before, rows.getComponentCount()));
-        c.gridx = 4;
-        rows.add(fixActions.button(), c);
-
-        // what a scan reads, on a row of its own: the rows below it are expert mode's only
-        c.gridy = 2;
-        c.gridx = 0;
-        rows.add(labels.text(new JLabel(), "toolbar.scanMode"), c);
-        var scanKind = new JPanel();
-        scanKind.setLayout(new BoxLayout(scanKind, BoxLayout.X_AXIS));
-        scanKind.add(scanModeCombo);
-        scanKind.add(Box.createHorizontalStrut(16));
-        scanKind.add(directOnlyBox);
-        c.gridx = 1;
-        rows.add(scanKind, c);
-        collapsible.addAll(List.of(rows.getComponents()).subList(rows.getComponentCount() - 2, rows.getComponentCount()));
-        labels.tip(scanModeCombo, "toolbar.scanMode.tip");
-        boolean installed = opts.installed || settings.get(Settings.SCAN_MODE, "SOURCES").equals(ScanMode.INSTALLED.name());
-        scanModeCombo.setSelectedIndex(installed ? 1 : 0);
-        scanModeCombo.addActionListener(_ -> {
-            settings.set(Settings.SCAN_MODE, scanMode().name());
-            directOnlyBox.setEnabled(scanMode() == ScanMode.SOURCES);
-        });
-        c.gridy = 3;
-        before = rows.getComponentCount();
-        ignoreActions.addRow(rows, c);
-        c.gridy = 4;
-        vexDocuments.addRow(rows, c);
-        expertRows.addAll(List.of(rows.getComponents()).subList(before, rows.getComponentCount()));
-        labels.text(directOnlyBox, "toolbar.directOnly");
-        labels.tip(directOnlyBox, "toolbar.directOnly.tip");
-        directOnlyBox.setName("directOnly");
-        directOnlyBox.setSelected(opts.directOnly || settings.directOnly());
-        directOnlyBox.setEnabled(scanMode() == ScanMode.SOURCES);
-        directOnlyBox.addActionListener(_ -> settings.set(Settings.DIRECT_ONLY, String.valueOf(directOnlyBox.isSelected())));
-        return rows;
-    }
-
     /** The severity column says it is the environmental severity when an environment applies. */
     private void updateSeverityHeader() {
         var header = tables.findingsTable.getColumnModel().getColumn(tables.findingsTable.convertColumnIndexToView(FindingGroups.SEVERITY));
@@ -620,20 +447,9 @@ final class MainWindow extends JFrame {
     }
 
     // --------------------------------------------------------------------------------- scanning
-    private ScanMode scanMode() {
-        return scanModeCombo.getSelectedItem() instanceof Choice<?> choice ? (ScanMode) choice.value() : ScanMode.SOURCES;
-    }
-
-    private void chooseFolder() {
-        var chooser = new JFileChooser(dirField.getText());
-        chooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
-        chooser.setDialogTitle(I18n.text("folder.chooser.title"));
-        if (chooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) dirField.setText(chooser.getSelectedFile().getAbsolutePath());
-    }
-
     private void startScan() {
-        Path dir = scanFolder();
-        if (analysisInField()) {
+        Path dir = toolbar.fieldPath();
+        if (toolbar.analysisInField()) {
             analysisActions.recheck(dir);
             return;
         }
@@ -651,15 +467,15 @@ final class MainWindow extends JFrame {
 
     /** What a scan reads, as the toolbar sets it: the Maven and Gradle caches the command line names, else the home folder's; none direct-only. */
     private ScanOptions scanOptions() {
-        boolean direct = directOnlyBox.isSelected();
-        return new ScanOptions(ignoreActions.choice(), scanMode(), viewMenu.dbMaxAge(), LocalDate.now(), vexDocuments.filesForScan(),
+        boolean direct = toolbar.directOnly();
+        return new ScanOptions(ignoreActions.choice(), toolbar.scanMode(), viewMenu.dbMaxAge(), LocalDate.now(), vexDocuments.filesForScan(),
                 direct ? null : opts.mavenRepositoryFound(), direct ? null : opts.gradleCacheFound(), opts.cacheDir(), direct);
     }
 
     private void setBusy(boolean busy) {
         this.busy = busy;
         updateReady();
-        exportButton.setEnabled(!busy && result != null);
+        toolbar.exportEnabled(!busy && result != null);
         status.busy(busy);
         setCursor(busy ? Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR) : Cursor.getDefaultCursor());
         fixActions.update();
@@ -683,7 +499,7 @@ final class MainWindow extends JFrame {
         tables.ignoredTable.clearSelection();
         tables.unresolvedModel.setRows(r.unresolved());
         refreshFindings();
-        exportButton.setEnabled(true);
+        toolbar.exportEnabled(true);
         // a tick stays only on a package version this scan still reports: another folder's mean nothing here
         var reported = PackageSummary.of(split.active()).stream().map(FindingTables.PackageKey::of).collect(Collectors.toSet());
         tables.ticked.retainAll(reported);

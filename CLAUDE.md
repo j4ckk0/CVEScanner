@@ -45,7 +45,7 @@ scripts/package.sh    # releases/cvescanner-<version>-linux.tar.gz
 
 - `WindowChecklistTest` (app): the window started in the test's JVM (`WindowDriver`) and clicked through with a Robot;
   only with `-Dcvescanner.windowTest=true`, which `scripts/ci.sh` and the build workflow pass under `xvfb-run`.
-  Components it looks up have a test name (`MainWindow.nameForTests`).
+  Components it looks up have a test name (`MainWindow.nameForTests`, `Toolbar.nameForTests`).
 
 - `cli/GoldenTest` (core): the scan of `samples/` must give what the original prototype gave, case by case
   (`src/test/resources/org/jtools/cvescanner/cli/golden/*`). A change of behaviour that is wanted updates the golden

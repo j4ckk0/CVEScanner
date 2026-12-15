@@ -83,7 +83,7 @@ class ScreenshotsTest {
 
     /**
      * The folder as a reader's would be, not this machine's: the window as it is with that folder there, neither
-     * outlined in red nor Scan greyed (MainWindow.updateReady).
+     * outlined in red nor Scan greyed (Toolbar.updateReady).
      */
     private void showFolder(String text) throws Exception {
         show("folder", text);
