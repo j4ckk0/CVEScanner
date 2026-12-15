@@ -79,7 +79,7 @@ class MavenTransitiveTest {
             paths.add(p);
         }
         col = new DependencyCollector(dir.resolve("project"));
-        MavenReader.scan(paths, col, warnings::add, new MavenRepository(repo()));
+        MavenReader.scan(paths, col, warnings::add, new MavenRepository(repo()), warnings::add);
         var out = new TreeMap<String, String>();
         for (Dependency d : col.deps) out.put(d.name() + " @" + d.file(), d.version() + " " + d.scope());
         return out;

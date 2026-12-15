@@ -128,12 +128,6 @@ public final class Reports {
 
     private static final Pattern MARKDOWN_SPECIAL = Pattern.compile("[\\\\`*_\\[\\]<>|&!#~]");
 
-    /** The scan's warnings of these keys: what a transitive resolution could not follow. */
-    private static List<Phrase> warnings(ScanResult r, String... keys) {
-        var wanted = List.of(keys);
-        return r.warnings().stream().filter(w -> wanted.contains(w.key())).toList();
-    }
-
     /**
      * The notes' lines on the transitive dependencies: none read (--direct-only), or whether Maven's and Gradle's were
      * followed, from where, and what could not be; a single line when neither was.
@@ -152,7 +146,7 @@ public final class Reports {
         else {
             sb.append(I18n.text(language, gradle ? "markdown.notes.mavenTransitiveOnly" : "markdown.notes.mavenTransitive",
                     "`" + code(r.mavenRepository().toString().replace('\\', '/')) + "`")).append('\n');
-            for (Phrase w : warnings(r, "warning.mavenPomsMissing", "warning.mavenUnresolved"))
+            for (Phrase w : r.facts().mavenUnchecked())
                 sb.append("  - ").append(md(w.text(language))).append('\n');
         }
         if (!gradle) return;
@@ -160,7 +154,7 @@ public final class Reports {
         if (r.gradleCache() != null) {
             sb.append(I18n.text(language, "markdown.notes.gradleTransitive", "`" + code(r.gradleCache().toString().replace('\\', '/')) + "`"))
                     .append('\n');
-            for (Phrase w : warnings(r, "warning.gradlePomsMissing", "warning.gradleUnresolved"))
+            for (Phrase w : r.facts().gradleUnchecked())
                 sb.append("  - ").append(md(w.text(language))).append('\n');
         } else sb.append(I18n.text(language, "markdown.notes.gradleDeclared")).append('\n');   // locked builds, the others declared only
     }
@@ -391,12 +385,12 @@ public final class Reports {
         root.put("scoring", scoring);
         if (r.mavenRepository() != null) {
             root.put("maven_repository", r.mavenRepository().toString().replace('\\', '/'));
-            root.put("maven_unchecked", warnings(r, "warning.mavenPomsMissing", "warning.mavenUnresolved").stream()
+            root.put("maven_unchecked", r.facts().mavenUnchecked().stream()
                     .map(w -> w.text(I18nLanguage.ENGLISH)).toList());
         }
         if (r.gradleCache() != null) {
             root.put("gradle_cache", r.gradleCache().toString().replace('\\', '/'));
-            root.put("gradle_unchecked", warnings(r, "warning.gradlePomsMissing", "warning.gradleUnresolved").stream()
+            root.put("gradle_unchecked", r.facts().gradleUnchecked().stream()
                     .map(w -> w.text(I18nLanguage.ENGLISH)).toList());
         }
         if (r.gradleLocked()) root.put("gradle_lockfiles", true);

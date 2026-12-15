@@ -150,17 +150,19 @@ public final class GradleReader {
     }
 
     public static void scan(List<Path> buildFiles, List<Path> propertyFiles, DependencyCollector col) throws IOException {
-        scan(buildFiles, propertyFiles, List.of(), List.of(), col, _ -> { }, null);
+        scan(buildFiles, propertyFiles, List.of(), List.of(), col, _ -> { }, null, _ -> { });
     }
 
     /**
      * The builds' dependencies: with a lockfile, its versions (the declared ones direct, the others transitive); else
      * the declarations, and given Gradle's cache, what they bring.
      *
-     * @param cache Gradle's cache; null, no transitive dependency but the lockfiles'
+     * @param cache     Gradle's cache; null, no transitive dependency but the lockfiles'
+     * @param unchecked told what the transitive resolution could not follow (poms missing, versions unresolved)
      */
     public static void scan(List<Path> buildFiles, List<Path> propertyFiles, List<Path> catalogs, List<Path> lockfiles,
-                            DependencyCollector col, Consumer<Phrase> warn, GradleCache cache) throws IOException {
+                            DependencyCollector col, Consumer<Phrase> warn, GradleCache cache, Consumer<Phrase> unchecked)
+            throws IOException {
         var global = new HashMap<String, String>();
         for (Path p : propertyFiles) {
             var props = new Properties();
@@ -212,7 +214,7 @@ public final class GradleReader {
             if (version == null) col.miss(Ecosystem.MAVEN, l.ga(), "", l.catalog(), Phrase.of("reason.catalogNoVersion"));
             else addDep(col, l.group(), l.artifact(), version, l.catalog(), "catalog:" + l.alias(), Map.of());
         }
-        if (transitive != null) transitive.warnings().forEach(warn);
+        if (transitive != null) transitive.warnings().forEach(unchecked);
     }
 
     /** A build with a lockfile: its entries at their versions, then what the build declares that the lockfile does not hold. */
@@ -340,7 +342,7 @@ public final class GradleReader {
     }
 
     public static void scanCatalogs(List<Path> catalogs, DependencyCollector col) throws IOException {
-        scan(List.of(), List.of(), catalogs, List.of(), col, _ -> { }, null);
+        scan(List.of(), List.of(), catalogs, List.of(), col, _ -> { }, null, _ -> { });
     }
 
     /** A version catalog's libraries, their versions given directly or by reference to [versions]. */

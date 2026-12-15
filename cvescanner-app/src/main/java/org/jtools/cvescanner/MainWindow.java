@@ -62,6 +62,7 @@ import org.jtools.cvescanner.i18n.I18nLanguage;
 import org.jtools.cvescanner.i18n.Phrase;
 import org.jtools.cvescanner.ignore.IgnoredFinding;
 import org.jtools.cvescanner.ignore.Ignores;
+import org.jtools.cvescanner.model.Ecosystem;
 import org.jtools.cvescanner.model.Finding;
 import org.jtools.cvescanner.model.PackageSummary;
 import org.jtools.cvescanner.model.ScanResult;
@@ -518,12 +519,11 @@ final class MainWindow extends JFrame {
             int warnings = r.warnings().size() + split.warnings().size();
             if (warnings > 0) scanned += "  ·  " + I18n.text("scan.done.warnings", warnings);
             // an old database said where it is seen: its findings lack the vulnerabilities published since
-            var oldest = r.warnings().stream().filter(w -> w.key().equals("warning.dbOld"))
-                    .mapToLong(w -> ((Number) w.arguments().get(2)).longValue()).max();
-            if (oldest.isPresent()) scanned += "  ·  " + I18n.text("scan.done.dbOld", oldest.getAsLong());
+            Long oldest = r.facts().oldestDatabaseDays();
+            if (oldest != null) scanned += "  ·  " + I18n.text("scan.done.dbOld", oldest);
             // an ecosystem no database chosen covers: its dependencies unchecked, which no finding would say
-            for (Phrase w : r.warnings())
-                if (w.key().equals("warning.noDatabaseFor")) scanned += "  ·  " + I18n.text("scan.done.noDatabaseFor", w.arguments().get(0));
+            if (!r.facts().uncovered().isEmpty())
+                scanned += "  ·  " + I18n.text("scan.done.noDatabaseFor", String.join(", ", r.facts().uncovered().stream().map(Ecosystem::id).toList()));
             return scanned;
         });
         updateStatusTip(r.warnings());
@@ -552,7 +552,10 @@ final class MainWindow extends JFrame {
     /** The status tooltip after the ignore file is read again: the scan's warnings, the file's own read anew. */
     private void updateStatusTipAfterReread(List<Phrase> reread) {
         var warnings = new ArrayList<Phrase>();
-        if (result != null) result.warnings().stream().filter(w -> !w.key().startsWith("ignore.")).forEach(warnings::add);
+        if (result != null) {
+            warnings.addAll(result.warnings());
+            result.facts().ignoreFileWarnings().forEach(warnings::remove);   // the file read again says its own
+        }
         warnings.addAll(reread);
         updateStatusTip(warnings);
     }

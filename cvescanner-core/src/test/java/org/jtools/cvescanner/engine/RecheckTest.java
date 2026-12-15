@@ -23,14 +23,19 @@ package org.jtools.cvescanner.engine;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import org.jtools.cvescanner.analysis.AnalysisFile;
+import org.jtools.cvescanner.i18n.Phrase;
 import org.jtools.cvescanner.ignore.Ignores;
 import org.jtools.cvescanner.model.Dependency;
+import org.jtools.cvescanner.model.Ecosystem;
+import org.jtools.cvescanner.model.ScanFacts;
 import org.jtools.cvescanner.model.ScanListener;
 import org.jtools.cvescanner.model.ScanMode;
 import org.jtools.cvescanner.model.ScanResult;
@@ -109,6 +114,8 @@ class RecheckTest {
         assertTrue(none.ignores().rules().isEmpty());
         assertFalse(none.ignores().read());
         assertTrue(none.warnings().stream().noneMatch(w -> w.key().startsWith("ignore.")), "the analysis's ignore file not read: " + none.warnings());
+        assertFalse(analysis.facts().ignoreFileWarnings().isEmpty());
+        assertTrue(none.facts().ignoreFileWarnings().isEmpty());
         assertEquals(analysis.ignores().vex(), none.ignores().vex(), "its VEX statements still apply");
     }
 
@@ -130,5 +137,19 @@ class RecheckTest {
         assertTrue(analysis.warnings().stream().anyMatch(w -> w.key().equals("warning.dbOld")));
         var again = Engine.recheck(analysis, List.of(GHSA), options(null, 0, TODAY, false), QUIET);
         assertTrue(again.warnings().stream().noneMatch(w -> w.key().equals("warning.dbOld")), again.warnings().toString());
+        assertTrue(analysis.facts().oldestDatabaseDays() > 1);
+        assertNull(again.facts().oldestDatabaseDays());
+    }
+
+    @Test
+    void theWarningsDroppedAreThoseOfTheDatabasesWhateverTheirKey() throws Exception {
+        var fromDatabase = Phrase.of("warning.skipped", "db.zip", "said by a database");
+        var fromProject = Phrase.of("warning.skipped", "pom.xml", "said by a project");
+        var analysis = new ScanResult(dir, List.of(), List.of(), List.of(), Map.of(), Map.of(), List.of(fromProject, fromDatabase),
+                Ignores.NONE, ScanMode.SOURCES, null, null, false, false, null,
+                new ScanFacts(List.of(), List.of(fromDatabase), List.of(Ecosystem.NPM), 40L, List.of(), List.of()));
+        var again = Engine.recheck(analysis, List.of(GHSA), options(null, 0, TODAY, false), QUIET);
+        assertEquals(List.of(fromProject), again.warnings());
+        assertEquals(ScanFacts.NONE, again.facts());
     }
 }

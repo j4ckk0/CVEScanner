@@ -117,6 +117,7 @@ public final class AnalysisFile {
         r.snapshots().forEach((name, said) -> databases.put(name, AnalysisJson.phrase(said)));
         m.put("databases", databases);
         m.put("warnings", r.warnings().stream().map(AnalysisJson::phrase).toList());
+        m.put("facts", AnalysisJson.facts(r.facts()));
         var ignores = new LinkedHashMap<String, Object>();
         ignores.put("shown", r.ignores().shown());
         ignores.put("read", r.ignores().read());
@@ -214,7 +215,8 @@ public final class AnalysisFile {
         return new ScanResult(path(rootText, folderName(rootText)), findings, dependencies, unresolved, databases, counts, warnings,
                 ignores, AnalysisJson.enumOf(ScanMode.class, AnalysisJson.required(m, "mode")),
                 path(AnalysisJson.text(m, "mavenRepository"), null), path(AnalysisJson.text(m, "gradleCache"), null),
-                AnalysisJson.flag(m, "gradleLocked"), AnalysisJson.flag(m, "directOnly"), imported);
+                AnalysisJson.flag(m, "gradleLocked"), AnalysisJson.flag(m, "directOnly"), imported,
+                m.get("facts") == null ? AnalysisJson.factsFromWarnings(warnings) : AnalysisJson.facts(m.get("facts")));
     }
 
     /** A path the other computer wrote, as this one can hold it; else the one given. */

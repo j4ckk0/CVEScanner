@@ -40,11 +40,12 @@ import org.jtools.cvescanner.ignore.Ignores;
  * @param gradleLocked whether Gradle lockfiles gave the builds' versions
  * @param directOnly   whether the projects' declared dependencies only were read (ScanOptions.directOnly)
  * @param imported     where it comes from when it was opened from an analysis file (AnalysisFile); null for a scan here
+ * @param facts        what it found beside the findings, as data (ScanFacts)
  */
 public record ScanResult(Path root, List<Finding> findings, List<Dependency> dependencies, List<Unresolved> unresolved,
                   Map<String, Phrase> snapshots, Map<String, Integer> fileCounts, List<Phrase> warnings, Ignores ignores,
                   ScanMode mode, Path mavenRepository, Path gradleCache, boolean gradleLocked, boolean directOnly,
-                  Imported imported) {
+                  Imported imported, ScanFacts facts) {
 
     /**
      * An analysis made on another computer, opened here: its file, when and by which version it was exported, the folder
@@ -59,14 +60,14 @@ public record ScanResult(Path root, List<Finding> findings, List<Dependency> dep
     /** The same scan, its findings set apart by these ignore entries and VEX statements: those of the window now. */
     public ScanResult withIgnores(Ignores now) {
         return new ScanResult(root, findings, dependencies, unresolved, snapshots, fileCounts, warnings, now, mode, mavenRepository,
-                gradleCache, gradleLocked, directOnly, imported);
+                gradleCache, gradleLocked, directOnly, imported, facts);
     }
 
     public ScanResult(Path root, List<Finding> findings, List<Dependency> dependencies, List<Unresolved> unresolved,
                       Map<String, Phrase> snapshots, Map<String, Integer> fileCounts, List<Phrase> warnings, Ignores ignores,
                       ScanMode mode, Path mavenRepository, Path gradleCache, boolean gradleLocked, boolean directOnly) {
         this(root, findings, dependencies, unresolved, snapshots, fileCounts, warnings, ignores, mode, mavenRepository, gradleCache,
-                gradleLocked, directOnly, null);
+                gradleLocked, directOnly, null, ScanFacts.NONE);
     }
 
     public ScanResult(Path root, List<Finding> findings, List<Dependency> dependencies, List<Unresolved> unresolved,

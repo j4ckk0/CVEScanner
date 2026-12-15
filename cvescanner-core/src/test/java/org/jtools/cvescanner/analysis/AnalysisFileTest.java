@@ -47,6 +47,7 @@ import org.jtools.cvescanner.engine.ScanOptions;
 import org.jtools.cvescanner.i18n.Phrase;
 import org.jtools.cvescanner.ignore.IgnoreFile;
 import org.jtools.cvescanner.ignore.IgnoreRule;
+import org.jtools.cvescanner.json.Json;
 import org.jtools.cvescanner.model.ScanListener;
 import org.jtools.cvescanner.model.ScanMode;
 import org.jtools.cvescanner.model.ScanResult;
@@ -93,6 +94,29 @@ class AnalysisFileTest {
     }
 
     @Test
+    void aFileWithoutFactsHasThemReadFromItsWarnings() throws Exception {
+        var scan = samples();
+        Path file = dir.resolve("samples" + AnalysisFile.EXTENSION);
+        AnalysisFile.write(scan, file, Environment.NONE, true, EXPORTED);
+        Map<String, Object> json;
+        try (var zip = new java.util.zip.ZipFile(file.toFile())) {
+            json = Json.obj(Json.parse(new String(zip.getInputStream(zip.getEntry(AnalysisFile.ENTRY)).readAllBytes(), StandardCharsets.UTF_8)));
+        }
+        assertTrue(json.remove("facts") != null);
+        Path older = dir.resolve("older" + AnalysisFile.EXTENSION);
+        try (var out = new ZipOutputStream(Files.newOutputStream(older))) {
+            out.putNextEntry(new ZipEntry(AnalysisFile.ENTRY));
+            out.write(Json.write(json).getBytes(StandardCharsets.UTF_8));
+            out.closeEntry();
+        }
+        var facts = AnalysisFile.read(older).facts();
+        assertEquals(said(scan.facts().ignoreFileWarnings()), said(facts.ignoreFileWarnings()));
+        assertEquals(said(scan.facts().databaseWarnings()), said(facts.databaseWarnings()));
+        assertEquals(scan.facts().uncovered(), facts.uncovered());
+        assertEquals(scan.facts().oldestDatabaseDays(), facts.oldestDatabaseDays());
+    }
+
+    @Test
     void aScanReadsBackAsItWas() throws Exception {
         var scan = samples();
         assertTrue(scan.warnings().stream().anyMatch(w -> w.key().equals("warning.dbOld")), "a warning with numbers: " + scan.warnings());
@@ -116,7 +140,12 @@ class AnalysisFileTest {
         assertEquals(scan.root(), back.root());
         assertEquals(scan.mode(), back.mode());
         assertEquals(scan.mavenRepository(), back.mavenRepository());
-        // the days of warning.dbOld, a number still: the window reads it as one
+        assertFalse(scan.facts().ignoreFileWarnings().isEmpty() || scan.facts().databaseWarnings().isEmpty(), scan.facts().toString());
+        assertEquals(said(scan.facts().ignoreFileWarnings()), said(back.facts().ignoreFileWarnings()));
+        assertEquals(said(scan.facts().databaseWarnings()), said(back.facts().databaseWarnings()));
+        assertEquals(scan.facts().uncovered(), back.facts().uncovered());
+        assertEquals(scan.facts().oldestDatabaseDays(), back.facts().oldestDatabaseDays());
+        // the days of warning.dbOld, a number still: a file without facts has them read from it (factsFromWarnings)
         var days = back.warnings().stream().filter(w -> w.key().equals("warning.dbOld")).findFirst().orElseThrow().arguments().get(2);
         assertTrue(days instanceof Number, "the days: " + days);
 

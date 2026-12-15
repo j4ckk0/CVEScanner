@@ -31,7 +31,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
+import java.util.function.Consumer;
 import org.jtools.cvescanner.cots.BinaryReader;
 import org.jtools.cvescanner.cots.InventoryReader;
 import org.jtools.cvescanner.cots.ManifestReader;
@@ -48,6 +48,7 @@ import org.jtools.cvescanner.installed.PythonReader;
 import org.jtools.cvescanner.model.Dependency;
 import org.jtools.cvescanner.model.Ecosystem;
 import org.jtools.cvescanner.model.Finding;
+import org.jtools.cvescanner.model.ScanFacts;
 import org.jtools.cvescanner.model.ScanListener;
 import org.jtools.cvescanner.model.ScanMode;
 import org.jtools.cvescanner.model.ScanResult;
@@ -102,9 +103,10 @@ public final class Engine {
         ScanMode mode = options.mode();
         Path root = dir.toAbsolutePath().normalize();
         var warnings = new ArrayList<Phrase>();
-        ScanListener l = recording(listener, warnings);
+        ScanListener l = recording(listener, warnings::add);
+        List<Phrase> ignoreFileWarnings = new ArrayList<>(), mavenUnchecked = new ArrayList<>(), gradleUnchecked = new ArrayList<>();
 
-        var ignores = Ignores.load(root, ignoreFile, l::warn);
+        var ignores = Ignores.load(root, ignoreFile, recording(l, ignoreFileWarnings::add)::warn);
         for (Path named : options.vexFiles())   // as the ignore file: a document named that is not there stops the scan, before any search
             if (!Files.isRegularFile(named)) throw new IOException(I18n.text("error.vexMissing", named));
         l.status(I18n.text("status.lookingFor", root));
@@ -114,9 +116,9 @@ public final class Engine {
         var col = new DependencyCollector(root);
         boolean direct = options.directOnly() && mode == ScanMode.SOURCES;
         Path m2 = direct ? null : options.mavenRepository(), gradleCache = direct ? null : options.gradleCache();
-        MavenReader.scan(files.poms, col, l::warn, m2 == null ? null : new MavenRepository(m2));
+        MavenReader.scan(files.poms, col, l::warn, m2 == null ? null : new MavenRepository(m2), recording(l, mavenUnchecked::add)::warn);
         GradleReader.scan(files.gradle, files.gradleProps, files.catalogs, files.gradleLocks, col, l::warn,
-                gradleCache == null ? null : new GradleCache(gradleCache));
+                gradleCache == null ? null : new GradleCache(gradleCache), recording(l, gradleUnchecked::add)::warn);
         NpmReader.scan(files.packageJsons, root, col, l::warn);
         InventoryReader.scan(files.cotsInventories, col, l::warn);
         SbomReader.scan(files.sboms, col, l::warn);
@@ -147,13 +149,13 @@ public final class Engine {
         int manifests = files.pkgConfigs.size() + files.vcpkgManifests.size() + files.conanFiles.size();
         if (manifests > 0) counts.put("files.manifests", manifests);
         if (!files.binaries.isEmpty()) counts.put("files.binaries", files.binaries.size());
+        var facts = new ScanFacts(ignoreFileWarnings, matched.warnings(), matched.uncovered(), matched.oldestDays(), mavenUnchecked,
+                gradleUnchecked);
         return new ScanResult(root, matched.findings(), List.copyOf(col.deps), List.copyOf(col.unresolved),
                 matched.databases(), counts, List.copyOf(warnings), ignores, mode, mode == ScanMode.SOURCES ? m2 : null,
-                mode == ScanMode.SOURCES && !files.gradle.isEmpty() ? gradleCache : null, !direct && !files.gradleLocks.isEmpty(), direct);
+                mode == ScanMode.SOURCES && !files.gradle.isEmpty() ? gradleCache : null, !direct && !files.gradleLocks.isEmpty(), direct,
+                null, facts);
     }
-
-    /** The warnings of the databases a scan read: an analysis re-checked here says those of this computer's instead. */
-    private static final Set<String> DATABASE_WARNINGS = Set.of("warning.noRecords", "warning.noDatabaseFor", "warning.dbOld");
 
     /**
      * An analysis made on another computer (AnalysisFile) matched again against these databases: its dependencies as
@@ -164,11 +166,14 @@ public final class Engine {
      */
     public static ScanResult recheck(ScanResult analysis, List<Path> dbFiles, ScanOptions options, ScanListener listener) throws IOException {
         boolean otherIgnores = options.ignoreFile() != null;
-        var warnings = new ArrayList<Phrase>();
-        for (Phrase w : analysis.warnings())
-            if (!DATABASE_WARNINGS.contains(w.key()) && !(otherIgnores && w.key().startsWith("ignore."))) warnings.add(w);
-        ScanListener l = recording(listener, warnings);
-        Ignores ignores = otherIgnores ? Ignores.load(analysis.root(), options.ignoreFile(), l::warn) : analysis.ignores().withoutVex();
+        var was = analysis.facts();
+        var warnings = new ArrayList<>(analysis.warnings());
+        was.databaseWarnings().forEach(warnings::remove);
+        if (otherIgnores) was.ignoreFileWarnings().forEach(warnings::remove);
+        ScanListener l = recording(listener, warnings::add);
+        var ignoreFileWarnings = new ArrayList<Phrase>();
+        Ignores ignores = otherIgnores ? Ignores.load(analysis.root(), options.ignoreFile(), recording(l, ignoreFileWarnings::add)::warn)
+                : analysis.ignores().withoutVex();
         for (Path named : options.vexFiles())
             if (!Files.isRegularFile(named)) throw new IOException(I18n.text("error.vexMissing", named));
         ignores = withVex(ignores.withVex(analysis.ignores().vex()), analysis.root(), List.of(), options.vexFiles(), l);
@@ -179,28 +184,36 @@ public final class Engine {
         var imported = new ScanResult.Imported(from == null ? null : from.file(), from == null ? null : from.exportedAt(),
                 from == null ? null : from.version(), from == null ? analysis.root().toString() : from.root(), true,
                 from == null ? null : from.environment(), from == null || from.preferV4());
+        var facts = new ScanFacts(otherIgnores ? ignoreFileWarnings : was.ignoreFileWarnings(), matched.warnings(), matched.uncovered(),
+                matched.oldestDays(), was.mavenUnchecked(), was.gradleUnchecked());
         return new ScanResult(analysis.root(), matched.findings(), deps, analysis.unresolved(), matched.databases(),
                 analysis.fileCounts(), List.copyOf(warnings), ignores, analysis.mode(), analysis.mavenRepository(),
-                analysis.gradleCache(), analysis.gradleLocked(), direct, imported);
+                analysis.gradleCache(), analysis.gradleLocked(), direct, imported, facts);
     }
 
     /** A listener passing everything on, the warnings kept too. */
-    private static ScanListener recording(ScanListener listener, List<Phrase> warnings) {
+    private static ScanListener recording(ScanListener listener, Consumer<Phrase> kept) {
         return new ScanListener() {
             public void status(String m) { listener.status(m); }
             public void progress(double f) { listener.progress(f); }
-            public void warn(Phrase m) { warnings.add(m); listener.warn(m); }
+            public void warn(Phrase m) { kept.accept(m); listener.warn(m); }
         };
     }
 
-    /** What matching the dependencies found: the findings, in Finding.ORDER, and the databases read (ScanResult.snapshots). */
-    private record Matched(List<Finding> findings, Map<String, Phrase> databases) {}
+    /**
+     * What matching the dependencies found: the findings, in Finding.ORDER, the databases read (ScanResult.snapshots),
+     * and what ScanFacts keeps of the databases: their warnings, the ecosystems none covers, the oldest one's age.
+     */
+    private record Matched(List<Finding> findings, Map<String, Phrase> databases, List<Phrase> warnings, List<Ecosystem> uncovered,
+                           Long oldestDays) {}
 
     /**
      * The dependencies matched against the databases: loaded (none when there is nothing to match), said when they cover
      * none of an ecosystem's dependencies, or when they are old.
      */
-    private static Matched match(List<Dependency> deps, List<Path> dbFiles, ScanOptions options, ScanListener l) throws IOException {
+    private static Matched match(List<Dependency> deps, List<Path> dbFiles, ScanOptions options, ScanListener listener) throws IOException {
+        var warnings = new ArrayList<Phrase>();
+        ScanListener l = recording(listener, warnings::add);
         var wanted = VulnDb.Wanted.of(deps);
         var index = new VulnDb.Index();
         if (!deps.isEmpty()) {
@@ -221,17 +234,20 @@ public final class Engine {
                 ages.merge(Phrase.of("database.nvdFeeds", index.nvdFeeds.size()), e.getValue(), (a, b) -> a.isAfter(b) ? a : b);
             else ages.put(e.getKey(), e.getValue());
         }
-        ages.forEach((database, newest) -> {
-            long days = ChronoUnit.DAYS.between(newest, options.today());
-            if (options.dbMaxAgeDays() > 0 && days > options.dbMaxAgeDays())
-                l.warn(Phrase.of("warning.dbOld", database, newest.toString(), days, options.dbMaxAgeDays()));
-        });
+        Long oldestDays = null;
+        for (var e : ages.entrySet()) {
+            long days = ChronoUnit.DAYS.between(e.getValue(), options.today());
+            if (options.dbMaxAgeDays() > 0 && days > options.dbMaxAgeDays()) {
+                l.warn(Phrase.of("warning.dbOld", e.getKey(), e.getValue().toString(), days, options.dbMaxAgeDays()));
+                if (oldestDays == null || days > oldestDays) oldestDays = days;
+            }
+        }
 
         l.status(I18n.text("status.matching", deps.size()));
         l.progress(-1);
         var findings = new ArrayList<Finding>();
         for (var d : deps) findings.addAll(Matcher.findings(d, index));
         findings.sort(Finding.ORDER);
-        return new Matched(List.copyOf(findings), index.sources);
+        return new Matched(List.copyOf(findings), index.sources, List.copyOf(warnings), List.copyOf(unchecked), oldestDays);
     }
 }

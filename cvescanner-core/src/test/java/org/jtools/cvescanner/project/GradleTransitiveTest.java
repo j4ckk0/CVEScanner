@@ -80,7 +80,8 @@ class GradleTransitiveTest {
             (extra[i].endsWith(".toml") ? catalogs : locks).add(p);
         }
         col = new DependencyCollector(project);
-        GradleReader.scan(List.of(file), List.of(), catalogs, locks, col, warnings::add, withCache ? new GradleCache(cache()) : null);
+        GradleReader.scan(List.of(file), List.of(), catalogs, locks, col, warnings::add, withCache ? new GradleCache(cache()) : null,
+                warnings::add);
         var out = new TreeMap<String, String>();
         for (Dependency d : col.deps) out.put(d.name() + " @" + d.file(), d.version() + " " + d.scope());
         return out;

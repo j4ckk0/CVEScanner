@@ -25,6 +25,9 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.function.Predicate;
 import org.jtools.cvescanner.cvss.Rating;
 import org.jtools.cvescanner.cvss.Score;
 import org.jtools.cvescanner.cvss.Severity;
@@ -36,6 +39,7 @@ import org.jtools.cvescanner.model.Dependency;
 import org.jtools.cvescanner.model.Ecosystem;
 import org.jtools.cvescanner.model.Finding;
 import org.jtools.cvescanner.model.MatchBasis;
+import org.jtools.cvescanner.model.ScanFacts;
 import org.jtools.cvescanner.model.Unresolved;
 
 /**
@@ -211,6 +215,62 @@ final class AnalysisJson {
         var args = new ArrayList<Object>();
         for (Object a : Json.arr(m.get("args"))) args.add(a instanceof Map<?, ?> ? phrase(a) : a);
         return new Phrase(key, args);
+    }
+
+    // ------------------------------------------------------------------------------------------------ facts
+    static Map<String, Object> facts(ScanFacts f) {
+        var m = new LinkedHashMap<String, Object>();
+        m.put("ignoreFileWarnings", f.ignoreFileWarnings().stream().map(AnalysisJson::phrase).toList());
+        m.put("databaseWarnings", f.databaseWarnings().stream().map(AnalysisJson::phrase).toList());
+        m.put("uncovered", f.uncovered().stream().map(Ecosystem::id).toList());
+        m.put("oldestDatabaseDays", f.oldestDatabaseDays());
+        m.put("mavenUnchecked", f.mavenUnchecked().stream().map(AnalysisJson::phrase).toList());
+        m.put("gradleUnchecked", f.gradleUnchecked().stream().map(AnalysisJson::phrase).toList());
+        return m;
+    }
+
+    static ScanFacts facts(Object o) {
+        var m = Json.obj(o);
+        var uncovered = new ArrayList<Ecosystem>();
+        for (String id : texts(m, "uncovered")) {
+            Ecosystem e = Ecosystem.of(id);
+            if (e == null) throw new Malformed("ecosystem " + id);
+            uncovered.add(e);
+        }
+        Object days = m.get("oldestDatabaseDays");
+        if (days != null && !(days instanceof Number)) throw new Malformed("oldestDatabaseDays is not a number");
+        return new ScanFacts(phrases(m, "ignoreFileWarnings"), phrases(m, "databaseWarnings"), uncovered,
+                days == null ? null : ((Number) days).longValue(), phrases(m, "mavenUnchecked"), phrases(m, "gradleUnchecked"));
+    }
+
+    private static List<Phrase> phrases(Map<String, Object> m, String key) {
+        return Json.arr(m.get(key)).stream().map(AnalysisJson::phrase).toList();
+    }
+
+    /**
+     * The facts of a file written by 1.9 to 1.11, which kept none: read back from its warnings, by their keys and
+     * arguments as those versions wrote them. The one place a scan's facts are read from its messages.
+     */
+    static ScanFacts factsFromWarnings(List<Phrase> warnings) {
+        var databaseKeys = Set.of("warning.noRecords", "warning.noDatabaseFor", "warning.dbOld");
+        var uncovered = new TreeSet<Ecosystem>();
+        Long oldest = null;
+        for (Phrase w : warnings) {
+            if (w.key().equals("warning.noDatabaseFor") && !w.arguments().isEmpty() && w.arguments().getFirst() instanceof String ids)
+                for (String id : ids.split(",")) {
+                    Ecosystem e = Ecosystem.of(id.strip());
+                    if (e != null) uncovered.add(e);
+                }
+            if (w.key().equals("warning.dbOld") && w.arguments().size() > 2 && w.arguments().get(2) instanceof Number n)
+                oldest = oldest == null ? n.longValue() : Math.max(oldest, n.longValue());
+        }
+        return new ScanFacts(keyed(warnings, k -> k.startsWith("ignore.")), keyed(warnings, databaseKeys::contains),
+                List.copyOf(uncovered), oldest, keyed(warnings, Set.of("warning.mavenPomsMissing", "warning.mavenUnresolved")::contains),
+                keyed(warnings, Set.of("warning.gradlePomsMissing", "warning.gradleUnresolved")::contains));
+    }
+
+    private static List<Phrase> keyed(List<Phrase> warnings, Predicate<String> key) {
+        return warnings.stream().filter(w -> key.test(w.key())).toList();
     }
 
     // ------------------------------------------------------------------------------------------------ fields

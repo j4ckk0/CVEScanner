@@ -107,7 +107,7 @@ public final class MavenReader {
     }
 
     public static void scan(List<Path> paths, DependencyCollector col, Consumer<Phrase> warn) {
-        scan(paths, col, warn, null);
+        scan(paths, col, warn, null, warn);
     }
 
     /**
@@ -115,8 +115,10 @@ public final class MavenReader {
      * (MavenTransitive), and a version an external parent or an imported BOM manages.
      *
      * @param repository the local Maven repository; null, the declared dependencies only
+     * @param unchecked  told what the transitive resolution could not follow (poms missing, versions unresolved)
      */
-    public static void scan(List<Path> paths, DependencyCollector col, Consumer<Phrase> warn, MavenRepository repository) {
+    public static void scan(List<Path> paths, DependencyCollector col, Consumer<Phrase> warn, MavenRepository repository,
+                            Consumer<Phrase> unchecked) {
         DocumentBuilder builder = pomParser();
         var poms = new ArrayList<Pom>();
         for (Path p : paths) {
@@ -156,7 +158,7 @@ public final class MavenReader {
             }
             if (transitive != null) transitive.resolve(pom, col);
         }
-        if (transitive != null) transitive.warnings().forEach(warn);
+        if (transitive != null) transitive.warnings().forEach(unchecked);
     }
 
     private static String local(Node n) { return n.getLocalName() != null ? n.getLocalName() : n.getNodeName(); }
