@@ -20,6 +20,7 @@ package org.jtools.cvescanner;
  * #L%
  */
 
+import com.formdev.flatlaf.FlatClientProperties;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
@@ -113,7 +114,7 @@ final class DatabaseChoice {
 
     /** The field outlined in red while no zip is ticked: a scan needs one. */
     void outline(boolean missing) {
-        field.putClientProperty("JComponent.outline", missing ? "error" : null);
+        field.putClientProperty(FlatClientProperties.OUTLINE, missing ? FlatClientProperties.OUTLINE_ERROR : null);
     }
 
     /** The zips ticked, for a scan. */
@@ -274,7 +275,7 @@ final class DatabaseChoice {
             var remove = new JButton("×");
             remove.setName("databaseRemove:" + key(p));
             remove.setToolTipText(I18n.text("database.list.remove.tip"));
-            remove.putClientProperty("JButton.buttonType", "toolBarButton");
+            remove.putClientProperty(FlatClientProperties.BUTTON_TYPE, FlatClientProperties.BUTTON_TYPE_TOOLBAR_BUTTON);
             remove.addActionListener(_ -> remove(p));
             row.add(remove, BorderLayout.EAST);
         }

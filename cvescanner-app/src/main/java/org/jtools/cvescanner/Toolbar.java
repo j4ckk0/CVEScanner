@@ -20,6 +20,7 @@ package org.jtools.cvescanner;
  * #L%
  */
 
+import com.formdev.flatlaf.FlatClientProperties;
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Font;
@@ -250,7 +251,7 @@ final class Toolbar {
         boolean analysis = target instanceof Target.Analysis;
         boolean folder = target.exists();
         boolean database = !databases.files().isEmpty();
-        targetField.putClientProperty("JComponent.outline", folder ? null : "error");
+        targetField.putClientProperty(FlatClientProperties.OUTLINE, folder ? null : FlatClientProperties.OUTLINE_ERROR);
         databases.outline(!database);
         boolean ready = folder && database;
         // an analysis file in the field: Scan matches its dependencies again, with the databases chosen here

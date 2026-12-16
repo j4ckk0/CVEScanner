@@ -20,6 +20,7 @@ package org.jtools.cvescanner;
  * #L%
  */
 
+import com.formdev.flatlaf.FlatClientProperties;
 import java.awt.Component;
 import java.awt.FlowLayout;
 import java.awt.Font;
@@ -62,7 +63,7 @@ final class WelcomePanel {
         box.add(Box.createVerticalStrut(18));
         var buttons = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
         labels.text(scanButton, "toolbar.scan");
-        scanButton.putClientProperty("FlatLaf.style", ACCENT);
+        scanButton.putClientProperty(FlatClientProperties.STYLE, ACCENT);
         scanButton.setFont(scanButton.getFont().deriveFont(Font.BOLD, scanButton.getFont().getSize2D() + 2f));
         scanButton.setName("welcomeScan");
         scanButton.addActionListener(_ -> scan.run());
