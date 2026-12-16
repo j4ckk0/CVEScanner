@@ -38,6 +38,7 @@ import org.jtools.cvescanner.i18n.Phrase;
 import org.jtools.cvescanner.model.Ecosystem;
 import org.jtools.cvescanner.model.ScanListener;
 import org.jtools.cvescanner.model.ScanMode;
+import org.jtools.cvescanner.model.VexStatement;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 

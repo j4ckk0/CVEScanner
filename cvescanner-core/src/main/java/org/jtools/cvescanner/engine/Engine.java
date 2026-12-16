@@ -39,20 +39,21 @@ import org.jtools.cvescanner.cots.SbomReader;
 import org.jtools.cvescanner.db.VulnDb;
 import org.jtools.cvescanner.i18n.I18n;
 import org.jtools.cvescanner.i18n.Phrase;
-import org.jtools.cvescanner.ignore.Ignores;
+import org.jtools.cvescanner.ignore.IgnoreFile;
 import org.jtools.cvescanner.ignore.VexFile;
-import org.jtools.cvescanner.ignore.VexStatement;
 import org.jtools.cvescanner.installed.InstalledNpmReader;
 import org.jtools.cvescanner.installed.JarReader;
 import org.jtools.cvescanner.installed.PythonReader;
 import org.jtools.cvescanner.model.Dependency;
 import org.jtools.cvescanner.model.Ecosystem;
 import org.jtools.cvescanner.model.Finding;
+import org.jtools.cvescanner.model.Ignores;
 import org.jtools.cvescanner.model.Resolution;
 import org.jtools.cvescanner.model.ScanFacts;
 import org.jtools.cvescanner.model.ScanListener;
 import org.jtools.cvescanner.model.ScanMode;
 import org.jtools.cvescanner.model.ScanResult;
+import org.jtools.cvescanner.model.VexStatement;
 import org.jtools.cvescanner.project.DependencyCollector;
 import org.jtools.cvescanner.project.GradleCache;
 import org.jtools.cvescanner.project.GradleReader;
@@ -107,7 +108,7 @@ public final class Engine {
         ScanListener l = recording(listener, warnings::add);
         List<Phrase> ignoreFileWarnings = new ArrayList<>(), mavenUnchecked = new ArrayList<>(), gradleUnchecked = new ArrayList<>();
 
-        var ignores = Ignores.load(root, ignoreFile, recording(l, ignoreFileWarnings::add)::warn);
+        var ignores = IgnoreFile.load(root, ignoreFile, recording(l, ignoreFileWarnings::add)::warn);
         for (Path named : options.vexFiles())   // as the ignore file: a document named that is not there stops the scan, before any search
             if (!Files.isRegularFile(named)) throw new IOException(I18n.text("error.vexMissing", named));
         l.status(I18n.text("status.lookingFor", root));
@@ -156,7 +157,7 @@ public final class Engine {
         if (otherIgnores) was.ignoreFileWarnings().forEach(warnings::remove);
         ScanListener l = recording(listener, warnings::add);
         var ignoreFileWarnings = new ArrayList<Phrase>();
-        Ignores ignores = otherIgnores ? Ignores.load(analysis.root(), options.ignoreFile(), recording(l, ignoreFileWarnings::add)::warn)
+        Ignores ignores = otherIgnores ? IgnoreFile.load(analysis.root(), options.ignoreFile(), recording(l, ignoreFileWarnings::add)::warn)
                 : analysis.ignores().withoutVex();
         for (Path named : options.vexFiles())
             if (!Files.isRegularFile(named)) throw new IOException(I18n.text("error.vexMissing", named));

@@ -25,10 +25,10 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import org.jtools.cvescanner.cvss.Environment;
 import org.jtools.cvescanner.i18n.I18nLanguage;
-import org.jtools.cvescanner.ignore.IgnoreRule;
-import org.jtools.cvescanner.ignore.Ignores;
 import org.jtools.cvescanner.json.Json;
 import org.jtools.cvescanner.model.Finding;
+import org.jtools.cvescanner.model.IgnoreRule;
+import org.jtools.cvescanner.model.Ignores;
 import org.jtools.cvescanner.model.ScanMode;
 import org.jtools.cvescanner.model.ScanResult;
 

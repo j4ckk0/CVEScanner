@@ -1,4 +1,4 @@
-package org.jtools.cvescanner.ignore;
+package org.jtools.cvescanner.model;
 
 /*-
  * #%L
@@ -22,7 +22,6 @@ package org.jtools.cvescanner.ignore;
 
 import java.util.Locale;
 import java.util.Set;
-import org.jtools.cvescanner.model.Finding;
 
 /**
  * What a VEX document states of a vulnerability in a package version: its analysis state (CycloneDX's not_affected,

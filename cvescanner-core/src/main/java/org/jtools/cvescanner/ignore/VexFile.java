@@ -32,6 +32,7 @@ import java.util.function.Consumer;
 import org.jtools.cvescanner.i18n.Phrase;
 import org.jtools.cvescanner.io.TextFiles;
 import org.jtools.cvescanner.json.Json;
+import org.jtools.cvescanner.model.VexStatement;
 
 /**
  * A CycloneDX VEX document (*.vex.json): its vulnerabilities' analyses, each for the packages it affects, named by

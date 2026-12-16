@@ -35,7 +35,7 @@ import java.util.List;
 import org.jtools.cvescanner.i18n.I18n;
 import org.jtools.cvescanner.i18n.I18nLanguage;
 import org.jtools.cvescanner.ignore.IgnoreFile;
-import org.jtools.cvescanner.ignore.IgnoreRule;
+import org.jtools.cvescanner.model.IgnoreRule;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;

@@ -28,7 +28,7 @@ import org.jtools.cvescanner.cvss.Environment;
 import org.jtools.cvescanner.i18n.I18n;
 import org.jtools.cvescanner.i18n.I18nLanguage;
 import org.jtools.cvescanner.i18n.Phrase;
-import org.jtools.cvescanner.ignore.Ignores;
+import org.jtools.cvescanner.model.Ignores;
 import org.jtools.cvescanner.model.ScanResult;
 
 import static java.nio.charset.StandardCharsets.UTF_8;

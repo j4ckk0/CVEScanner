@@ -39,9 +39,9 @@ import javax.swing.filechooser.FileNameExtensionFilter;
 import org.jtools.cvescanner.i18n.I18n;
 import org.jtools.cvescanner.i18n.Phrase;
 import org.jtools.cvescanner.ignore.IgnoreFile;
-import org.jtools.cvescanner.ignore.IgnoredFinding;
-import org.jtools.cvescanner.ignore.Ignores;
 import org.jtools.cvescanner.model.Finding;
+import org.jtools.cvescanner.model.IgnoredFinding;
+import org.jtools.cvescanner.model.Ignores;
 
 /**
  * The window's ignore file: which one is read (the folder's own, one chosen, none), Ignore… and Stop ignoring, which
@@ -146,7 +146,7 @@ final class IgnoreActions {
         try {
             // an analysis from another computer: the folder's own file is there, its entries carried in the analysis
             Ignores read = file == null && result.imported() != null ? host.carried().withoutVex()
-                    : Ignores.load(result.root(), file, warnings::add);
+                    : IgnoreFile.load(result.root(), file, warnings::add);
             ignores = read.withVex(ignores.vex());   // the VEX documents' stay
         } catch (IOException e) {
             failed(e);
@@ -226,7 +226,7 @@ final class IgnoreActions {
     private void reread() {
         var warnings = new ArrayList<Phrase>();
         try {
-            ignores = ignores.reload(warnings::add);
+            ignores = IgnoreFile.reload(ignores, warnings::add);
         } catch (IOException e) {
             failed(e);
         }

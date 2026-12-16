@@ -34,16 +34,16 @@ import org.jtools.cvescanner.cvss.Rating;
 import org.jtools.cvescanner.cvss.Score;
 import org.jtools.cvescanner.cvss.Severity;
 import org.jtools.cvescanner.i18n.Phrase;
-import org.jtools.cvescanner.ignore.IgnoreRule;
-import org.jtools.cvescanner.ignore.VexStatement;
 import org.jtools.cvescanner.json.Json;
 import org.jtools.cvescanner.model.Dependency;
 import org.jtools.cvescanner.model.DependencyScope;
 import org.jtools.cvescanner.model.Ecosystem;
 import org.jtools.cvescanner.model.Finding;
+import org.jtools.cvescanner.model.IgnoreRule;
 import org.jtools.cvescanner.model.MatchBasis;
 import org.jtools.cvescanner.model.ScanFacts;
 import org.jtools.cvescanner.model.Unresolved;
+import org.jtools.cvescanner.model.VexStatement;
 
 /**
  * The records of a scan as the analysis file's JSON writes them, and back: each as an object of its fields, an enum by

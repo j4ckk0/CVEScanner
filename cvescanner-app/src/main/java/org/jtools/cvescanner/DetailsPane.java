@@ -32,9 +32,9 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.event.HyperlinkEvent;
 import org.jtools.cvescanner.cvss.Environment;
-import org.jtools.cvescanner.ignore.IgnoredFinding;
-import org.jtools.cvescanner.ignore.Ignores;
 import org.jtools.cvescanner.model.Finding;
+import org.jtools.cvescanner.model.IgnoredFinding;
+import org.jtools.cvescanner.model.Ignores;
 
 /**
  * The details of what is selected in the tab shown: a finding; for a package version's row, its most severe

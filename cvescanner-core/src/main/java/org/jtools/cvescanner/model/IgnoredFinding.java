@@ -1,4 +1,4 @@
-package org.jtools.cvescanner.ignore;
+package org.jtools.cvescanner.model;
 
 /*-
  * #%L
@@ -20,7 +20,6 @@ package org.jtools.cvescanner.ignore;
  * #L%
  */
 
-import org.jtools.cvescanner.model.Finding;
 
 /** A finding an ignore file sets aside, and the entry that does. */
 public record IgnoredFinding(Finding finding, IgnoreRule rule) {}

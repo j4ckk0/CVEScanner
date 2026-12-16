@@ -26,8 +26,8 @@ import java.nio.file.Path;
 import java.util.List;
 import org.jtools.cvescanner.i18n.I18n;
 import org.jtools.cvescanner.ignore.IgnoreFile;
-import org.jtools.cvescanner.ignore.IgnoreRule;
-import org.jtools.cvescanner.ignore.Ignores;
+import org.jtools.cvescanner.model.IgnoreRule;
+import org.jtools.cvescanner.model.Ignores;
 
 /**
  * The ignore file edited from the command line, as the window's Ignore this finding… and Stop ignoring do: an entry
@@ -41,7 +41,7 @@ final class CliIgnore {
     static int run(Options o, PrintStream out, PrintStream err) {
         try {
             if (o.ignoreAdd != null) return add(o, out);
-            var ignores = Ignores.load(o.scanDir, o.ignoreFile, w -> err.println(I18n.text("cli.warning", w)));
+            var ignores = IgnoreFile.load(o.scanDir, o.ignoreFile, w -> err.println(I18n.text("cli.warning", w)));
             return o.ignoreRemove != null ? remove(o, ignores, out, err) : list(ignores, out);
         } catch (IOException e) {
             err.println(I18n.text("cli.error", e.getMessage()));

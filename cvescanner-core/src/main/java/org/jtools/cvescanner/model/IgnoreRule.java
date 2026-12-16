@@ -1,4 +1,4 @@
-package org.jtools.cvescanner.ignore;
+package org.jtools.cvescanner.model;
 
 /*-
  * #%L
@@ -24,8 +24,6 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.Objects;
 import org.jtools.cvescanner.i18n.I18n;
-import org.jtools.cvescanner.model.Ecosystem;
-import org.jtools.cvescanner.model.Finding;
 
 /**
  * One line of an ignore file: the findings of this vulnerability, for this package and this version, are set aside, for

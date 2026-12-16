@@ -47,9 +47,9 @@ import org.jtools.cvescanner.engine.Engine;
 import org.jtools.cvescanner.engine.ScanOptions;
 import org.jtools.cvescanner.i18n.Phrase;
 import org.jtools.cvescanner.ignore.IgnoreFile;
-import org.jtools.cvescanner.ignore.IgnoreRule;
 import org.jtools.cvescanner.json.Json;
 import org.jtools.cvescanner.model.DependencyScope;
+import org.jtools.cvescanner.model.IgnoreRule;
 import org.jtools.cvescanner.model.ScanListener;
 import org.jtools.cvescanner.model.ScanMode;
 import org.jtools.cvescanner.model.ScanResult;
@@ -236,7 +236,7 @@ class AnalysisFileTest {
         // Ignore this finding…, as the window does it: the folder's own file written, read again
         var rule = new IgnoreRule(scan.findings().getFirst().id(), "lodash", "", null, "reviewed", 0);
         IgnoreFile.append(scan.ignores().file(), rule);
-        var now = scan.ignores().reload(_ -> { });
+        var now = IgnoreFile.reload(scan.ignores(), _ -> { });
         Path file = dir.resolve("after.cvescan");
         AnalysisFile.write(scan.withIgnores(now), file, Environment.NONE, true, EXPORTED);
         var rules = AnalysisFile.read(file).ignores().rules();

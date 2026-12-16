@@ -1,4 +1,4 @@
-package org.jtools.cvescanner.ignore;
+package org.jtools.cvescanner.model;
 
 /*-
  * #%L
@@ -20,18 +20,13 @@ package org.jtools.cvescanner.ignore;
  * #L%
  */
 
-import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
-import java.util.function.Consumer;
 import java.util.function.Predicate;
-import org.jtools.cvescanner.i18n.I18n;
 import org.jtools.cvescanner.i18n.Phrase;
-import org.jtools.cvescanner.model.Finding;
 
 /**
  * The ignore file of a scan and its entries, and the statements of its VEX documents.
@@ -84,35 +79,6 @@ public record Ignores(Path file, String shown, List<IgnoreRule> rules, boolean r
     /** What the VEX documents state of this finding, whether it sets it aside or not (in_triage, exploitable…). */
     public List<VexStatement> statementsFor(Finding f) {
         return vex.stream().filter(v -> v.matches(f)).toList();
-    }
-
-    /**
-     * The ignore file of a scan of root: the one named, else the folder's own cvescanner-ignore.csv when there is one.
-     * A file named that is not there is an error; a line that cannot be read is left out, and said with warn.
-     *
-     * @param named the file asked for; null for the folder's own, DISABLED for none
-     */
-    public static Ignores load(Path root, Path named, Consumer<Phrase> warn) throws IOException {
-        if (DISABLED.equals(named)) return NONE;
-        Path file = (named == null ? root.resolve(IgnoreFile.NAME) : named).toAbsolutePath().normalize();
-        String shown = shown(root, file);
-        if (!Files.isRegularFile(file)) {
-            if (named != null) throw new IOException(I18n.text("error.ignoreMissing", file));
-            return new Ignores(file, shown, List.of(), false);
-        }
-        return new Ignores(file, shown, IgnoreFile.read(file, shown, warn), true);
-    }
-
-    /** The same file read again, after the window wrote it. */
-    public Ignores reload(Consumer<Phrase> warn) throws IOException {
-        if (file == null) return this;
-        if (!Files.isRegularFile(file)) return new Ignores(file, shown, List.of(), false, vex);
-        return new Ignores(file, shown, IgnoreFile.read(file, shown, warn), true, vex);
-    }
-
-    private static String shown(Path root, Path file) {
-        Path r = root.toAbsolutePath().normalize();
-        return (file.startsWith(r) ? r.relativize(file) : file).toString().replace('\\', '/');
     }
 
     /**

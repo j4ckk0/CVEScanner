@@ -42,6 +42,8 @@ import org.jtools.cvescanner.i18n.Phrase;
 import org.jtools.cvescanner.model.DependencyScope;
 import org.jtools.cvescanner.model.Ecosystem;
 import org.jtools.cvescanner.model.Finding;
+import org.jtools.cvescanner.model.IgnoreRule;
+import org.jtools.cvescanner.model.Ignores;
 import org.jtools.cvescanner.model.MatchBasis;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -142,18 +144,18 @@ class IgnoresTest {
     @Test
     void theFoldersOwnFileIsReadWhenThereIsOneANamedOneMustBeThere() throws IOException {
         var warnings = new ArrayList<Phrase>();
-        var none = Ignores.load(dir, null, warnings::add);
+        var none = IgnoreFile.load(dir, null, warnings::add);
         assertFalse(none.read());
         assertEquals(dir.resolve(IgnoreFile.NAME).toAbsolutePath().normalize(), none.file(), "where the window would write it");
 
         Files.writeString(dir.resolve(IgnoreFile.NAME), "CVE-2021-1,,,,why\n");
-        var own = Ignores.load(dir, null, warnings::add);
+        var own = IgnoreFile.load(dir, null, warnings::add);
         assertTrue(own.read());
         assertEquals("cvescanner-ignore.csv", own.shown());
         assertEquals(1, own.rules().size());
 
-        assertSame(Ignores.NONE, Ignores.load(dir, Ignores.DISABLED, warnings::add));
-        assertThrows(IOException.class, () -> Ignores.load(dir, dir.resolve("missing.csv"), warnings::add));
+        assertSame(Ignores.NONE, IgnoreFile.load(dir, Ignores.DISABLED, warnings::add));
+        assertThrows(IOException.class, () -> IgnoreFile.load(dir, dir.resolve("missing.csv"), warnings::add));
         assertTrue(warnings.isEmpty(), warnings.toString());
     }
 

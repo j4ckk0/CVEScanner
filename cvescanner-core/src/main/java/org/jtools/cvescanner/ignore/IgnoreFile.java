@@ -32,8 +32,11 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
+import org.jtools.cvescanner.i18n.I18n;
 import org.jtools.cvescanner.i18n.Phrase;
 import org.jtools.cvescanner.io.TextFiles;
+import org.jtools.cvescanner.model.IgnoreRule;
+import org.jtools.cvescanner.model.Ignores;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 
@@ -89,6 +92,36 @@ public final class IgnoreFile {
             rules.add(new IgnoreRule(id, field(f, 1), field(f, 2), date, reason(f), i + 1));
         }
         return rules;
+    }
+
+    /**
+     * The ignore file of a scan of root: the one named, else the folder's own cvescanner-ignore.csv when there is one.
+     * A file named that is not there is an error; a line that cannot be read is left out, and said with warn.
+     *
+     * @param named the file asked for; null for the folder's own, Ignores.DISABLED for none
+     */
+    public static Ignores load(Path root, Path named, Consumer<Phrase> warn) throws IOException {
+        if (Ignores.DISABLED.equals(named)) return Ignores.NONE;
+        Path file = (named == null ? root.resolve(NAME) : named).toAbsolutePath().normalize();
+        String shown = shown(root, file);
+        if (!Files.isRegularFile(file)) {
+            if (named != null) throw new IOException(I18n.text("error.ignoreMissing", file));
+            return new Ignores(file, shown, List.of(), false);
+        }
+        return new Ignores(file, shown, read(file, shown, warn), true);
+    }
+
+    /** The same file read again, after the window wrote it; its VEX statements kept. */
+    public static Ignores reload(Ignores ignores, Consumer<Phrase> warn) throws IOException {
+        Path file = ignores.file();
+        if (file == null) return ignores;
+        if (!Files.isRegularFile(file)) return new Ignores(file, ignores.shown(), List.of(), false, ignores.vex());
+        return new Ignores(file, ignores.shown(), read(file, ignores.shown(), warn), true, ignores.vex());
+    }
+
+    private static String shown(Path root, Path file) {
+        Path r = root.toAbsolutePath().normalize();
+        return (file.startsWith(r) ? r.relativize(file) : file).toString().replace('\\', '/');
     }
 
     /** Adds an entry at its end; writes the file, with its header, when there is none. */

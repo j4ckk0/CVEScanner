@@ -28,8 +28,8 @@ import javax.swing.JMenuItem;
 import javax.swing.JPopupMenu;
 import javax.swing.JTable;
 import javax.swing.SwingUtilities;
-import org.jtools.cvescanner.ignore.IgnoredFinding;
 import org.jtools.cvescanner.model.Finding;
+import org.jtools.cvescanner.model.IgnoredFinding;
 
 /**
  * What a selection, a double-click, a right-click does in the tables: a selection shows its details, a double-click on a

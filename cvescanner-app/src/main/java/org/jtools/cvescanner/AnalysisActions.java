@@ -36,7 +36,7 @@ import org.jtools.cvescanner.cvss.Environment;
 import org.jtools.cvescanner.engine.Engine;
 import org.jtools.cvescanner.engine.ScanOptions;
 import org.jtools.cvescanner.i18n.I18n;
-import org.jtools.cvescanner.ignore.Ignores;
+import org.jtools.cvescanner.model.Ignores;
 import org.jtools.cvescanner.model.ScanResult;
 
 /**

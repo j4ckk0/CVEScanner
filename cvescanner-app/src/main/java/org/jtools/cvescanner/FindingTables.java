@@ -31,8 +31,8 @@ import javax.swing.SortOrder;
 import javax.swing.table.TableRowSorter;
 import org.jtools.cvescanner.cvss.Severity;
 import org.jtools.cvescanner.i18n.I18n;
-import org.jtools.cvescanner.ignore.IgnoredFinding;
 import org.jtools.cvescanner.model.Ecosystem;
+import org.jtools.cvescanner.model.IgnoredFinding;
 import org.jtools.cvescanner.model.Unresolved;
 import org.jtools.cvescanner.version.Versions;
 

@@ -29,7 +29,6 @@ import java.util.List;
 import java.util.Map;
 import org.jtools.cvescanner.cvss.Environment;
 import org.jtools.cvescanner.i18n.Phrase;
-import org.jtools.cvescanner.ignore.Ignores;
 
 /**
  * What a scan found: every finding, those its ignore file sets aside among them (Ignores.split sets them apart, once they

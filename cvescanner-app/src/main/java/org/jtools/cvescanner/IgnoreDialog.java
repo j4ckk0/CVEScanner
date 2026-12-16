@@ -37,8 +37,8 @@ import javax.swing.JPanel;
 import javax.swing.JRadioButton;
 import javax.swing.JTextField;
 import org.jtools.cvescanner.i18n.I18n;
-import org.jtools.cvescanner.ignore.IgnoreRule;
 import org.jtools.cvescanner.model.Finding;
+import org.jtools.cvescanner.model.IgnoreRule;
 
 /**
  * Asks how to set a finding aside: for its version of its package, every version, or every package; why; until when.

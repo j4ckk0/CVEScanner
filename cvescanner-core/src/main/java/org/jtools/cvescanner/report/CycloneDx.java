@@ -33,12 +33,12 @@ import java.util.UUID;
 import java.util.regex.Pattern;
 import org.jtools.cvescanner.cvss.Environment;
 import org.jtools.cvescanner.i18n.I18nLanguage;
-import org.jtools.cvescanner.ignore.Ignores;
-import org.jtools.cvescanner.ignore.IgnoredFinding;
 import org.jtools.cvescanner.json.Json;
 import org.jtools.cvescanner.model.Dependency;
 import org.jtools.cvescanner.model.Ecosystem;
 import org.jtools.cvescanner.model.Finding;
+import org.jtools.cvescanner.model.IgnoredFinding;
+import org.jtools.cvescanner.model.Ignores;
 import org.jtools.cvescanner.model.ScanResult;
 
 /**

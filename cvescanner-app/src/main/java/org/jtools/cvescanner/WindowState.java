@@ -22,7 +22,7 @@ package org.jtools.cvescanner;
 
 import java.util.ArrayList;
 import java.util.List;
-import org.jtools.cvescanner.ignore.Ignores;
+import org.jtools.cvescanner.model.Ignores;
 import org.jtools.cvescanner.model.ScanResult;
 
 /**
