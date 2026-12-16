@@ -132,24 +132,7 @@ public final class Engine {
         if (direct) col.deps.removeIf(Dependency::transitive);   // the lockfiles' indirect packages: what the project declares only
 
         var matched = match(col.deps, dbFiles, options, l);
-        var counts = new LinkedHashMap<String, Integer>();
-        if (mode == ScanMode.SOURCES) {
-            counts.put("files.pom", files.poms.size());
-            counts.put("files.gradle", files.gradle.size());
-            counts.put("files.catalogs", files.catalogs.size());
-            counts.put("files.packageJson", files.packageJsons.size());
-        }
-        // what an installed product ships, and the Python projects, said only when there are some
-        if (!files.jars.isEmpty()) counts.put("files.jars", files.jars.size());
-        if (!files.installedPackageJsons.isEmpty()) counts.put("files.installedPackages", files.installedPackageJsons.size());
-        if (!files.pythonMetadata.isEmpty()) counts.put("files.pythonPackages", files.pythonMetadata.size());
-        if (!files.pythonProjects.isEmpty()) counts.put("files.pythonProjects", files.pythonProjects.size());
-        // the files of components off-the-shelf, said only when there are some
-        if (!files.cotsInventories.isEmpty()) counts.put("files.cotsInventories", files.cotsInventories.size());
-        if (!files.sboms.isEmpty()) counts.put("files.sboms", files.sboms.size());
-        int manifests = files.pkgConfigs.size() + files.vcpkgManifests.size() + files.conanFiles.size();
-        if (manifests > 0) counts.put("files.manifests", manifests);
-        if (!files.binaries.isEmpty()) counts.put("files.binaries", files.binaries.size());
+        var counts = files.counts(mode);
         var facts = new ScanFacts(ignoreFileWarnings, matched.warnings(), matched.uncovered(), matched.oldestDays(), mavenUnchecked,
                 gradleUnchecked);
         return new ScanResult(root, matched.findings(), List.copyOf(col.deps), List.copyOf(col.unresolved),

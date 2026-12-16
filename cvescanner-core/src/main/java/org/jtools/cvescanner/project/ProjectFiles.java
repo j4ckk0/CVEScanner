@@ -29,8 +29,10 @@ import java.nio.file.SimpleFileVisitor;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
 import org.jtools.cvescanner.ignore.VexFile;
@@ -129,6 +131,29 @@ public final class ProjectFiles {
                 f.binaries, f.pkgConfigs, f.vcpkgManifests, f.conanFiles, f.jars, f.installedPackageJsons, f.pythonMetadata, f.vexFiles))
             Collections.sort(list);
         return f;
+    }
+
+    /** How many files of each kind were found, by their message key, in the order the reports say them. */
+    public Map<String, Integer> counts(ScanMode mode) {
+        var counts = new LinkedHashMap<String, Integer>();
+        if (mode == ScanMode.SOURCES) {
+            counts.put("files.pom", poms.size());
+            counts.put("files.gradle", gradle.size());
+            counts.put("files.catalogs", catalogs.size());
+            counts.put("files.packageJson", packageJsons.size());
+        }
+        // what an installed product ships, and the Python projects, said only when there are some
+        if (!jars.isEmpty()) counts.put("files.jars", jars.size());
+        if (!installedPackageJsons.isEmpty()) counts.put("files.installedPackages", installedPackageJsons.size());
+        if (!pythonMetadata.isEmpty()) counts.put("files.pythonPackages", pythonMetadata.size());
+        if (!pythonProjects.isEmpty()) counts.put("files.pythonProjects", pythonProjects.size());
+        // the files of components off-the-shelf, said only when there are some
+        if (!cotsInventories.isEmpty()) counts.put("files.cotsInventories", cotsInventories.size());
+        if (!sboms.isEmpty()) counts.put("files.sboms", sboms.size());
+        int manifests = pkgConfigs.size() + vcpkgManifests.size() + conanFiles.size();
+        if (manifests > 0) counts.put("files.manifests", manifests);
+        if (!binaries.isEmpty()) counts.put("files.binaries", binaries.size());
+        return counts;
     }
 
     /** A file of an installed product: what it ships, and what describes components off-the-shelf in both modes. */
