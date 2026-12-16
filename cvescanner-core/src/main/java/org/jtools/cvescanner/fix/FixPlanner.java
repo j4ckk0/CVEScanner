@@ -128,12 +128,12 @@ public final class FixPlanner {
         // topmost pom's dependencyManagement; a transitive Gradle one is left (a constraint to write by hand)
         var declared = r.declarations().stream().filter(d -> !d.scope().transitive()).toList();
         var declaredPoms = new java.util.HashSet<Path>();
-        for (var d : declared) if (d.file().getFileName().toString().equals("pom.xml")) declaredPoms.add(d.file().toAbsolutePath().normalize());
+        for (var d : declared) if (d.file().getFileName().toString().equals(ProjectFiles.POM)) declaredPoms.add(d.file().toAbsolutePath().normalize());
         var pins = new LinkedHashMap<Path, List<FixRequest.Declaration>>();
         boolean governed = false, gradleLeft = false;
         for (var d : r.declarations()) {
             if (!(d.scope() instanceof DependencyScope.Transitive transitive)) continue;
-            if (!d.file().getFileName().toString().equals("pom.xml")) {
+            if (!d.file().getFileName().toString().equals(ProjectFiles.POM)) {
                 gradleLeft = true;
                 continue;
             }
@@ -151,7 +151,7 @@ public final class FixPlanner {
         for (var d : declared) {
             String name = d.file().getFileName().toString();
             OptionalInt t;
-            if (name.equals("pom.xml")) {
+            if (name.equals(ProjectFiles.POM)) {
                 var site = poms().versionSite(d.file(), group, artifact);
                 if (site.isEmpty()) return FixPlan.not(r, Phrase.of("fix.reason.versionNotFound", rel(d.file())));
                 Path pom = site.get().pom();
@@ -211,7 +211,7 @@ public final class FixPlanner {
         if (gradleLeft) notes.add(Phrase.of("fix.note.transitiveGradleLeft"));
         // a pom needs the version in the local Maven repository: versions:use-dep-version resolves nothing, and a version
         // only Gradle has would leave a pom no offline Maven build resolves. Gradle's own check resolves it, offline.
-        boolean pom = !pins.isEmpty() || declared.stream().anyMatch(d -> d.file().getFileName().toString().equals("pom.xml"));
+        boolean pom = !pins.isEmpty() || declared.stream().anyMatch(d -> d.file().getFileName().toString().equals(ProjectFiles.POM));
         boolean inMaven = ArtifactJava.inMavenRepository(machine, group, artifact, r.to());
         if (pom && !inMaven) return FixPlan.not(r, Phrase.of("fix.reason.notCachedMaven", r.to()));
         if (!inMaven && !ArtifactJava.inGradleCache(machine, group, artifact, r.to()))
@@ -290,11 +290,11 @@ public final class FixPlanner {
                 if (override.notApplicable() != null) return FixPlan.not(r, override.notApplicable());
                 askFirst |= override.askFirst();
                 steps.put(dir, override.step());
-                String node = Json.str(Json.obj(Json.obj(Json.parse(ProjectFiles.readText(dir.resolve("package.json")))).get("engines")), "node");
+                String node = Json.str(Json.obj(Json.obj(Json.parse(ProjectFiles.readText(dir.resolve(ProjectFiles.PACKAGE_JSON)))).get("engines")), "node");
                 if (node != null) projectNode = node;
                 continue;
             }
-            Path packageJson = dir.resolve("package.json");
+            Path packageJson = dir.resolve(ProjectFiles.PACKAGE_JSON);
             if (!Files.isRegularFile(packageJson)) return FixPlan.not(r, Phrase.of("fix.reason.versionNotFound", rel(d.file())));
             var json = Json.obj(Json.parse(ProjectFiles.readText(packageJson)));
             boolean dev = Json.obj(json.get("devDependencies")).containsKey(r.pkg()) && !Json.obj(json.get("dependencies")).containsKey(r.pkg());
@@ -367,7 +367,7 @@ public final class FixPlanner {
      */
     private Override override(FixRequest r, Path lockfile, Set<Phrase> notes) throws IOException {
         Path dir = lockfile.getParent();
-        Path packageJson = dir.resolve("package.json");
+        Path packageJson = dir.resolve(ProjectFiles.PACKAGE_JSON);
         if (!Files.isRegularFile(packageJson)) return new Override(null, Phrase.of("fix.reason.versionNotFound", rel(lockfile)), false);
         var json = Json.obj(Json.parse(ProjectFiles.readText(packageJson)));
         var found = NpmDependents.of(lockfile, r.pkg(), r.from());

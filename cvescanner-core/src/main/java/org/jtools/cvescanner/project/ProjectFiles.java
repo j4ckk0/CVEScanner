@@ -39,9 +39,11 @@ import org.jtools.cvescanner.model.ScanMode;
 import static java.nio.charset.StandardCharsets.UTF_8;
 
 public final class ProjectFiles {
+    /** File names that the scan, the readers and the fixes all look for. */
+    public static final String POM = "pom.xml", PACKAGE_JSON = "package.json", NODE_MODULES = "node_modules";
     /** In an installed product, only these hidden folders are passed over: .venv, node_modules/.pnpm hold what runs. */
     static final Set<String> VERSION_CONTROL = Set.of(".git", ".svn", ".hg");
-    static final Set<String> SKIP_DIRS = Set.of("node_modules", "target", "build", "dist", "out", "bower_components", "vendor");
+    static final Set<String> SKIP_DIRS = Set.of(NODE_MODULES, "target", "build", "dist", "out", "bower_components", "vendor");
     public final List<Path> poms = new ArrayList<>(), gradle = new ArrayList<>(), catalogs = new ArrayList<>(),
             gradleProps = new ArrayList<>(), packageJsons = new ArrayList<>();
     /** Gradle's lockfiles: gradle.lockfile, and the older gradle/dependency-locks/*.lockfile. */
@@ -95,12 +97,12 @@ public final class ProjectFiles {
                     return FileVisitResult.CONTINUE;
                 }
                 switch (n) {
-                    case "pom.xml" -> f.poms.add(file);
+                    case POM -> f.poms.add(file);
                     case "build.gradle", "build.gradle.kts" -> f.gradle.add(file);
                     case "gradle.properties" -> f.gradleProps.add(file);
                     case "gradle.lockfile" -> f.gradleLocks.add(file);
                     case "pyproject.toml", "Pipfile", "poetry.lock", "uv.lock", "Pipfile.lock" -> f.pythonProjects.add(file);
-                    case "package.json" -> f.packageJsons.add(file);
+                    case PACKAGE_JSON -> f.packageJsons.add(file);
                     case "cots.csv" -> f.cotsInventories.add(file);
                     case "bom.json" -> f.sboms.add(file);
                     case "vcpkg.json" -> f.vcpkgManifests.add(file);
@@ -136,7 +138,7 @@ public final class ProjectFiles {
         String lower = n.toLowerCase(Locale.ROOT);
         String parent = file.getParent() == null || file.getParent().getFileName() == null ? "" : file.getParent().getFileName().toString();
         if (lower.endsWith(".jar") || lower.endsWith(".war") || lower.endsWith(".ear")) f.jars.add(file);
-        else if (n.equals("package.json") && inNodeModules(file)) f.installedPackageJsons.add(file);
+        else if (n.equals(PACKAGE_JSON) && inNodeModules(file)) f.installedPackageJsons.add(file);
         else if ((n.equals("METADATA") && parent.endsWith(".dist-info")) || (n.equals("PKG-INFO") && parent.endsWith(".egg-info"))) f.pythonMetadata.add(file);
         else if (n.equals("cots.csv") || lower.endsWith(".cots.csv")) f.cotsInventories.add(file);
         else if (n.equals("bom.json") || lower.endsWith(".cdx.json") || lower.endsWith(".spdx.json")) f.sboms.add(file);
@@ -150,7 +152,7 @@ public final class ProjectFiles {
         if (dir == null || dir.getParent() == null) return false;
         Path up = dir.getParent();
         if (up.getFileName() != null && up.getFileName().toString().startsWith("@")) up = up.getParent();
-        return up != null && up.getFileName() != null && up.getFileName().toString().equals("node_modules");
+        return up != null && up.getFileName() != null && up.getFileName().toString().equals(NODE_MODULES);
     }
 
     public static String readText(Path p) throws IOException { return new String(Files.readAllBytes(p), UTF_8); }

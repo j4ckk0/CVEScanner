@@ -58,7 +58,7 @@ final class NpmConfig {
         Path nodeDir = node.map(Path::toAbsolutePath).map(Path::getParent).orElse(null);
         Path installPrefix = nodeDir == null ? null : windows ? nodeDir : nodeDir.getParent();
         Path npmDir = installPrefix == null ? null
-                : windows ? installPrefix.resolve("node_modules").resolve("npm") : installPrefix.resolve("lib").resolve("node_modules").resolve("npm");
+                : windows ? installPrefix.resolve(ProjectFiles.NODE_MODULES).resolve("npm") : installPrefix.resolve("lib").resolve(ProjectFiles.NODE_MODULES).resolve("npm");
 
         Map<String, String> builtin = npmDir == null ? Map.of() : config.read(npmDir.resolve("npmrc"));
         Map<String, String> user = config.read(config.path(config.fromEnv("userconfig"), home.resolve(".npmrc")));

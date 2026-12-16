@@ -215,8 +215,8 @@ final class NpmDependents {
             String name = dependent.get(0), version = dependent.get(1);
             String range = null;
             for (String folder : List.of(storeFolder(name, version, dependent.get(2)), storeFolder(name, version, ""))) {
-                Path manifest = project.resolve("node_modules").resolve(".pnpm").resolve(folder)
-                        .resolve("node_modules").resolve(name).resolve("package.json");
+                Path manifest = project.resolve(ProjectFiles.NODE_MODULES).resolve(".pnpm").resolve(folder)
+                        .resolve(ProjectFiles.NODE_MODULES).resolve(name).resolve(ProjectFiles.PACKAGE_JSON);
                 if (range == null && Files.isRegularFile(manifest))
                     range = requested(Json.obj(Json.parse(ProjectFiles.readText(manifest))), "dependencies", "optionalDependencies", "peerDependencies", pkg);
             }

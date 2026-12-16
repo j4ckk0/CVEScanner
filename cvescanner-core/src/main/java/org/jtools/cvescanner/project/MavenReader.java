@@ -267,7 +267,7 @@ public final class MavenReader {
             String rel = pom.parent[3];
             if (rel == null || rel.isEmpty()) return null;
             Path p = pom.path.getParent().resolve(rel).normalize();
-            if (Files.isDirectory(p)) p = p.resolve("pom.xml");
+            if (Files.isDirectory(p)) p = p.resolve(ProjectFiles.POM);
             cand = byPath.get(p);
             return cand != pom ? cand : null;
         }
