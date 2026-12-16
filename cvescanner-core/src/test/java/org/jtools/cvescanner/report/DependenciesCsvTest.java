@@ -66,7 +66,7 @@ class DependenciesCsvTest {
                 npm,c,1.0.0,x/package-lock.json,transitive,2,a 1.0.0 > b 1.0.0 > c 1.0.0,2,CRITICAL,GHSA-1;GHSA-2
                 npm,z,2.0.0,x/package-lock.json,direct,0,z 2.0.0,0,,
                 npm,q,3.0.0,x/package-lock.json,transitive,,q 3.0.0,0,,
-                """, Reports.dependenciesCsv(deps, findings),
+                """, CsvReports.dependencies(deps, findings),
                 "files in order; b's row before c's though c found later; q, its parents not recorded, last");
         // one package version in two scopes of one file (managed, and used): two rows, each with its own findings
         var twice = List.of(dep("j", "2.9.8", "pom.xml", new DependencyScope.Direct("dependencyManagement"), List.of()),
@@ -84,10 +84,10 @@ class DependenciesCsvTest {
                 npm,j,2.9.8,pom.xml,dependencyManagement,0,j 2.9.8,1,HIGH,GHSA-m
                 npm,k,1.0,pom.xml,transitive via j,1,j 2.9.8 > k 1.0,0,,
                 npm,j,2.9.8,pom.xml,compile,0,j 2.9.8,1,LOW,GHSA-u
-                """, Reports.dependenciesCsv(twice, List.of(managed, used)));
+                """, CsvReports.dependencies(twice, List.of(managed, used)));
 
         // b left out (a filter): c goes under a, its nearest parent listed, its path still in full
-        String withoutB = Reports.dependenciesCsv(deps.stream().filter(d -> !d.name().equals("b")).toList(), findings);
+        String withoutB = CsvReports.dependencies(deps.stream().filter(d -> !d.name().equals("b")).toList(), findings);
         assertEquals("npm,c,1.0.0,x/package-lock.json,transitive,2,a 1.0.0 > b 1.0.0 > c 1.0.0,2,CRITICAL,GHSA-1;GHSA-2",
                 withoutB.lines().toList().get(3));
     }
