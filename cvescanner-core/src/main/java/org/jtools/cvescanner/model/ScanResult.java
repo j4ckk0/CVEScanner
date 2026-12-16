@@ -35,17 +35,13 @@ import org.jtools.cvescanner.ignore.Ignores;
  * What a scan found: every finding, those its ignore file sets aside among them (Ignores.split sets them apart, once they
  * are scored), the dependencies, those that could not be checked, the databases read, the files counted, the warnings.
  *
- * @param mavenRepository the local Maven repository read for the poms' transitive dependencies; null when none was
- * @param gradleCache  Gradle's cache read for the builds' transitive dependencies; null when none was
- * @param gradleLocked whether Gradle lockfiles gave the builds' versions
- * @param directOnly   whether the projects' declared dependencies only were read (ScanOptions.directOnly)
+ * @param resolution   how the dependencies the projects do not declare were found
  * @param imported     where it comes from when it was opened from an analysis file (AnalysisFile); null for a scan here
  * @param facts        what it found beside the findings, as data (ScanFacts)
  */
 public record ScanResult(Path root, List<Finding> findings, List<Dependency> dependencies, List<Unresolved> unresolved,
                   Map<String, Phrase> snapshots, Map<String, Integer> fileCounts, List<Phrase> warnings, Ignores ignores,
-                  ScanMode mode, Path mavenRepository, Path gradleCache, boolean gradleLocked, boolean directOnly,
-                  Imported imported, ScanFacts facts) {
+                  ScanMode mode, Resolution resolution, Imported imported, ScanFacts facts) {
 
     /**
      * An analysis made on another computer, opened here: its file, when and by which version it was exported, the folder
@@ -59,34 +55,15 @@ public record ScanResult(Path root, List<Finding> findings, List<Dependency> dep
 
     /** The same scan, its findings set apart by these ignore entries and VEX statements: those of the window now. */
     public ScanResult withIgnores(Ignores now) {
-        return new ScanResult(root, findings, dependencies, unresolved, snapshots, fileCounts, warnings, now, mode, mavenRepository,
-                gradleCache, gradleLocked, directOnly, imported, facts);
+        return new ScanResult(root, findings, dependencies, unresolved, snapshots, fileCounts, warnings, now, mode, resolution, imported,
+                facts);
     }
 
-    public ScanResult(Path root, List<Finding> findings, List<Dependency> dependencies, List<Unresolved> unresolved,
-                      Map<String, Phrase> snapshots, Map<String, Integer> fileCounts, List<Phrase> warnings, Ignores ignores,
-                      ScanMode mode, Path mavenRepository, Path gradleCache, boolean gradleLocked, boolean directOnly) {
-        this(root, findings, dependencies, unresolved, snapshots, fileCounts, warnings, ignores, mode, mavenRepository, gradleCache,
-                gradleLocked, directOnly, null, ScanFacts.NONE);
-    }
-
-    public ScanResult(Path root, List<Finding> findings, List<Dependency> dependencies, List<Unresolved> unresolved,
-                      Map<String, Phrase> snapshots, Map<String, Integer> fileCounts, List<Phrase> warnings, Ignores ignores,
-                      ScanMode mode, Path mavenRepository, Path gradleCache, boolean gradleLocked) {
-        this(root, findings, dependencies, unresolved, snapshots, fileCounts, warnings, ignores, mode, mavenRepository, gradleCache,
-                gradleLocked, false);
-    }
-
-    public ScanResult(Path root, List<Finding> findings, List<Dependency> dependencies, List<Unresolved> unresolved,
-                      Map<String, Phrase> snapshots, Map<String, Integer> fileCounts, List<Phrase> warnings, Ignores ignores,
-                      ScanMode mode, Path mavenRepository) {
-        this(root, findings, dependencies, unresolved, snapshots, fileCounts, warnings, ignores, mode, mavenRepository, null, false);
-    }
-
+    /** A scan here that read only what its projects declare, without facts beside its findings: the tests'. */
     public ScanResult(Path root, List<Finding> findings, List<Dependency> dependencies, List<Unresolved> unresolved,
                       Map<String, Phrase> snapshots, Map<String, Integer> fileCounts, List<Phrase> warnings, Ignores ignores,
                       ScanMode mode) {
-        this(root, findings, dependencies, unresolved, snapshots, fileCounts, warnings, ignores, mode, null);
+        this(root, findings, dependencies, unresolved, snapshots, fileCounts, warnings, ignores, mode, Resolution.NONE, null, ScanFacts.NONE);
     }
 
     /** A moment as the reports and the databases' descriptions write it, the same wherever the program runs. */

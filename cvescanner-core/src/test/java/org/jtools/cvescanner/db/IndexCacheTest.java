@@ -53,7 +53,7 @@ class IndexCacheTest {
     Path dir;
 
     private ScanResult scan(Path project, List<Path> dbs, Path cache) throws IOException {
-        return Engine.scan(project, dbs, new ScanOptions(null, ScanMode.SOURCES, 0, LocalDate.of(2026, 11, 21), List.of(), null, null, cache), QUIET);
+        return Engine.scan(project, dbs, new ScanOptions(null, ScanMode.SOURCES, 0, LocalDate.of(2026, 11, 21), List.of(), null, null, cache, false), QUIET);
     }
 
     /** What a scan reports: its findings and its databases' descriptions. */

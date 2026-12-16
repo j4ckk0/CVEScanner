@@ -49,26 +49,9 @@ public record ScanOptions(Path ignoreFile, ScanMode mode, int dbMaxAgeDays, Loca
         vexFiles = List.copyOf(vexFiles);
     }
 
-    public ScanOptions(Path ignoreFile, ScanMode mode, int dbMaxAgeDays, LocalDate today, List<Path> vexFiles, Path mavenRepository,
-                       Path gradleCache, Path cacheDir) {
-        this(ignoreFile, mode, dbMaxAgeDays, today, vexFiles, mavenRepository, gradleCache, cacheDir, false);
-    }
-
-    public ScanOptions(Path ignoreFile, ScanMode mode, int dbMaxAgeDays, LocalDate today, List<Path> vexFiles, Path mavenRepository,
-                       Path gradleCache) {
-        this(ignoreFile, mode, dbMaxAgeDays, today, vexFiles, mavenRepository, gradleCache, null);
-    }
-
-    public ScanOptions(Path ignoreFile, ScanMode mode, int dbMaxAgeDays, LocalDate today, List<Path> vexFiles, Path mavenRepository) {
-        this(ignoreFile, mode, dbMaxAgeDays, today, vexFiles, mavenRepository, null);
-    }
-
-    public ScanOptions(Path ignoreFile, ScanMode mode, int dbMaxAgeDays, LocalDate today, List<Path> vexFiles) {
-        this(ignoreFile, mode, dbMaxAgeDays, today, vexFiles, null);
-    }
-
+    /** No VEX document, no Maven repository nor Gradle cache read, no index kept. */
     public ScanOptions(Path ignoreFile, ScanMode mode, int dbMaxAgeDays, LocalDate today) {
-        this(ignoreFile, mode, dbMaxAgeDays, today, List.of());
+        this(ignoreFile, mode, dbMaxAgeDays, today, List.of(), null, null, null, false);
     }
 
     public static ScanOptions of(Path ignoreFile, ScanMode mode) {

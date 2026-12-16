@@ -100,6 +100,6 @@ class VexFileTest {
         assertTrue(split.ignored().getFirst().rule().fromVex());
         assertTrue(split.unused().isEmpty(), "a VEX document's statements on what the scan did not find are no warning");
         assertThrows(IOException.class, () -> Engine.scan(project, List.of(SAMPLES.resolve("db/advisory-database-main.zip")),
-                new ScanOptions(null, ScanMode.SOURCES, 0, TODAY, List.of(dir.resolve("missing.vex.json"))), listener));
+                new ScanOptions(null, ScanMode.SOURCES, 0, TODAY, List.of(dir.resolve("missing.vex.json")), null, null, null, false), listener));
     }
 }

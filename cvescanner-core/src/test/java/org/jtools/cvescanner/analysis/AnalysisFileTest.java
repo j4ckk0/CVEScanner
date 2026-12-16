@@ -82,7 +82,7 @@ class AnalysisFileTest {
     private ScanResult samples() throws IOException {
         return Engine.scan(SAMPLES.resolve("projects"), List.of(SAMPLES.resolve("db/advisory-database-main.zip"), dated(dir)),
                 new ScanOptions(SAMPLES.resolve("ignore/cvescanner-ignore.csv"), ScanMode.SOURCES, 1, LocalDate.of(2030, 1, 1),
-                        List.of(SAMPLES.resolve("vex/product.vex.json"))), QUIET);
+                        List.of(SAMPLES.resolve("vex/product.vex.json")), null, null, null, false), QUIET);
     }
 
     private static List<String> said(List<Phrase> phrases) {
@@ -176,7 +176,7 @@ class AnalysisFileTest {
         assertNull(back.ignores().file(), "the ignore file is on the other computer");
         assertEquals(scan.root(), back.root());
         assertEquals(scan.mode(), back.mode());
-        assertEquals(scan.mavenRepository(), back.mavenRepository());
+        assertEquals(scan.resolution(), back.resolution());
         assertFalse(scan.facts().ignoreFileWarnings().isEmpty() || scan.facts().databaseWarnings().isEmpty(), scan.facts().toString());
         assertEquals(said(scan.facts().ignoreFileWarnings()), said(back.facts().ignoreFileWarnings()));
         assertEquals(said(scan.facts().databaseWarnings()), said(back.facts().databaseWarnings()));

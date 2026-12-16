@@ -47,6 +47,7 @@ import org.jtools.cvescanner.i18n.I18n;
 import org.jtools.cvescanner.i18n.Phrase;
 import org.jtools.cvescanner.ignore.Ignores;
 import org.jtools.cvescanner.json.Json;
+import org.jtools.cvescanner.model.Resolution;
 import org.jtools.cvescanner.model.ScanMode;
 import org.jtools.cvescanner.model.ScanResult;
 
@@ -108,10 +109,11 @@ public final class AnalysisFile {
         scoring.put("preferV4", preferV4);
         m.put("scoring", scoring);
         m.put("mode", r.mode().name());
-        m.put("directOnly", r.directOnly());
-        m.put("gradleLocked", r.gradleLocked());
-        m.put("mavenRepository", r.mavenRepository() == null ? null : r.mavenRepository().toString());
-        m.put("gradleCache", r.gradleCache() == null ? null : r.gradleCache().toString());
+        var resolution = r.resolution();
+        m.put("directOnly", resolution.directOnly());
+        m.put("gradleLocked", resolution.gradleLocked());
+        m.put("mavenRepository", resolution.mavenRepository() == null ? null : resolution.mavenRepository().toString());
+        m.put("gradleCache", resolution.gradleCache() == null ? null : resolution.gradleCache().toString());
         m.put("fileCounts", r.fileCounts());
         var databases = new LinkedHashMap<String, Object>();
         r.snapshots().forEach((name, said) -> databases.put(name, AnalysisJson.phrase(said)));
@@ -214,8 +216,8 @@ public final class AnalysisFile {
                 s == null || !Boolean.FALSE.equals(s.get("preferV4")));
         return new ScanResult(path(rootText, folderName(rootText)), findings, dependencies, unresolved, databases, counts, warnings,
                 ignores, AnalysisJson.enumOf(ScanMode.class, AnalysisJson.required(m, "mode")),
-                path(AnalysisJson.text(m, "mavenRepository"), null), path(AnalysisJson.text(m, "gradleCache"), null),
-                AnalysisJson.flag(m, "gradleLocked"), AnalysisJson.flag(m, "directOnly"), imported,
+                new Resolution(path(AnalysisJson.text(m, "mavenRepository"), null), path(AnalysisJson.text(m, "gradleCache"), null),
+                        AnalysisJson.flag(m, "gradleLocked"), AnalysisJson.flag(m, "directOnly")), imported,
                 m.get("facts") == null ? AnalysisJson.factsFromWarnings(warnings) : AnalysisJson.facts(m.get("facts")));
     }
 

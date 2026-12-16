@@ -48,6 +48,7 @@ import org.jtools.cvescanner.installed.PythonReader;
 import org.jtools.cvescanner.model.Dependency;
 import org.jtools.cvescanner.model.Ecosystem;
 import org.jtools.cvescanner.model.Finding;
+import org.jtools.cvescanner.model.Resolution;
 import org.jtools.cvescanner.model.ScanFacts;
 import org.jtools.cvescanner.model.ScanListener;
 import org.jtools.cvescanner.model.ScanMode;
@@ -152,8 +153,8 @@ public final class Engine {
         var facts = new ScanFacts(ignoreFileWarnings, matched.warnings(), matched.uncovered(), matched.oldestDays(), mavenUnchecked,
                 gradleUnchecked);
         return new ScanResult(root, matched.findings(), List.copyOf(col.deps), List.copyOf(col.unresolved),
-                matched.databases(), counts, List.copyOf(warnings), ignores, mode, mode == ScanMode.SOURCES ? m2 : null,
-                mode == ScanMode.SOURCES && !files.gradle.isEmpty() ? gradleCache : null, !direct && !files.gradleLocks.isEmpty(), direct,
+                matched.databases(), counts, List.copyOf(warnings), ignores, mode, new Resolution(mode == ScanMode.SOURCES ? m2 : null,
+                mode == ScanMode.SOURCES && !files.gradle.isEmpty() ? gradleCache : null, !direct && !files.gradleLocks.isEmpty(), direct),
                 null, facts);
     }
 
@@ -177,18 +178,17 @@ public final class Engine {
         for (Path named : options.vexFiles())
             if (!Files.isRegularFile(named)) throw new IOException(I18n.text("error.vexMissing", named));
         ignores = withVex(ignores.withVex(analysis.ignores().vex()), analysis.root(), List.of(), options.vexFiles(), l);
-        boolean direct = analysis.directOnly() || options.directOnly() && analysis.mode() == ScanMode.SOURCES;
+        boolean direct = analysis.resolution().directOnly() || options.directOnly() && analysis.mode() == ScanMode.SOURCES;
         var deps = direct ? analysis.dependencies().stream().filter(d -> !d.transitive()).toList() : analysis.dependencies();
         var matched = match(deps, dbFiles, options, l);
         var from = analysis.imported();
-        var imported = new ScanResult.Imported(from == null ? null : from.file(), from == null ? null : from.exportedAt(),
-                from == null ? null : from.version(), from == null ? analysis.root().toString() : from.root(), true,
-                from == null ? null : from.environment(), from == null || from.preferV4());
+        var imported = from == null ? new ScanResult.Imported(null, null, null, analysis.root().toString(), true, null, true)
+                : new ScanResult.Imported(from.file(), from.exportedAt(), from.version(), from.root(), true, from.environment(), from.preferV4());
         var facts = new ScanFacts(otherIgnores ? ignoreFileWarnings : was.ignoreFileWarnings(), matched.warnings(), matched.uncovered(),
                 matched.oldestDays(), was.mavenUnchecked(), was.gradleUnchecked());
         return new ScanResult(analysis.root(), matched.findings(), deps, analysis.unresolved(), matched.databases(),
-                analysis.fileCounts(), List.copyOf(warnings), ignores, analysis.mode(), analysis.mavenRepository(),
-                analysis.gradleCache(), analysis.gradleLocked(), direct, imported, facts);
+                analysis.fileCounts(), List.copyOf(warnings), ignores, analysis.mode(), analysis.resolution().withDirectOnly(direct),
+                imported, facts);
     }
 
     /** A listener passing everything on, the warnings kept too. */

@@ -60,8 +60,8 @@ class DirectOnlyTest {
         var direct = scan(project, db, true);
         assertTrue(full.dependencies().stream().anyMatch(Dependency::transitive), "the sample has indirect packages");
         assertEquals(rows(full.dependencies().stream().filter(d -> !d.transitive()).toList()), rows(direct.dependencies()));
-        assertTrue(direct.directOnly());
-        assertFalse(direct.gradleLocked(), "no lockfile note: the report says direct only");
+        assertTrue(direct.resolution().directOnly());
+        assertFalse(direct.resolution().gradleLocked(), "no lockfile note: the report says direct only");
         assertTrue(direct.findings().stream().noneMatch(f -> f.scope().transitive()));
     }
 }

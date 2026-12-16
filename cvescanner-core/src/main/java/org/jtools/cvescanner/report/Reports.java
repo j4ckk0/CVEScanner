@@ -133,26 +133,27 @@ public final class Reports {
      * followed, from where, and what could not be; a single line when neither was.
      */
     private static void transitiveNotes(StringBuilder sb, ScanResult r, I18nLanguage language) {
-        if (r.directOnly()) {
+        var resolution = r.resolution();
+        if (resolution.directOnly()) {
             sb.append(I18n.text(language, "markdown.notes.directOnly")).append('\n');
             return;
         }
-        boolean gradle = r.gradleCache() != null || r.gradleLocked();
-        if (r.mavenRepository() == null && !gradle) {
+        boolean gradle = resolution.gradleCache() != null || resolution.gradleLocked();
+        if (resolution.mavenRepository() == null && !gradle) {
             sb.append(I18n.text(language, "markdown.notes.maven")).append('\n');
             return;
         }
-        if (r.mavenRepository() == null) sb.append(I18n.text(language, "markdown.notes.mavenDeclared")).append('\n');
+        if (resolution.mavenRepository() == null) sb.append(I18n.text(language, "markdown.notes.mavenDeclared")).append('\n');
         else {
             sb.append(I18n.text(language, gradle ? "markdown.notes.mavenTransitiveOnly" : "markdown.notes.mavenTransitive",
-                    "`" + code(r.mavenRepository().toString().replace('\\', '/')) + "`")).append('\n');
+                    "`" + code(resolution.mavenRepository().toString().replace('\\', '/')) + "`")).append('\n');
             for (Phrase w : r.facts().mavenUnchecked())
                 sb.append("  - ").append(md(w.text(language))).append('\n');
         }
         if (!gradle) return;
-        if (r.gradleLocked()) sb.append(I18n.text(language, "markdown.notes.gradleLocked")).append('\n');
-        if (r.gradleCache() != null) {
-            sb.append(I18n.text(language, "markdown.notes.gradleTransitive", "`" + code(r.gradleCache().toString().replace('\\', '/')) + "`"))
+        if (resolution.gradleLocked()) sb.append(I18n.text(language, "markdown.notes.gradleLocked")).append('\n');
+        if (resolution.gradleCache() != null) {
+            sb.append(I18n.text(language, "markdown.notes.gradleTransitive", "`" + code(resolution.gradleCache().toString().replace('\\', '/')) + "`"))
                     .append('\n');
             for (Phrase w : r.facts().gradleUnchecked())
                 sb.append("  - ").append(md(w.text(language))).append('\n');
@@ -383,18 +384,19 @@ public final class Reports {
         scoring.put("integrity_requirement", env.integrity().code);
         scoring.put("availability_requirement", env.availability().code);
         root.put("scoring", scoring);
-        if (r.mavenRepository() != null) {
-            root.put("maven_repository", r.mavenRepository().toString().replace('\\', '/'));
+        var resolution = r.resolution();
+        if (resolution.mavenRepository() != null) {
+            root.put("maven_repository", resolution.mavenRepository().toString().replace('\\', '/'));
             root.put("maven_unchecked", r.facts().mavenUnchecked().stream()
                     .map(w -> w.text(I18nLanguage.ENGLISH)).toList());
         }
-        if (r.gradleCache() != null) {
-            root.put("gradle_cache", r.gradleCache().toString().replace('\\', '/'));
+        if (resolution.gradleCache() != null) {
+            root.put("gradle_cache", resolution.gradleCache().toString().replace('\\', '/'));
             root.put("gradle_unchecked", r.facts().gradleUnchecked().stream()
                     .map(w -> w.text(I18nLanguage.ENGLISH)).toList());
         }
-        if (r.gradleLocked()) root.put("gradle_lockfiles", true);
-        if (r.directOnly()) root.put("direct_only", true);
+        if (resolution.gradleLocked()) root.put("gradle_lockfiles", true);
+        if (resolution.directOnly()) root.put("direct_only", true);
         root.put("findings", findings.stream().map(Reports::json).toList());
         // in a fixed order, as every other object of the file: two scans of the same projects write the same JSON
         root.put("unresolved_dependencies", r.unresolved().stream().map(u -> {
