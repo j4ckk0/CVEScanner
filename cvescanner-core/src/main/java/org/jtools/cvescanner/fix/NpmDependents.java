@@ -32,6 +32,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.jtools.cvescanner.io.TextFiles;
 import org.jtools.cvescanner.json.Json;
+import org.jtools.cvescanner.project.PackageLockKeys;
 import org.jtools.cvescanner.project.ProjectFiles;
 
 /**
@@ -87,7 +88,7 @@ final class NpmDependents {
                 // the copy this dependent uses: the nearest node_modules/<pkg> up from it
                 String copy = null;
                 for (String base = e.getKey(); copy == null; base = parentOf(base)) {
-                    var candidate = Json.obj(packages.get((base.isEmpty() ? "" : base + "/") + "node_modules/" + pkg));
+                    var candidate = Json.obj(packages.get(PackageLockKeys.under(base, pkg)));
                     if (!candidate.isEmpty()) copy = Json.str(candidate, "version");
                     if (base.isEmpty()) break;
                 }
@@ -102,9 +103,7 @@ final class NpmDependents {
 
     private static String nameOf(String key, Map<String, Object> info) {
         String n = Json.str(info, "name");
-        if (n != null) return n;
-        int at = key.lastIndexOf("node_modules/");
-        return at < 0 ? key : key.substring(at + "node_modules/".length());
+        return n != null ? n : PackageLockKeys.name(key);
     }
 
     /** "node_modules/a/node_modules/b" → "node_modules/a"; a top one → "". */

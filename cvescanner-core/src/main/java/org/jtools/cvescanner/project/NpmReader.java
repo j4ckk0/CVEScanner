@@ -163,13 +163,13 @@ public final class NpmReader {
             var paths = packageLockPaths(packages);
             packages.forEach((key, value) -> {
                 var info = Json.obj(value);
-                if (key.isEmpty() || !key.contains("node_modules/") || Boolean.TRUE.equals(info.get("link"))) return;
-                String keyName = key.substring(key.lastIndexOf("node_modules/") + "node_modules/".length());
+                if (key.isEmpty() || !PackageLockKeys.installed(key) || Boolean.TRUE.equals(info.get("link"))) return;
+                String keyName = PackageLockKeys.name(key);
                 String name = Objects.requireNonNullElse(Json.str(info, "name"), keyName);
                 String version = Json.str(info, "version");
                 // direct: what the project or one of its workspaces depends on, as installed for it
                 var parents = paths.get(key);
-                boolean direct = declared.contains(keyName) && (parents != null ? parents.isEmpty() : key.equals("node_modules/" + keyName));
+                boolean direct = declared.contains(keyName) && (parents != null ? parents.isEmpty() : key.equals(PackageLockKeys.under("", keyName)));
                 if (version != null)
                     out.add(new LockEntry(name, version, Boolean.TRUE.equals(info.get("dev")), direct, shownPath(parents, packages)));
             });
@@ -204,7 +204,7 @@ public final class NpmReader {
             var kids = new ArrayList<String>();
             for (String section : List.of("dependencies", "optionalDependencies", "peerDependencies", "devDependencies")) {
                 // an installed package's own devDependencies are not installed; the project's and its workspaces' are
-                if (section.equals("devDependencies") && key.contains("node_modules/")) continue;
+                if (section.equals("devDependencies") && PackageLockKeys.installed(key)) continue;
                 for (String n : Json.obj(Json.obj(packages.get(from)).get(section)).keySet()) {
                     String found = installed(packages, from, n);
                     if (found != null && !kids.contains(found)) kids.add(found);
@@ -223,7 +223,7 @@ public final class NpmReader {
         });
         // the root and its workspaces are no packages: the walk starts at what they depend on
         var roots = new ArrayList<String>(children.getOrDefault("", List.of()));
-        packages.keySet().stream().filter(k -> !k.isEmpty() && !k.contains("node_modules/"))
+        packages.keySet().stream().filter(k -> !k.isEmpty() && !PackageLockKeys.installed(k))
                 .forEach(k -> roots.addAll(children.getOrDefault(k, List.of())));
         return DependencyGraph.paths(roots, children);
     }
@@ -232,7 +232,7 @@ public final class NpmReader {
     private static String installed(Map<String, Object> packages, String from, String n) {
         String base = from;
         while (true) {
-            String candidate = (base.isEmpty() ? "" : base + "/") + "node_modules/" + n;
+            String candidate = PackageLockKeys.under(base, n);
             if (packages.containsKey(candidate)) return candidate;
             if (base.isEmpty()) return null;
             int at = base.lastIndexOf("node_modules/");
@@ -246,8 +246,7 @@ public final class NpmReader {
         var out = new ArrayList<String>();
         for (String k : keys) {
             var info = Json.obj(packages.get(k));
-            String keyName = k.contains("node_modules/") ? k.substring(k.lastIndexOf("node_modules/") + "node_modules/".length()) : k;
-            String name = Objects.requireNonNullElse(Json.str(info, "name"), keyName);
+            String name = Objects.requireNonNullElse(Json.str(info, "name"), PackageLockKeys.name(k));
             String version = Json.str(info, "version");
             out.add(version == null ? name : name + "@" + version);
         }
