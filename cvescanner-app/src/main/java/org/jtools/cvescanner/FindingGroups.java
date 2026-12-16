@@ -232,17 +232,6 @@ final class FindingGroups extends AbstractTableModel {
         return rows.get(index);
     }
 
-    /** The row of this finding, its package opened for it; -1 when it is not let through. */
-    int rowOf(Finding f) {
-        for (Group g : groups)
-            for (Finding x : g.findings())
-                if (same(x, f)) {
-                    if (!expanded(g)) toggle(g, true);
-                    for (int i = 0; i < rows.size(); i++) if (rows.get(i) instanceof Child c && same(c.finding(), f)) return i;
-                }
-        return -1;
-    }
-
     /** The row of this package version; -1 when it is not let through. */
     int rowOf(FindingsTable.PackageKey key) {
         for (int i = 0; i < rows.size(); i++) if (rows.get(i) instanceof Group g && g.key().equals(key)) return i;

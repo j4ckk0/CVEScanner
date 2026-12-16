@@ -216,13 +216,6 @@ final class FindingsTable {
         return groups.packages();
     }
 
-    /** Selects this finding's row, its package opened for it, scrolled to; false when it is not let through. */
-    boolean select(Finding f) {
-        int row = groups.rowOf(f);
-        if (row >= 0) selectRow(row);
-        return row >= 0;
-    }
-
     /** The row selected, -1 for none. */
     int selectedRow() {
         return table.getSelectedRow();
@@ -244,16 +237,6 @@ final class FindingsTable {
         return switch (groups.row(row)) {
             case FindingGroups.Child c -> c.finding();
             case FindingGroups.Group g -> g.worst();
-        };
-    }
-
-    /** The package version of the row selected, or of its finding. */
-    PackageSummary selectedPackage() {
-        int row = table.getSelectedRow();
-        if (row < 0) return null;
-        return switch (groups.row(row)) {
-            case FindingGroups.Child c -> c.group().summary();
-            case FindingGroups.Group g -> g.summary();
         };
     }
 
