@@ -20,7 +20,6 @@ package org.jtools.cvescanner;
  * #L%
  */
 
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -72,13 +71,10 @@ final class Settings {
     private static final String FILE = "cvescanner.properties";
 
     private final Path file;
-    /** The program's own folder (cvescanner.jar's): its index cache; null when it runs from its classes. */
-    private final Path programFolder;
     private final Properties values = new Properties();
 
-    private Settings(Path file, Path programFolder) {
+    private Settings(Path file) {
         this.file = file;
-        this.programFolder = programFolder;
         if (file != null && Files.isRegularFile(file)) {
             try (InputStream in = Files.newInputStream(file)) {
                 values.load(in);
@@ -89,19 +85,14 @@ final class Settings {
     }
 
     /**
-     * The settings of the user, in their folder; none kept when the program runs from its classes, nor when keep is false
-     * (the packaging's training run, which must leave no file in a home folder).
+     * The settings of the user, in their folder; none kept when the program runs from its classes (program is null),
+     * nor when keep is false (the packaging's training run, which must leave no file in a home folder).
      */
-    static Settings load(boolean keep) {
-        String classPath = System.getProperty("java.class.path", "");
-        if (!classPath.endsWith(".jar") || classPath.contains(File.pathSeparator)) {
-            return new Settings(null, null);
-        }
-        Path program = Path.of(classPath).toAbsolutePath().getParent();
-        if (!keep) return new Settings(null, program);
+    static Settings load(Path program, boolean keep) {
+        if (program == null || !keep) return new Settings(null);
         Path file = userFolder().resolve(FILE);
-        Path beside = program == null ? null : program.resolve(FILE);
-        if (beside != null && !Files.exists(file) && Files.isRegularFile(beside)) {
+        Path beside = program.resolve(FILE);
+        if (!Files.exists(file) && Files.isRegularFile(beside)) {
             try {   // the one beside the program, where older copies keep it: taken over
                 Files.createDirectories(file.getParent());
                 Files.copy(beside, file);
@@ -109,7 +100,7 @@ final class Settings {
                 // left where it is: the defaults
             }
         }
-        return new Settings(file, program);
+        return new Settings(file);
     }
 
     /**
@@ -131,14 +122,9 @@ final class Settings {
         return file;
     }
 
-    /** The program's own folder: its index cache; null when it runs from its classes. */
-    Path programFolder() {
-        return programFolder;
-    }
-
-    /** The settings kept in this folder, the program's folder too (the tests'). */
+    /** The settings kept in this folder (the tests'). */
     static Settings in(Path folder) {
-        return new Settings(folder.resolve(FILE), folder);
+        return new Settings(folder.resolve(FILE));
     }
 
     /** Whether a scan keeps the declared dependencies only: as set, else as an older file's MAVEN_TRANSITIVE has it. */

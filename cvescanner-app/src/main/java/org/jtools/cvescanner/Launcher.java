@@ -22,6 +22,8 @@ package org.jtools.cvescanner;
 
 
 import java.awt.GraphicsEnvironment;
+import java.io.File;
+import java.nio.file.Path;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 import org.jtools.cvescanner.cli.Cli;
@@ -60,13 +62,21 @@ public final class Launcher {
         return Launcher.class.getPackage().getImplementationVersion();
     }
 
+    /** The program's own folder, cvescanner.jar's: its index cache; null when it runs from its classes. */
+    static Path programFolder() {
+        String classPath = System.getProperty("java.class.path", "");
+        if (!classPath.endsWith(".jar") || classPath.contains(File.pathSeparator)) return null;
+        return Path.of(classPath).toAbsolutePath().getParent();
+    }
+
     public static void main(String[] args) {
         if (Boolean.getBoolean(TRAINING) && GraphicsEnvironment.isHeadless()) {
             // nothing shown, a cache of little use: failing says so (pom.xml, profile dist)
             System.err.println("training: no display");
             System.exit(1);
         }
-        Settings settings = Settings.load(!Boolean.getBoolean(TRAINING));
+        Path program = programFolder();
+        Settings settings = Settings.load(program, !Boolean.getBoolean(TRAINING));
         I18nLanguage requested = Options.requestedLanguage(args);
         I18n.use(requested != null ? requested : I18nLanguage.ofCode(settings.get(Settings.LANGUAGE, I18nLanguage.DEFAULT.code())));
         MainWindow.useSwingLocale();
@@ -81,8 +91,8 @@ public final class Launcher {
         }
         // the databases' index kept between scans, beside the program
         // (not in the training run that packaging makes: the archive ships no cache)
-        if (opts.cacheDir == null && settings.programFolder() != null && !Boolean.getBoolean(TRAINING))
-            opts.cacheDir = settings.programFolder().resolve("cache");
+        if (opts.cacheDir == null && program != null && !Boolean.getBoolean(TRAINING))
+            opts.cacheDir = program.resolve("cache");
         if (opts.help) {
             System.out.println(Options.usage());
             return;
