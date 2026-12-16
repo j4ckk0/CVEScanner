@@ -25,7 +25,6 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
-import java.util.function.Supplier;
 import javax.swing.JButton;
 import javax.swing.JOptionPane;
 import javax.swing.SwingWorker;
@@ -36,7 +35,6 @@ import org.jtools.cvescanner.fix.FixRequest;
 import org.jtools.cvescanner.fix.Machine;
 import org.jtools.cvescanner.fix.ToolRunner;
 import org.jtools.cvescanner.i18n.I18n;
-import org.jtools.cvescanner.model.Finding;
 import org.jtools.cvescanner.model.PackageSummary;
 import org.jtools.cvescanner.model.ScanResult;
 
@@ -50,32 +48,21 @@ final class FixActions {
     /** A step longer than this is stopped, its files put back: an offline tool that waits is waiting for the network. */
     private static final Duration STEP_TIMEOUT = Duration.ofMinutes(5);
 
-    /** What the window gives: the scan shown, its findings reported, its status line, a new scan, its busy state. */
-    interface Host {
-        ScanResult result();
-
-        List<Finding> reported();
-
-        void say(Supplier<String> message);
-
-        void rescan();
-
-        void busy(boolean busy);
-
-        /** A scan runs: nothing is applied meanwhile. */
-        boolean scanning();
-    }
-
     private final Component owner;
     private final FindingsTable findings;
-    private final Host host;
+    private final WindowState state;
+    private final StatusLine status;
+    /** The folder scanned again once fixes are applied. */
+    private final Runnable rescan;
     private final JButton button = new JButton();
     private boolean running;
 
-    FixActions(Component owner, I18nLabels labels, FindingsTable findings, Host host) {
+    FixActions(Component owner, I18nLabels labels, FindingsTable findings, WindowState state, StatusLine status, Runnable rescan) {
         this.owner = owner;
         this.findings = findings;
-        this.host = host;
+        this.state = state;
+        this.status = status;
+        this.rescan = rescan;
         button.setName("applyFixes");
         button.addActionListener(_ -> apply());
         findings.onTicked = this::update;
@@ -91,21 +78,21 @@ final class FixActions {
         int n = findings.ticked.size();
         button.setText(I18n.text("toolbar.applyFixes", n));
         // an analysis made on another computer: its projects are there, not here
-        boolean imported = host.result() != null && host.result().imported() != null;
-        button.setEnabled(n > 0 && host.result() != null && !imported && !running && !host.scanning());
+        boolean imported = state.result() != null && state.result().imported() != null;
+        button.setEnabled(n > 0 && state.result() != null && !imported && !running && !state.busy());
         button.setToolTipText(imported ? I18n.text("toolbar.applyFixes.imported") : null);
     }
 
     private void apply() {
-        ScanResult result = host.result();
-        if (result == null || running || host.scanning()) return;
-        var reported = host.reported();
+        ScanResult result = state.result();
+        if (result == null || running || state.busy()) return;
+        var reported = state.split().active();
         var requests = new ArrayList<FixRequest>();
         for (PackageSummary p : PackageSummary.of(reported))   // all the findings, whatever the filters show
             if (findings.ticked.contains(FindingsTable.PackageKey.of(p))) requests.add(FixRequest.of(p, reported, result.root()));
         if (requests.isEmpty()) return;
         setRunning(true);
-        host.say(() -> I18n.text("fixDialog.checking", requests.size()));
+        status.say(() -> I18n.text("fixDialog.checking", requests.size()));
         new SwingWorker<List<FixPlan>, Void>() {
             @Override
             protected List<FixPlan> doInBackground() {
@@ -121,12 +108,12 @@ final class FixActions {
                     failed(e);
                     return;
                 }
-                host.busy(false);   // the checks are done: no progress shown while the user chooses
-                host.say(() -> I18n.text("fixDialog.checked", plans.size()));
+                state.busy(false);   // the checks are done: no progress shown while the user chooses
+                status.say(() -> I18n.text("fixDialog.checked", plans.size()));
                 var chosen = FixDialog.confirm(owner, plans, result.root());
                 if (chosen.isEmpty()) {
                     setRunning(false);
-                    host.say(() -> I18n.text("fixDialog.cancelled"));
+                    status.say(() -> I18n.text("fixDialog.cancelled"));
                     return;
                 }
                 runFixes(chosen);
@@ -135,7 +122,7 @@ final class FixActions {
     }
 
     private void runFixes(List<FixPlan> plans) {
-        host.busy(true);
+        state.busy(true);
         new SwingWorker<List<FixOutcome>, String>() {
             @Override
             protected List<FixOutcome> doInBackground() {
@@ -151,7 +138,7 @@ final class FixActions {
             @Override
             protected void process(List<String> steps) {
                 String last = steps.getLast();
-                host.say(() -> last);
+                status.say(() -> last);
             }
 
             @Override
@@ -170,16 +157,16 @@ final class FixActions {
                     }
                 setRunning(false);
                 long applied = outcomes.stream().filter(FixOutcome::applied).count();
-                host.say(() -> I18n.text("fixDialog.results.count", applied, outcomes.size() - applied));
+                status.say(() -> I18n.text("fixDialog.results.count", applied, outcomes.size() - applied));
                 FixDialog.results(owner, outcomes);
-                host.rescan();
+                rescan.run();
             }
         }.execute();
     }
 
     private void setRunning(boolean running) {
         this.running = running;
-        host.busy(running);
+        state.busy(running);
         update();
     }
 

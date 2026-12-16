@@ -23,6 +23,7 @@ package org.jtools.cvescanner;
 import java.awt.Component;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
+import java.util.function.Consumer;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
@@ -36,15 +37,6 @@ import org.jtools.cvescanner.model.ScanResult;
  */
 final class ScanRun {
 
-    /** What the window gives: whether it is busy, being made busy, the result to show. */
-    interface Host {
-        boolean busy();
-
-        void busy(boolean on);
-
-        void show(ScanResult r);
-    }
-
     /** What runs: given the listener that says its progress on the status line. */
     interface Work {
         ScanResult run(ScanListener progress) throws Exception;
@@ -52,18 +44,21 @@ final class ScanRun {
 
     private final Component owner;
     private final StatusLine status;
-    private final Host host;
+    private final WindowState state;
+    /** The result to show. */
+    private final Consumer<ScanResult> show;
 
-    ScanRun(Component owner, StatusLine status, Host host) {
+    ScanRun(Component owner, StatusLine status, WindowState state, Consumer<ScanResult> show) {
         this.owner = owner;
         this.status = status;
-        this.host = host;
+        this.state = state;
+        this.show = show;
     }
 
     /** Runs the work, unless the window is busy; on a failure, its message under this title. */
     void start(Work work, String failedTitleKey) {
-        if (host.busy()) return;
-        host.busy(true);
+        if (state.busy()) return;
+        state.busy(true);
         ScanListener progress = listener();
         new SwingWorker<ScanResult, Void>() {
             @Override
@@ -73,9 +68,9 @@ final class ScanRun {
 
             @Override
             protected void done() {
-                host.busy(false);
+                state.busy(false);
                 try {
-                    host.show(get());
+                    show.accept(get());
                 } catch (ExecutionException e) {
                     status.say(() -> I18n.text("scan.failed"));
                     JOptionPane.showMessageDialog(owner, SwingText.plain(e.getCause().getMessage()), I18n.text(failedTitleKey),
@@ -91,8 +86,8 @@ final class ScanRun {
     /** Progress said on the status line; what arrives once the run is over is dropped. */
     private ScanListener listener() {
         return new ScanListener() {
-            public void status(String m) { SwingUtilities.invokeLater(() -> { if (host.busy()) status.say(() -> m); }); }
-            public void progress(double f) { SwingUtilities.invokeLater(() -> { if (host.busy()) status.progress(f); }); }
+            public void status(String m) { SwingUtilities.invokeLater(() -> { if (state.busy()) status.say(() -> m); }); }
+            public void progress(double f) { SwingUtilities.invokeLater(() -> { if (state.busy()) status.progress(f); }); }
         };
     }
 }

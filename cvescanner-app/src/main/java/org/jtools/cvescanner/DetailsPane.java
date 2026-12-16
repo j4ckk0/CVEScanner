@@ -48,10 +48,6 @@ final class DetailsPane {
 
     /** What the details need of the window. */
     interface Host {
-        boolean scanned();
-
-        Ignores.Split split();
-
         Ignores ignores();
 
         Environment environment();
@@ -67,6 +63,7 @@ final class DetailsPane {
 
     private final FindingsTable findings;
     private final FindingTables tables;
+    private final WindowState state;
     private final Host host;
     private final JEditorPane pane = new JEditorPane("text/html", "");
     private final JScrollPane scroll = new JScrollPane(pane);
@@ -77,9 +74,10 @@ final class DetailsPane {
     private Finding shown;
     private IgnoredFinding shownIgnored;
 
-    DetailsPane(FindingsTable findings, FindingTables tables, I18nLabels labels, Host host) {
+    DetailsPane(FindingsTable findings, FindingTables tables, WindowState state, I18nLabels labels, Host host) {
         this.findings = findings;
         this.tables = tables;
+        this.state = state;
         this.host = host;
         pane.setName("details");   // for the window test (WindowDriver)
         pane.setEditable(false);
@@ -142,7 +140,7 @@ final class DetailsPane {
     /** The details of this finding; null, the placeholder. */
     void show(Finding f) {
         showing(f, null);
-        pane.setText(f == null ? FindingDetails.placeholder(host.scanned())
+        pane.setText(f == null ? FindingDetails.placeholder(state.scanned())
                 : FindingDetails.page(f, host.environment(), null, "", host.ignores().statementsFor(f)));
         pane.setCaretPosition(0);
     }
@@ -150,7 +148,7 @@ final class DetailsPane {
     private void showIgnored() {
         var i = tables.selectedIgnored();
         showing(i == null ? null : i.finding(), i);
-        pane.setText(i == null ? FindingDetails.placeholder(host.scanned())
+        pane.setText(i == null ? FindingDetails.placeholder(state.scanned())
                 : FindingDetails.page(i.finding(), host.environment(), i.rule(), host.ignores().shown(),
                         host.ignores().statementsFor(i.finding())));
         pane.setCaretPosition(0);

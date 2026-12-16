@@ -27,7 +27,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.util.List;
-import java.util.function.Supplier;
 import javax.swing.JFileChooser;
 import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
@@ -47,18 +46,12 @@ import org.jtools.cvescanner.model.ScanResult;
  */
 final class AnalysisActions {
 
-    /** What the window gives: the scan shown, its scan options and databases, where it says things. */
+    /** What the window gives: its scan options and databases, where the reports go, how the findings are kept now. */
     interface Host {
-        ScanResult result();
-
-        boolean busy();
-
         /** The databases chosen and the scan options set, for a re-check. */
         List<Path> databases();
 
         ScanOptions options();
-
-        void say(Supplier<String> message);
 
         /** Where the reports go: the folder the export proposes. */
         Path reportsFolder();
@@ -73,6 +66,8 @@ final class AnalysisActions {
     }
 
     private final Component owner;
+    private final WindowState state;
+    private final StatusLine status;
     private final Host host;
     private final ScanRun run;
     private final JMenuItem exportItem = new JMenuItem(), openItem = new JMenuItem();
@@ -81,8 +76,10 @@ final class AnalysisActions {
     private Path openedFile;
 
     /** @param run where the analysis opened or re-checked runs, and is shown as a scan's result */
-    AnalysisActions(Component owner, I18nLabels labels, Host host, ScanRun run) {
+    AnalysisActions(Component owner, I18nLabels labels, WindowState state, StatusLine status, Host host, ScanRun run) {
         this.owner = owner;
+        this.state = state;
+        this.status = status;
         this.host = host;
         this.run = run;
         labels.menu(exportItem, "menu.file.exportAnalysis");
@@ -104,8 +101,8 @@ final class AnalysisActions {
 
     /** Export analysis only once there is a scan to export, and not while one runs. */
     void update() {
-        exportItem.setEnabled(host.result() != null && !host.busy());
-        openItem.setEnabled(!host.busy());
+        exportItem.setEnabled(state.result() != null && !state.busy());
+        openItem.setEnabled(!state.busy());
     }
 
     private void choose() {
@@ -150,7 +147,7 @@ final class AnalysisActions {
 
     /** The scan shown, written to a file the user picks; the scan's folder and the day proposed as its name. */
     private void export() {
-        ScanResult r = host.result();
+        ScanResult r = state.result();
         if (r == null) return;
         Path folder = openedFile != null && r.imported() != null ? openedFile.getParent() : host.reportsFolder().toAbsolutePath();
         var chooser = new JFileChooser(folder.toFile());
@@ -167,7 +164,7 @@ final class AnalysisActions {
         try {
             AnalysisFile.write(forExport(r, host.ignores()), file, host.environment(), host.preferV4());
             Path written = file;
-            host.say(() -> I18n.text("analysis.exported", written));
+            status.say(() -> I18n.text("analysis.exported", written));
         } catch (IOException e) {
             JOptionPane.showMessageDialog(owner, SwingText.plain(e.getMessage()), I18n.text("analysis.export.failed.title"),
                     JOptionPane.ERROR_MESSAGE);

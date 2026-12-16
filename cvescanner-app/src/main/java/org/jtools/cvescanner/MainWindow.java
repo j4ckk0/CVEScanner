@@ -35,7 +35,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
-import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -80,6 +79,8 @@ final class MainWindow extends JFrame {
     private final Options opts;
     private final Settings settings;
     private final I18nLabels labels = new I18nLabels();
+    /** The scan shown, its findings set apart, whether something runs: what the parts read. */
+    private final WindowState state = new WindowState();
     private final FindingsTable findings = new FindingsTable(labels);
     private final FindingTables tables = new FindingTables(labels);
     private final I18nLanguageBox languageBox = new I18nLanguageBox(labels);
@@ -116,10 +117,6 @@ final class MainWindow extends JFrame {
     static final int ROWS_SHOWN = 8;
     private boolean expert;
 
-    private ScanResult result;
-    /** The scan's findings scored for the environment, those the ignore file sets aside apart. */
-    private Ignores.Split split = Ignores.Split.none(List.of());
-    private boolean busy;   // progress messages arriving after a scan has finished are ignored
 
     MainWindow(Options opts, Settings settings) {
         this.opts = opts;
@@ -130,43 +127,27 @@ final class MainWindow extends JFrame {
         labels.on(this::updateTitle);
         updateTitle();
         status = new StatusLine(labels);
-        scanRun = new ScanRun(this, status, new ScanRun.Host() {
-            public boolean busy() { return busy; }
-            public void busy(boolean on) { setBusy(on); }
-            public void show(ScanResult r) { showResult(r); }
-        });
+        scanRun = new ScanRun(this, status, state, this::showResult);
         databases = new DatabaseChoice(this, labels, settings, opts.dbFiles, opts.dbDir);
         recentFolders = new RecentFolders(labels, settings, this::open);
-        ignoreActions = new IgnoreActions(this, labels, new IgnoreActions.Host() {
-            public ScanResult result() { return result; }
-            public Ignores.Split split() { return split; }
+        ignoreActions = new IgnoreActions(this, labels, state, status, new IgnoreActions.Host() {
             public void reread(List<Phrase> warnings) {
                 refreshFindings();
                 updateStatusTipAfterReread(warnings);
             }
-            public void say(Supplier<String> message) { status.say(message); }
             public Ignores carried() { return analysisActions.carried(); }
         }, opts.ignoreChoice(), this::targetFolder);
         vexDocuments = new VexDocuments(this, labels, settings, opts.vexFiles, this::targetFolder);
-        fixActions = new FixActions(this, labels, findings, new FixActions.Host() {
-            public ScanResult result() { return result; }
-            public List<Finding> reported() { return split.active(); }
-            public void say(Supplier<String> message) { status.say(message); }
-            public void rescan() { startScan(); }
-            public void busy(boolean on) { setBusy(on); }
-            public boolean scanning() { return busy; }
-        });
-        analysisActions = new AnalysisActions(this, labels, new AnalysisActions.Host() {
-            public ScanResult result() { return result; }
-            public boolean busy() { return busy; }
+        fixActions = new FixActions(this, labels, findings, state, status, this::startScan);
+        analysisActions = new AnalysisActions(this, labels, state, status, new AnalysisActions.Host() {
             public List<Path> databases() { return databases.files(); }
             public ScanOptions options() { return scanOptions(); }
-            public void say(Supplier<String> message) { status.say(message); }
             public Path reportsFolder() { return opts.outDir; }
             public Ignores ignores() { return ignoreActions.ignores(); }
             public Environment environment() { return environmentBar.environment(); }
             public boolean preferV4() { return environmentBar.preferV4(); }
         }, scanRun);
+        state.onBusy(this::busyChanged);
         toolbar = new Toolbar(this, labels, settings, opts, new Toolbar.Host() {
             public void scan() { startScan(); }
             public void export() { MainWindow.this.export(); }
@@ -181,9 +162,7 @@ final class MainWindow extends JFrame {
         filterBar.onClear(findings.header::clear);
         findings.onHeaderFilter = this::applyFilters;
         summaryBar = new SummaryBar(labels, filterBar::minSeverity, filterBar::minSeverityIndex);
-        details = new DetailsPane(findings, tables, labels, new DetailsPane.Host() {
-            public boolean scanned() { return result != null; }
-            public Ignores.Split split() { return split; }
+        details = new DetailsPane(findings, tables, state, labels, new DetailsPane.Host() {
             public Ignores ignores() { return ignoreActions.ignores(); }
             public Environment environment() { return environmentBar.environment(); }
             public void copyLink(String url) { MainWindow.this.copyLink(url); }
@@ -278,7 +257,7 @@ final class MainWindow extends JFrame {
      * with the other settings; the search, the filters and the counters from the first scan.
      */
     private void showBlocks() {
-        boolean scanned = result != null;
+        boolean scanned = state.scanned();
         toolbar.show(scanned, expert);
         boolean hidden = toolbar.settingsHidden(scanned);
         environment.forEach(c -> c.setVisible(!hidden));
@@ -300,7 +279,7 @@ final class MainWindow extends JFrame {
         List<Path> vex = vexDocuments.files();
         boolean v4 = environmentBar.preferV4();
         applyMode(expert);
-        if (result == null || busy) return;
+        if (!state.scanned() || state.busy()) return;
         boolean filesChanged = !Objects.equals(ignore, ignoreActions.choice()) || !vex.equals(vexDocuments.files());
         // an analysis from another computer and no database to re-check it against: shown as it is, not re-checked
         boolean canScan = !(toolbar.target() instanceof Target.Analysis && databases.files().isEmpty());
@@ -321,13 +300,14 @@ final class MainWindow extends JFrame {
 
     /** Scan, in the toolbar and in the welcome, only once there is a folder to analyze and a database to read. */
     private void updateReady() {
-        welcome.ready(toolbar.updateReady(busy));
+        welcome.ready(toolbar.updateReady(state.busy()));
     }
 
     /** The window's title, with the analysis file shown when it is one carried from another computer. */
     private void updateTitle() {
         String title = I18n.text("window.title");
-        if (result != null && result.imported() != null) title += " — " + Path.of(result.imported().file()).getFileName();
+        var from = state.scanned() ? state.result().imported() : null;
+        if (from != null) title += " — " + Path.of(from.file()).getFileName();
         setTitle(title);
     }
 
@@ -336,7 +316,7 @@ final class MainWindow extends JFrame {
      * analysis file opened as it was scanned.
      */
     private void open(Path path) {
-        if (busy) return;
+        if (state.busy()) return;
         toolbar.setTarget(path);
         if (toolbar.target() instanceof Target.Analysis a) analysisActions.open(a.file());
         else startScan();
@@ -404,7 +384,7 @@ final class MainWindow extends JFrame {
 
     /** Recomputes every finding's scores for the current environment (no rescan needed). */
     private void rescore() {
-        if (result == null) return;
+        if (!state.scanned()) return;
         refreshFindings();   // the row selected kept, a finding or a package version (FindingsTable.filter)
         showSelected();
     }
@@ -429,7 +409,7 @@ final class MainWindow extends JFrame {
         tabs.setTitleAt(UNRESOLVED_TAB, I18n.text("tab.unresolved", tables.unresolvedTable.getRowCount()));
         tabs.setTitleAt(IGNORED_TAB, I18n.text("tab.ignored", tables.ignoredTable.getRowCount()));
         int packages = findings.shownPackages();
-        summaryBar.showing(result == null ? " " : shown == total ? I18n.text("showing.all", total, packages)
+        summaryBar.showing(!state.scanned() ? " " : shown == total ? I18n.text("showing.all", total, packages)
                 : I18n.text("showing.some", shown, total, packages));
     }
 
@@ -479,10 +459,11 @@ final class MainWindow extends JFrame {
                 direct ? null : opts.mavenRepositoryFound(), direct ? null : opts.gradleCacheFound(), opts.cacheDir(), direct);
     }
 
-    private void setBusy(boolean busy) {
-        this.busy = busy;
+    /** Something started or ended: Scan, Export and the menus enabled or not, the progress, the cursor. */
+    private void busyChanged() {
+        boolean busy = state.busy();
         updateReady();
-        toolbar.exportEnabled(!busy && result != null);
+        toolbar.exportEnabled(!busy && state.scanned());
         status.busy(busy);
         setCursor(busy ? Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR) : Cursor.getDefaultCursor());
         fixActions.update();
@@ -494,7 +475,7 @@ final class MainWindow extends JFrame {
         if (from != null) recentFolders.scanned(Path.of(from.file()));
         // opened as it was scanned: scored as it was there; a re-check keeps the scoring chosen here
         if (from != null && !from.rechecked() && from.environment() != null) environmentBar.use(from.environment(), from.preferV4());
-        result = r;
+        state.result(r);
         updateTitle();
         analysisActions.update();
         boolean first = !centre.isShowing();
@@ -508,7 +489,7 @@ final class MainWindow extends JFrame {
         refreshFindings();
         toolbar.exportEnabled(true);
         // a tick stays only on a package version this scan still reports: another folder's mean nothing here
-        var reported = PackageSummary.of(split.active()).stream().map(FindingsTable.PackageKey::of).collect(Collectors.toSet());
+        var reported = PackageSummary.of(state.split().active()).stream().map(FindingsTable.PackageKey::of).collect(Collectors.toSet());
         findings.ticked.retainAll(reported);
         fixActions.update();
         int files = r.fileCounts().values().stream().mapToInt(Integer::intValue).sum();
@@ -518,7 +499,7 @@ final class MainWindow extends JFrame {
                 scanned = I18n.text(from.rechecked() ? "scan.done.rechecked" : "scan.done.imported", Path.of(from.file()).getFileName(),
                         from.exportedAt() == null ? "?" : ScanResult.TIMESTAMP_UTC.format(from.exportedAt())) + "  ·  " + scanned;
             if (!r.snapshots().isEmpty()) scanned += "  ·  " + I18n.text("scan.done.databases", String.join(", ", r.snapshots().keySet()));
-            int warnings = r.warnings().size() + split.warnings().size();
+            int warnings = r.warnings().size() + state.split().warnings().size();
             if (warnings > 0) scanned += "  ·  " + I18n.text("scan.done.warnings", warnings);
             // an old database said where it is seen: its findings lack the vulnerabilities published since
             Long oldest = r.facts().oldestDatabaseDays();
@@ -536,14 +517,16 @@ final class MainWindow extends JFrame {
 
     /** Whether a scan's findings are shown. */
     boolean scanned() {
-        return result != null;
+        return state.scanned();
     }
 
     // ------------------------------------------------------------------------------- ignore file
     /** The findings scored for the environment, then set apart by the ignore file: the tables, the tree, the chips, the counts. */
     private void refreshFindings() {
+        var result = state.result();
         if (result == null) return;
-        split = ignoreActions.ignores().split(Scoring.applyAll(result.findings(), environmentBar.environment(), environmentBar.preferV4()), LocalDate.now());
+        var split = ignoreActions.ignores().split(Scoring.applyAll(result.findings(), environmentBar.environment(), environmentBar.preferV4()), LocalDate.now());
+        state.split(split);
         findings.setFindings(split.active());
         tables.ignoredModel.setRows(split.ignored());
         dependencyTab.show(result.dependencies(), split.active());
@@ -554,6 +537,7 @@ final class MainWindow extends JFrame {
     /** The status tooltip after the ignore file is read again: the scan's warnings, the file's own read anew. */
     private void updateStatusTipAfterReread(List<Phrase> reread) {
         var warnings = new ArrayList<Phrase>();
+        var result = state.result();
         if (result != null) {
             warnings.addAll(result.warnings());
             result.facts().ignoreFileWarnings().forEach(warnings::remove);   // the file read again says its own
@@ -565,9 +549,10 @@ final class MainWindow extends JFrame {
     /** The status line's tooltip: the databases read, the scan's warnings, the ignore file's. */
     private void updateStatusTip(List<Phrase> warnings) {
         var tip = new ArrayList<String>();
+        var result = state.result();
         if (result != null) result.snapshots().forEach((k, v) -> tip.add("<b>" + SwingText.html(k) + "</b>: " + SwingText.html(v.text())));
         warnings.forEach(w -> tip.add(SwingText.html(I18n.text("status.warning", w))));
-        split.warnings().forEach(w -> tip.add(SwingText.html(I18n.text("status.warning", w))));
+        state.split().warnings().forEach(w -> tip.add(SwingText.html(I18n.text("status.warning", w))));
         status.tip(tip);
     }
 
@@ -580,7 +565,7 @@ final class MainWindow extends JFrame {
 
     // ----------------------------------------------------------------------------- export, misc
     private void export() {
-        ExportAction.run(this, opts.outDir, result, split, findings, environmentBar, status);
+        ExportAction.run(this, opts.outDir, state, findings, environmentBar, status);
     }
 
     /** A link is copied, never opened: the program starts no browser (README, "No network"). */

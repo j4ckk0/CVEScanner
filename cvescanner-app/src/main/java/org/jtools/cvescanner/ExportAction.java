@@ -29,7 +29,6 @@ import javax.swing.JFileChooser;
 import javax.swing.JOptionPane;
 import org.jtools.cvescanner.i18n.I18n;
 import org.jtools.cvescanner.i18n.Phrase;
-import org.jtools.cvescanner.ignore.Ignores;
 import org.jtools.cvescanner.model.ScanResult;
 import org.jtools.cvescanner.report.Reports;
 
@@ -41,9 +40,11 @@ final class ExportAction {
 
     private ExportAction() {}
 
-    static void run(Component owner, Path outDir, ScanResult result, Ignores.Split split, FindingsTable findings,
-                    EnvironmentBar environmentBar, StatusLine status) {
+    static void run(Component owner, Path outDir, WindowState state, FindingsTable findings, EnvironmentBar environmentBar,
+                    StatusLine status) {
+        ScanResult result = state.result();
         if (result == null) return;
+        var split = state.split();
         var chooser = new JFileChooser(outDir.toAbsolutePath().toFile());
         chooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
         var visible = findings.shownFindings();

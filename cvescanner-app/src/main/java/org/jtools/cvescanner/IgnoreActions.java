@@ -42,7 +42,6 @@ import org.jtools.cvescanner.ignore.IgnoreFile;
 import org.jtools.cvescanner.ignore.IgnoredFinding;
 import org.jtools.cvescanner.ignore.Ignores;
 import org.jtools.cvescanner.model.Finding;
-import org.jtools.cvescanner.model.ScanResult;
 
 /**
  * The window's ignore file: which one is read (the folder's own, one chosen, none), Ignore… and Stop ignoring, which
@@ -50,23 +49,19 @@ import org.jtools.cvescanner.model.ScanResult;
  */
 final class IgnoreActions {
 
-    /** What the window gives: the scan shown, its findings as set apart now, what to do once the file is read again. */
+    /** What the window does once the file is read again, and what an analysis from another computer carries. */
     interface Host {
-        ScanResult result();
-
-        Ignores.Split split();
-
         /** The file was read again: the findings are to be set apart anew; these are the warnings of reading it. */
         void reread(List<Phrase> warnings);
 
         /** The ignore entries an analysis from another computer carries: the folder's own file, which is there. */
         Ignores carried();
-
-        void say(Supplier<String> message);
     }
 
     private final Component owner;
     private final I18nLabels labels;
+    private final WindowState state;
+    private final StatusLine status;
     private final Host host;
     /** Where the chooser opens when no file is chosen: the folder field's (Target.folder); null, its own default. */
     private final Supplier<Path> startFolder;
@@ -79,9 +74,12 @@ final class IgnoreActions {
     /** The ignore file in use, the scan's or the one chosen since; read again after the window writes it. */
     private Ignores ignores = Ignores.NONE;
 
-    IgnoreActions(Component owner, I18nLabels labels, Host host, Path choice, Supplier<Path> startFolder) {
+    IgnoreActions(Component owner, I18nLabels labels, WindowState state, StatusLine status, Host host, Path choice,
+                  Supplier<Path> startFolder) {
         this.owner = owner;
         this.labels = labels;
+        this.state = state;
+        this.status = status;
         this.host = host;
         this.choice = choice;
         this.startFolder = startFolder;
@@ -142,7 +140,7 @@ final class IgnoreActions {
     private void setChoice(Path file) {
         choice = file;
         updateField();
-        var result = host.result();
+        var result = state.result();
         if (result == null) return;
         var warnings = new ArrayList<Phrase>();
         try {
@@ -155,7 +153,7 @@ final class IgnoreActions {
             return;
         }
         host.reread(warnings);
-        host.say(() -> I18n.text("ignore.applied", host.split().ignored().size()));
+        status.say(() -> I18n.text("ignore.applied", state.split().ignored().size()));
     }
 
     private void updateField() {
@@ -171,7 +169,7 @@ final class IgnoreActions {
     boolean ignore(Finding f) {
         if (noFile(I18n.text("ignore.dialog.title"))) return false;
         var rule = IgnoreDialog.ask(owner, f, ignores.file().toString(),
-                r -> (int) host.split().active().stream().filter(r::matches).count());
+                r -> (int) state.split().active().stream().filter(r::matches).count());
         if (rule.isEmpty()) return false;
         try {
             IgnoreFile.append(ignores.file(), rule.get());
@@ -179,10 +177,10 @@ final class IgnoreActions {
             failed(e);
             return false;
         }
-        int before = host.split().ignored().size();
+        int before = state.split().ignored().size();
         reread();
-        int added = host.split().ignored().size() - before;
-        host.say(() -> I18n.text("ignore.done", added, ignores.shown()));
+        int added = state.split().ignored().size() - before;
+        status.say(() -> I18n.text("ignore.done", added, ignores.shown()));
         return true;
     }
 
@@ -193,7 +191,7 @@ final class IgnoreActions {
                     JOptionPane.INFORMATION_MESSAGE);
             return;
         }
-        long others = host.split().ignored().stream().filter(x -> x.rule().equals(i.rule())).count() - 1;
+        long others = state.split().ignored().stream().filter(x -> x.rule().equals(i.rule())).count() - 1;
         if (others > 0 && JOptionPane.showConfirmDialog(owner, SwingText.plain(I18n.text("ignore.stop.others", others, i.rule().line())),
                 I18n.text("ignore.stop.title"), JOptionPane.OK_CANCEL_OPTION, JOptionPane.QUESTION_MESSAGE) != JOptionPane.OK_OPTION)
             return;
@@ -209,7 +207,7 @@ final class IgnoreActions {
             JOptionPane.showMessageDialog(owner, SwingText.plain(I18n.text("ignore.stop.notFound", ignores.shown())), I18n.text("ignore.stop.title"),
                     JOptionPane.WARNING_MESSAGE);
         reread();
-        if (removed) host.say(() -> I18n.text("ignore.stopped", others + 1));
+        if (removed) status.say(() -> I18n.text("ignore.stopped", others + 1));
     }
 
     /**
@@ -218,7 +216,7 @@ final class IgnoreActions {
      */
     private boolean noFile(String title) {
         if (ignores.file() != null) return false;
-        boolean imported = host.result() != null && host.result().imported() != null;
+        boolean imported = state.result() != null && state.result().imported() != null;
         JOptionPane.showMessageDialog(owner, SwingText.plain(I18n.text(imported ? "ignore.imported" : "ignore.disabled")), title,
                 JOptionPane.INFORMATION_MESSAGE);
         return true;
