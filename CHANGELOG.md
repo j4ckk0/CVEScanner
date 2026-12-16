@@ -3,7 +3,7 @@
 What each version brought, newest first. The GitHub Releases carry the same notes with the downloads and their
 checksums.
 
-## Unreleased
+## 1.12 — 2026-12-16
 
 - ***Help ▸ Download the databases…***: where each database is downloaded — the GitHub Advisory Database, the CVE
   List, OSV.dev's exports, NVD's feeds —, the addresses to copy into a browser (*Copy the addresses*), and the
@@ -11,6 +11,17 @@ checksums.
 - **The program's own icon** in the taskbar and the title bar, in place of Java's: a shield under a magnifying glass,
   drawn at each size a desktop asks for.
 - **Try the examples** is gone from the welcome: the `examples` folder beside the program is scanned as any other.
+- **One task at a time**: while a scan runs, or an analysis is opened or re-checked, nothing else starts; a failed
+  opening or re-check clears the status line's tooltip, as a failed scan does.
+- A folder field naming no valid path says "not a folder" on Scan, and the ignore file's and VEX documents' choosers
+  open at their usual folder, where an error was raised.
+- A Gradle configuration whose name starts with "transitive" is the project's own, as it is, no longer shown as
+  transitive.
+- The `.cvescan` file also keeps each dependency's scope by its parts and what the scan found beside its findings
+  (warnings, ecosystems no database covers, the databases' age); 1.9 to 1.11 still open it, and the files they wrote
+  open as before.
+- The code reorganised to be easier to read (the window's parts, the reports, the fix planners, the ignore rules each
+  in their own classes); scans and reports give the same results.
 
 ## 1.11 — 2026-11-23
 
