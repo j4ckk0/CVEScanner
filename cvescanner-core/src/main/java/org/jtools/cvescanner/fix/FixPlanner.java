@@ -36,6 +36,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import org.jtools.cvescanner.i18n.Phrase;
+import org.jtools.cvescanner.io.TextFiles;
 import org.jtools.cvescanner.json.Json;
 import org.jtools.cvescanner.model.DependencyScope;
 import org.jtools.cvescanner.model.Ecosystem;
@@ -290,13 +291,13 @@ public final class FixPlanner {
                 if (override.notApplicable() != null) return FixPlan.not(r, override.notApplicable());
                 askFirst |= override.askFirst();
                 steps.put(dir, override.step());
-                String node = Json.str(Json.obj(Json.obj(Json.parse(ProjectFiles.readText(dir.resolve(ProjectFiles.PACKAGE_JSON)))).get("engines")), "node");
+                String node = Json.str(Json.obj(Json.obj(Json.parse(TextFiles.read(dir.resolve(ProjectFiles.PACKAGE_JSON)))).get("engines")), "node");
                 if (node != null) projectNode = node;
                 continue;
             }
             Path packageJson = dir.resolve(ProjectFiles.PACKAGE_JSON);
             if (!Files.isRegularFile(packageJson)) return FixPlan.not(r, Phrase.of("fix.reason.versionNotFound", rel(d.file())));
-            var json = Json.obj(Json.parse(ProjectFiles.readText(packageJson)));
+            var json = Json.obj(Json.parse(TextFiles.read(packageJson)));
             boolean dev = Json.obj(json.get("devDependencies")).containsKey(r.pkg()) && !Json.obj(json.get("dependencies")).containsKey(r.pkg());
             String node = Json.str(Json.obj(json.get("engines")), "node");
             if (node != null) projectNode = node;
@@ -369,7 +370,7 @@ public final class FixPlanner {
         Path dir = lockfile.getParent();
         Path packageJson = dir.resolve(ProjectFiles.PACKAGE_JSON);
         if (!Files.isRegularFile(packageJson)) return new Override(null, Phrase.of("fix.reason.versionNotFound", rel(lockfile)), false);
-        var json = Json.obj(Json.parse(ProjectFiles.readText(packageJson)));
+        var json = Json.obj(Json.parse(TextFiles.read(packageJson)));
         var found = NpmDependents.of(lockfile, r.pkg(), r.from());
         String selector = r.pkg() + "@" + r.from();
         Step step;
@@ -452,7 +453,7 @@ public final class FixPlanner {
 
     /** Yarn 2 and later: a .yarnrc.yml beside, or a lockfile of their format. */
     private static boolean yarnBerry(Path dir) throws IOException {
-        return Files.isRegularFile(dir.resolve(".yarnrc.yml")) || ProjectFiles.readText(dir.resolve("yarn.lock")).contains("__metadata:");
+        return Files.isRegularFile(dir.resolve(".yarnrc.yml")) || TextFiles.read(dir.resolve("yarn.lock")).contains("__metadata:");
     }
 
     // ---------------------------------------------------------------------------------------- common

@@ -33,7 +33,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
 import org.jtools.cvescanner.i18n.Phrase;
-import org.jtools.cvescanner.project.ProjectFiles;
+import org.jtools.cvescanner.io.TextFiles;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 
@@ -67,7 +67,7 @@ public final class IgnoreFile {
      */
     public static List<IgnoreRule> read(Path file, String shown, Consumer<Phrase> warn) throws IOException {
         var rules = new ArrayList<IgnoreRule>();
-        List<String> lines = ProjectFiles.readText(file).lines().toList();
+        List<String> lines = TextFiles.read(file).lines().toList();
         for (int i = 0; i < lines.size(); i++) {
             String line = i == 0 ? lines.get(i).replace("﻿", "") : lines.get(i);
             if (skipped(line)) continue;
@@ -93,7 +93,7 @@ public final class IgnoreFile {
 
     /** Adds an entry at its end; writes the file, with its header, when there is none. */
     public static void append(Path file, IgnoreRule rule) throws IOException {
-        String text = Files.exists(file) ? ProjectFiles.readText(file) : HEADER;
+        String text = Files.exists(file) ? TextFiles.read(file) : HEADER;
         String lineBreak = text.contains("\r\n") ? "\r\n" : "\n";   // the file's own, should it be Windows'
         if (!text.isEmpty() && !text.endsWith("\n")) text += lineBreak;
         write(file, text + line(rule) + lineBreak);
@@ -105,7 +105,7 @@ public final class IgnoreFile {
      */
     public static boolean remove(Path file, IgnoreRule rule) throws IOException {
         if (!Files.exists(file)) return false;
-        String text = ProjectFiles.readText(file);
+        String text = TextFiles.read(file);
         String[] lines = text.split("(?<=\n)", -1);
         for (int i = 0; i < lines.length; i++) {
             String line = (i == 0 ? lines[i].replace("﻿", "") : lines[i]).strip();

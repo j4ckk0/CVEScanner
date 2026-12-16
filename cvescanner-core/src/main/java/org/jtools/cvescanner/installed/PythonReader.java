@@ -25,10 +25,10 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.function.Consumer;
 import org.jtools.cvescanner.i18n.Phrase;
+import org.jtools.cvescanner.io.TextFiles;
 import org.jtools.cvescanner.model.DependencyScope;
 import org.jtools.cvescanner.model.Ecosystem;
 import org.jtools.cvescanner.project.DependencyCollector;
-import org.jtools.cvescanner.project.ProjectFiles;
 
 /**
  * The Python packages an installed product ships: each *.dist-info/METADATA (or *.egg-info/PKG-INFO) of its
@@ -42,7 +42,7 @@ public final class PythonReader {
         for (Path file : metadata) {
             try {
                 String name = null, version = null;
-                for (String line : ProjectFiles.readText(file).lines().toList()) {
+                for (String line : TextFiles.read(file).lines().toList()) {
                     if (line.isBlank()) break;
                     if (line.startsWith("Name:") && name == null) name = line.substring(5).strip();
                     else if (line.startsWith("Version:") && version == null) version = line.substring(8).strip();

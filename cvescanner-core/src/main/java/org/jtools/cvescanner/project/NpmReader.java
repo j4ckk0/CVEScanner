@@ -35,6 +35,7 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.util.regex.Pattern;
 import org.jtools.cvescanner.i18n.Phrase;
+import org.jtools.cvescanner.io.TextFiles;
 import org.jtools.cvescanner.json.Json;
 import org.jtools.cvescanner.model.DependencyScope;
 import org.jtools.cvescanner.model.Ecosystem;
@@ -82,7 +83,7 @@ public final class NpmReader {
         var byLock = new HashMap<Path, Map<String, String[]>>();   // a lockfile shared by workspaces: what any of them declares
         for (Path pkgPath : packageJsons) {
             try {
-                var declared = declared(Json.obj(Json.parse(ProjectFiles.readText(pkgPath))));
+                var declared = declared(Json.obj(Json.parse(TextFiles.read(pkgPath))));
                 manifests.put(pkgPath, declared);
                 Path lock = findLock(pkgPath.getParent(), root);
                 if (lock != null) declared.forEach(byLock.computeIfAbsent(lock, _ -> new LinkedHashMap<>())::putIfAbsent);
@@ -155,7 +156,7 @@ public final class NpmReader {
     }
 
     private static List<LockEntry> packageLock(Path path, Set<String> declared) throws IOException {
-        var data = Json.obj(Json.parse(ProjectFiles.readText(path)));
+        var data = Json.obj(Json.parse(TextFiles.read(path)));
         var out = new ArrayList<LockEntry>();
         if (data.get("packages") instanceof Map<?, ?>) {
             var packages = Json.obj(data.get("packages"));
@@ -288,7 +289,7 @@ public final class NpmReader {
         var entries = new ArrayList<YarnEntry>();
         YarnEntry entry = null;
         boolean inNeeds = false;
-        for (String line : ProjectFiles.readText(path).lines().toList()) {
+        for (String line : TextFiles.read(path).lines().toList()) {
             if (line.isBlank() || line.strip().startsWith("#")) continue;
             if (!Character.isWhitespace(line.charAt(0))) {
                 entry = new YarnEntry();
@@ -376,7 +377,7 @@ public final class NpmReader {
         var roots = new ArrayList<String>();
         String section = null, current = null, importer = null, rootDep = null;
         boolean inNeeds = false, inImporterDeps = false;
-        for (String line : ProjectFiles.readText(path).lines().toList()) {
+        for (String line : TextFiles.read(path).lines().toList()) {
             if (line.isBlank() || line.strip().startsWith("#")) continue;
             int indent = line.length() - line.stripLeading().length();
             String content = line.strip();

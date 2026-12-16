@@ -30,6 +30,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.jtools.cvescanner.io.TextFiles;
 import org.jtools.cvescanner.json.Json;
 import org.jtools.cvescanner.project.ProjectFiles;
 
@@ -60,7 +61,7 @@ final class NpmDependents {
 
     static Found of(Path lockfile, String pkg, String from) throws IOException {
         String name = lockfile.getFileName().toString();
-        String text = ProjectFiles.readText(lockfile);
+        String text = TextFiles.read(lockfile);
         return switch (name) {
             case "yarn.lock" -> yarn(text, pkg, from);
             case "pnpm-lock.yaml" -> pnpm(text, pkg, from, lockfile.getParent());
@@ -218,7 +219,7 @@ final class NpmDependents {
                 Path manifest = project.resolve(ProjectFiles.NODE_MODULES).resolve(".pnpm").resolve(folder)
                         .resolve(ProjectFiles.NODE_MODULES).resolve(name).resolve(ProjectFiles.PACKAGE_JSON);
                 if (range == null && Files.isRegularFile(manifest))
-                    range = requested(Json.obj(Json.parse(ProjectFiles.readText(manifest))), "dependencies", "optionalDependencies", "peerDependencies", pkg);
+                    range = requested(Json.obj(Json.parse(TextFiles.read(manifest))), "dependencies", "optionalDependencies", "peerDependencies", pkg);
             }
             var a = new Asked(name + "@" + version, range);
             if (range == null) known = false;

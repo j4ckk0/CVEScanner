@@ -27,8 +27,8 @@ import java.util.List;
 import java.util.OptionalInt;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.jtools.cvescanner.io.TextFiles;
 import org.jtools.cvescanner.project.MavenReader;
-import org.jtools.cvescanner.project.ProjectFiles;
 
 /**
  * Where a Gradle build writes a dependency's version, to change it (Gradle has no command for it): a literal
@@ -41,7 +41,7 @@ final class GradleEdit {
     private GradleEdit() {}
 
     static Step.TextEdit of(Path file, String scope, String group, String artifact, String from, String to) throws IOException {
-        String text = ProjectFiles.readText(file);
+        String text = TextFiles.read(file);
         return file.getFileName().toString().endsWith(".versions.toml") ? catalog(file, text, scope, group, artifact, from, to)
                 : build(file, text, group, artifact, from, to);
     }
@@ -61,7 +61,7 @@ final class GradleEdit {
             for (Path props : List.of(file.resolveSibling("gradle.properties"))) {
                 if (!Files.isRegularFile(props)) continue;
                 Matcher line = Pattern.compile("(?m)^\\s*" + Pattern.quote(name) + "\\s*[=:]\\s*" + Pattern.quote(from) + "\\s*$")
-                        .matcher(ProjectFiles.readText(props));
+                        .matcher(TextFiles.read(props));
                 if (line.find()) return new Step.TextEdit(props, line.group(), replaceLast(line.group(), from, to));
             }
         }
@@ -105,7 +105,7 @@ final class GradleEdit {
         for (String name : List.of("build.gradle", "build.gradle.kts")) {
             Path build = project.resolve(name);
             if (!Files.isRegularFile(build)) continue;
-            String text = ProjectFiles.readText(build);
+            String text = TextFiles.read(build);
             for (Pattern p : JAVA) {
                 Matcher m = p.matcher(text);
                 if (m.find()) return MavenReader.javaVersion(m.group(1).replace('_', '.'));

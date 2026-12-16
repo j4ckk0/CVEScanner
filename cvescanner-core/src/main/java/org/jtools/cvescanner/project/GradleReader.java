@@ -37,6 +37,7 @@ import java.util.function.Consumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.jtools.cvescanner.i18n.Phrase;
+import org.jtools.cvescanner.io.TextFiles;
 import org.jtools.cvescanner.model.DependencyScope;
 import org.jtools.cvescanner.model.Ecosystem;
 
@@ -167,12 +168,12 @@ public final class GradleReader {
         var global = new HashMap<String, String>();
         for (Path p : propertyFiles) {
             var props = new Properties();
-            props.load(new StringReader(ProjectFiles.readText(p)));
+            props.load(new StringReader(TextFiles.read(p)));
             props.forEach((k, v) -> global.put(k.toString(), v.toString().strip()));
         }
         var texts = new LinkedHashMap<Path, String>();
         for (Path p : buildFiles) {
-            String text = stripComments(ProjectFiles.readText(p));
+            String text = stripComments(TextFiles.read(p));
             texts.put(p, text);
             variables(text).forEach(global::putIfAbsent);
         }
@@ -353,7 +354,7 @@ public final class GradleReader {
         String section = null;
         var versions = new HashMap<String, String>();
         var libraries = new ArrayList<String[]>();
-        for (String line : ProjectFiles.readText(path).lines().toList()) {
+        for (String line : TextFiles.read(path).lines().toList()) {
             line = line.replaceAll("\\s+#.*$|^#.*$", "").strip();
             if (line.isEmpty()) continue;
             var sec = SECTION.matcher(line);

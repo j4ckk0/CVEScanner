@@ -29,11 +29,11 @@ import java.util.function.Consumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.jtools.cvescanner.i18n.Phrase;
+import org.jtools.cvescanner.io.TextFiles;
 import org.jtools.cvescanner.json.Json;
 import org.jtools.cvescanner.model.DependencyScope;
 import org.jtools.cvescanner.model.Ecosystem;
 import org.jtools.cvescanner.project.DependencyCollector;
-import org.jtools.cvescanner.project.ProjectFiles;
 
 /**
  * The components a C or C++ build declares: pkg-config files (*.pc: Name:, Version:), vcpkg manifests (vcpkg.json:
@@ -63,7 +63,7 @@ public final class ManifestReader {
 
     private static void read(Path file, DependencyCollector col, Consumer<Phrase> warn, Reader reader) {
         try {
-            reader.read(ProjectFiles.readText(file), file, col);
+            reader.read(TextFiles.read(file), file, col);
         } catch (IOException | RuntimeException e) {
             warn.accept(Phrase.of("warning.skipped", col.rel(file), e.getMessage()));
         }

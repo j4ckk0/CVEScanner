@@ -26,10 +26,10 @@ import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
 import org.jtools.cvescanner.i18n.Phrase;
+import org.jtools.cvescanner.io.TextFiles;
 import org.jtools.cvescanner.model.DependencyScope;
 import org.jtools.cvescanner.model.Ecosystem;
 import org.jtools.cvescanner.project.DependencyCollector;
-import org.jtools.cvescanner.project.ProjectFiles;
 
 /**
  * The components off-the-shelf a project lists itself, in a cots.csv (or a *.cots.csv): a line each,
@@ -45,7 +45,7 @@ public final class InventoryReader {
     public static void scan(List<Path> inventories, DependencyCollector col, Consumer<Phrase> warn) {
         for (Path file : inventories) {
             try {
-                for (String line : ProjectFiles.readText(file).lines().toList()) read(line, file, col);
+                for (String line : TextFiles.read(file).lines().toList()) read(line, file, col);
             } catch (IOException | RuntimeException e) {
                 warn.accept(Phrase.of("warning.skipped", col.rel(file), e.getMessage()));
             }

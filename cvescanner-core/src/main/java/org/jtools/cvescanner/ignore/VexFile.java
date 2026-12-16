@@ -30,8 +30,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 import org.jtools.cvescanner.i18n.Phrase;
+import org.jtools.cvescanner.io.TextFiles;
 import org.jtools.cvescanner.json.Json;
-import org.jtools.cvescanner.project.ProjectFiles;
 
 /**
  * A CycloneDX VEX document (*.vex.json): its vulnerabilities' analyses, each for the packages it affects, named by
@@ -58,7 +58,7 @@ public final class VexFile {
         }
         Map<String, Object> doc;
         try {
-            doc = Json.obj(Json.parse(ProjectFiles.readText(file)));
+            doc = Json.obj(Json.parse(TextFiles.read(file)));
         } catch (IllegalArgumentException e) {
             warn.accept(Phrase.of("vex.warning.notJson", shown, e.getMessage()));
             return List.of();

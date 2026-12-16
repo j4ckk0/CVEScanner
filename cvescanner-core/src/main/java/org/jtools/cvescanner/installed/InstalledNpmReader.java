@@ -25,11 +25,11 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.function.Consumer;
 import org.jtools.cvescanner.i18n.Phrase;
+import org.jtools.cvescanner.io.TextFiles;
 import org.jtools.cvescanner.json.Json;
 import org.jtools.cvescanner.model.DependencyScope;
 import org.jtools.cvescanner.model.Ecosystem;
 import org.jtools.cvescanner.project.DependencyCollector;
-import org.jtools.cvescanner.project.ProjectFiles;
 
 /**
  * The npm packages an installed product ships: each node_modules/<name>/package.json (and @scope/<name>), the nested
@@ -42,7 +42,7 @@ public final class InstalledNpmReader {
     public static void scan(List<Path> packageJsons, DependencyCollector col, Consumer<Phrase> warn) {
         for (Path file : packageJsons) {
             try {
-                var json = Json.obj(Json.parse(ProjectFiles.readText(file)));
+                var json = Json.obj(Json.parse(TextFiles.read(file)));
                 String name = Json.str(json, "name"), version = Json.str(json, "version");
                 if (name != null && version != null && !name.isBlank() && !version.isBlank())
                     col.add(Ecosystem.NPM, name.strip(), version.strip(), file, DependencyScope.INSTALLED, false);

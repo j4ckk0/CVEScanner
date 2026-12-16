@@ -36,8 +36,6 @@ import java.util.regex.Pattern;
 import org.jtools.cvescanner.ignore.VexFile;
 import org.jtools.cvescanner.model.ScanMode;
 
-import static java.nio.charset.StandardCharsets.UTF_8;
-
 public final class ProjectFiles {
     /** File names that the scan, the readers and the fixes all look for. */
     public static final String POM = "pom.xml", PACKAGE_JSON = "package.json", NODE_MODULES = "node_modules";
@@ -155,5 +153,4 @@ public final class ProjectFiles {
         return up != null && up.getFileName() != null && up.getFileName().toString().equals(NODE_MODULES);
     }
 
-    public static String readText(Path p) throws IOException { return new String(Files.readAllBytes(p), UTF_8); }
 }

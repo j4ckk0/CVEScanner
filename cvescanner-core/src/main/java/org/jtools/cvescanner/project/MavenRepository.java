@@ -27,6 +27,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Pattern;
 import javax.xml.parsers.DocumentBuilder;
+import org.jtools.cvescanner.io.TextFiles;
 
 /**
  * The local Maven repository, read for the poms of a project's dependencies: what each one depends on, its parents,
@@ -50,7 +51,7 @@ public final class MavenRepository implements PomSource {
         Path settings = home.resolve(".m2").resolve("settings.xml");
         try {
             if (Files.isRegularFile(settings)) {
-                var m = LOCAL_REPOSITORY.matcher(ProjectFiles.readText(settings));
+                var m = LOCAL_REPOSITORY.matcher(TextFiles.read(settings));
                 if (m.find()) return Path.of(m.group(1).replace("${user.home}", home.toString()));
             }
         } catch (Exception _) {

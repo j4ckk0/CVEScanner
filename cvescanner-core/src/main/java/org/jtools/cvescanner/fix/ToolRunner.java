@@ -33,7 +33,7 @@ import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 import org.jtools.cvescanner.i18n.Phrase;
-import org.jtools.cvescanner.project.ProjectFiles;
+import org.jtools.cvescanner.io.TextFiles;
 
 /**
  * Runs the steps of the fixes confirmed: the one place the program starts another one, and only a build tool of the
@@ -92,7 +92,7 @@ public final class ToolRunner {
         try {
             if (step.edit() != null) {
                 var e = step.edit();
-                String text = Files.isRegularFile(e.file()) ? ProjectFiles.readText(e.file()) : "";   // a file it makes
+                String text = Files.isRegularFile(e.file()) ? TextFiles.read(e.file()) : "";   // a file it makes
                 String edited = e.apply(text);
                 if (edited == null) return Phrase.of("fix.outcome.editGone", e.file().getFileName());
                 Files.writeString(e.file(), edited, StandardCharsets.UTF_8);

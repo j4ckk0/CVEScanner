@@ -29,6 +29,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.jtools.cvescanner.io.TextFiles;
 import org.jtools.cvescanner.project.ProjectFiles;
 
 /**
@@ -114,7 +115,7 @@ final class NpmConfig {
         var out = new HashMap<String, String>();
         if (file == null || !Files.isRegularFile(file)) return out;
         try {
-            for (String line : ProjectFiles.readText(file).split("\\R")) {
+            for (String line : TextFiles.read(file).split("\\R")) {
                 String l = line.strip();
                 if (l.isEmpty() || l.startsWith(";") || l.startsWith("#") || l.startsWith("[")) continue;
                 int eq = l.indexOf('=');

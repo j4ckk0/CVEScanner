@@ -25,6 +25,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
+import org.jtools.cvescanner.io.TextFiles;
 
 /**
  * Gradle's dependency lockfiles: gradle.lockfile beside a build file, or the older gradle/dependency-locks/*.lockfile.
@@ -48,7 +49,7 @@ final class GradleLockReader {
 
     static List<Locked> read(Path lockfile) throws IOException {
         var out = new ArrayList<Locked>();
-        for (String line : ProjectFiles.readText(lockfile).split("\\R")) {
+        for (String line : TextFiles.read(lockfile).split("\\R")) {
             var m = LINE.matcher(line.strip());
             if (!m.matches()) continue;   // a comment, "empty=…"
             var configurations = new ArrayList<String>();

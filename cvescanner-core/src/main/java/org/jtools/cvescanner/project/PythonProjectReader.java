@@ -35,6 +35,7 @@ import java.util.function.Consumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.jtools.cvescanner.i18n.Phrase;
+import org.jtools.cvescanner.io.TextFiles;
 import org.jtools.cvescanner.json.Json;
 import org.jtools.cvescanner.model.DependencyScope;
 import org.jtools.cvescanner.model.Ecosystem;
@@ -78,8 +79,8 @@ public final class PythonProjectReader {
 
     private static void folder(Path dir, List<Path> files, DependencyCollector col, Consumer<Phrase> warn) {
         Path pyproject = dir.resolve("pyproject.toml"), pipfile = dir.resolve("Pipfile");
-        Map<String, Object> project = files.contains(pyproject) ? read(pyproject, f -> TomlLite.parse(ProjectFiles.readText(f)), col, warn) : null;
-        Map<String, Object> pipenv = files.contains(pipfile) ? read(pipfile, f -> TomlLite.parse(ProjectFiles.readText(f)), col, warn) : null;
+        Map<String, Object> project = files.contains(pyproject) ? read(pyproject, f -> TomlLite.parse(TextFiles.read(f)), col, warn) : null;
+        Map<String, Object> pipenv = files.contains(pipfile) ? read(pipfile, f -> TomlLite.parse(TextFiles.read(f)), col, warn) : null;
         if (project == null) project = Map.of();
         if (pipenv == null) pipenv = Map.of();
         // what the project declares, in PEP 503 form, and which of it is for development only
@@ -117,7 +118,7 @@ public final class PythonProjectReader {
      * package depends on gives the packages that bring it, from the declared ones.
      */
     private static void tomlLock(Path file, boolean uv, Set<String> declared, Set<String> dev, DependencyCollector col) throws IOException {
-        var packages = Json.arr(TomlLite.parse(ProjectFiles.readText(file)).get("package"));
+        var packages = Json.arr(TomlLite.parse(TextFiles.read(file)).get("package"));
         Map<String, List<String>> paths = lockPaths(packages, uv, declared);
         for (Object p : packages) {
             var pkg = Json.obj(p);
@@ -173,7 +174,7 @@ public final class PythonProjectReader {
 
     /** Pipfile.lock: "default" and "develop", each package's "version": "==1.2.3". */
     private static void pipfileLock(Path file, Set<String> declared, DependencyCollector col) throws IOException {
-        var lock = Json.obj(Json.parse(ProjectFiles.readText(file)));
+        var lock = Json.obj(Json.parse(TextFiles.read(file)));
         for (String section : List.of("default", "develop"))
             for (var e : Json.obj(lock.get(section)).entrySet()) {
                 String version = Json.str(Json.obj(e.getValue()), "version");
@@ -223,7 +224,7 @@ public final class PythonProjectReader {
     /** A requirements file: one requirement a line, -r followed (once each), options, comments, hashes and markers left. */
     private static void requirements(Path file, DependencyCollector col, Set<String> pinned, Set<Path> seen) throws IOException {
         if (!seen.add(file.toAbsolutePath().normalize()) || !Files.isRegularFile(file)) return;
-        String text = ProjectFiles.readText(file).replaceAll("\\\\\\r?\\n", " ");   // a line continued
+        String text = TextFiles.read(file).replaceAll("\\\\\\r?\\n", " ");   // a line continued
         for (String raw : text.split("\\R")) {
             String line = raw.replaceAll("(^|\\s)#.*$", "").strip();
             if (line.isEmpty()) continue;

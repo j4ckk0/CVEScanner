@@ -28,11 +28,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 import org.jtools.cvescanner.i18n.Phrase;
+import org.jtools.cvescanner.io.TextFiles;
 import org.jtools.cvescanner.json.Json;
 import org.jtools.cvescanner.model.DependencyScope;
 import org.jtools.cvescanner.model.Ecosystem;
 import org.jtools.cvescanner.project.DependencyCollector;
-import org.jtools.cvescanner.project.ProjectFiles;
 
 /**
  * The components a software bill of materials lists: CycloneDX JSON (bom.json, *.cdx.json, its components and theirs)
@@ -47,7 +47,7 @@ public final class SbomReader {
     public static void scan(List<Path> sboms, DependencyCollector col, Consumer<Phrase> warn) {
         for (Path file : sboms) {
             try {
-                var root = Json.obj(Json.parse(ProjectFiles.readText(file)));
+                var root = Json.obj(Json.parse(TextFiles.read(file)));
                 if (root.containsKey("spdxVersion")) {
                     for (Object p : Json.arr(root.get("packages"))) spdxPackage(Json.obj(p), file, col);
                 } else {

@@ -38,6 +38,7 @@ module org.jtools.cvescanner.core {
     exports org.jtools.cvescanner.i18n;
     exports org.jtools.cvescanner.ignore;
     exports org.jtools.cvescanner.installed;
+    exports org.jtools.cvescanner.io;
     exports org.jtools.cvescanner.json;
     exports org.jtools.cvescanner.model;
     exports org.jtools.cvescanner.project;
