@@ -7,6 +7,7 @@
 - **Dependencies analysed:** 5 (plus 0 that could not be resolved to a version)
 - **Scoring:** CVSS 4.0 preferred (CVSS 3.x when an advisory has no 4.0 vector)
 - **Environment:** Not applied (base score)
+- **Exploitation:** not known: none of the databases read carries it (the CVE List and NVD's feeds do)
 
 ## Summary
 
@@ -32,10 +33,10 @@
 
 ### `gradle.lockfile`
 
-| Severity | Base score | Environment score | Package | Version | Scope | Advisory | Match | CVE | Fixed in | Summary |
-|---|---|---|---|---|---|---|---|---|---|---|
-| CRITICAL | 10.0 (v4.0) | — | `org.apache.logging.log4j:log4j-core` | 2.14.1 | direct | [GHSA-jfh8-c2jp-5v3q](https://osv.dev/vulnerability/GHSA-jfh8-c2jp-5v3q) | Advisory | CVE-2021-44228 | 2.15.0 | Test vuln in org.apache.logging.log4j:log4j-core |
-| CRITICAL | 9.8 (v3.1) | — | `org.yaml:snakeyaml` | 1.33 | transitive | [GHSA-mjmj-j48q-9wg2](https://osv.dev/vulnerability/GHSA-mjmj-j48q-9wg2) | Advisory | CVE-2022-1471 | 2.0 | Test vuln in org.yaml:snakeyaml |
+| Severity | Exploitation | Base score | Environment score | Package | Version | Scope | Advisory | Match | CVE | Fixed in | Summary |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| CRITICAL | — | 10.0 (v4.0) | — | `org.apache.logging.log4j:log4j-core` | 2.14.1 | direct | [GHSA-jfh8-c2jp-5v3q](https://osv.dev/vulnerability/GHSA-jfh8-c2jp-5v3q) | Advisory | CVE-2021-44228 | 2.15.0 | Test vuln in org.apache.logging.log4j:log4j-core |
+| CRITICAL | — | 9.8 (v3.1) | — | `org.yaml:snakeyaml` | 1.33 | transitive | [GHSA-mjmj-j48q-9wg2](https://osv.dev/vulnerability/GHSA-mjmj-j48q-9wg2) | Advisory | CVE-2022-1471 | 2.0 | Test vuln in org.yaml:snakeyaml |
 
 ## Notes and limitations
 

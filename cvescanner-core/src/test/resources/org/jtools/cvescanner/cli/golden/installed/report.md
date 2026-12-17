@@ -8,6 +8,7 @@
 - **Dependencies analysed:** 10 (plus 0 that could not be resolved to a version)
 - **Scoring:** CVSS 4.0 preferred (CVSS 3.x when an advisory has no 4.0 vector)
 - **Environment:** Not applied (base score)
+- **Exploitation:** as CISA states it in the databases read (the CVE List's CISA-ADP entries, the KEV dates of NVD's feeds); a finding not said exploited may still be
 
 ## Summary
 
@@ -19,6 +20,8 @@
 | LOW | 0 |
 | UNKNOWN | 0 |
 | **Total** | **8** (6 unique vulnerabilities in 8 package versions) |
+
+Known to be exploited: none of the findings above, as CISA states it.
 
 ## Packages to upgrade
 
@@ -39,51 +42,51 @@
 
 ### `app/app.jar!/BOOT-INF/lib/log4j-core-2.14.1.jar`
 
-| Severity | Base score | Environment score | Package | Version | Scope | Advisory | Match | CVE | Fixed in | Summary |
-|---|---|---|---|---|---|---|---|---|---|---|
-| CRITICAL | 10.0 (v4.0) | — | `org.apache.logging.log4j:log4j-core` | 2.14.1 | installed | [GHSA-jfh8-c2jp-5v3q](https://osv.dev/vulnerability/GHSA-jfh8-c2jp-5v3q) | Advisory | CVE-2021-44228 | 2.15.0 | Test vuln in org.apache.logging.log4j:log4j-core |
+| Severity | Exploitation | Base score | Environment score | Package | Version | Scope | Advisory | Match | CVE | Fixed in | Summary |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| CRITICAL | — | 10.0 (v4.0) | — | `org.apache.logging.log4j:log4j-core` | 2.14.1 | installed | [GHSA-jfh8-c2jp-5v3q](https://osv.dev/vulnerability/GHSA-jfh8-c2jp-5v3q) | Advisory | CVE-2021-44228 | 2.15.0 | Test vuln in org.apache.logging.log4j:log4j-core |
 
 ### `app/node_modules/lodash/package.json`
 
-| Severity | Base score | Environment score | Package | Version | Scope | Advisory | Match | CVE | Fixed in | Summary |
-|---|---|---|---|---|---|---|---|---|---|---|
-| HIGH | 8.6 (v4.0) | — | `lodash` | 4.17.20 | installed | [GHSA-35jh-r3h4-6jhm](https://osv.dev/vulnerability/GHSA-35jh-r3h4-6jhm) | Advisory | CVE-2021-23337 | 4.17.21 | Test vuln in lodash |
+| Severity | Exploitation | Base score | Environment score | Package | Version | Scope | Advisory | Match | CVE | Fixed in | Summary |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| HIGH | — | 8.6 (v4.0) | — | `lodash` | 4.17.20 | installed | [GHSA-35jh-r3h4-6jhm](https://osv.dev/vulnerability/GHSA-35jh-r3h4-6jhm) | Advisory | CVE-2021-23337 | 4.17.21 | Test vuln in lodash |
 
 ### `app/node_modules/minimist/package.json`
 
-| Severity | Base score | Environment score | Package | Version | Scope | Advisory | Match | CVE | Fixed in | Summary |
-|---|---|---|---|---|---|---|---|---|---|---|
-| CRITICAL | — | — | `minimist` | 1.2.5 | installed | [GHSA-xvch-5gv4-984h](https://osv.dev/vulnerability/GHSA-xvch-5gv4-984h) | Advisory | CVE-2021-44906 | 1.2.6 | Test vuln in minimist |
+| Severity | Exploitation | Base score | Environment score | Package | Version | Scope | Advisory | Match | CVE | Fixed in | Summary |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| CRITICAL | — | — | — | `minimist` | 1.2.5 | installed | [GHSA-xvch-5gv4-984h](https://osv.dev/vulnerability/GHSA-xvch-5gv4-984h) | Advisory | CVE-2021-44906 | 1.2.6 | Test vuln in minimist |
 
 ### `lib/commons-text-1.9.jar`
 
-| Severity | Base score | Environment score | Package | Version | Scope | Advisory | Match | CVE | Fixed in | Summary |
-|---|---|---|---|---|---|---|---|---|---|---|
-| CRITICAL | — | — | `commons-text` | 1.9 | installed | [GHSA-599f-7c49-w659](https://osv.dev/vulnerability/GHSA-599f-7c49-w659) | Advisory | CVE-2022-42889 | 1.10.0 | Test vuln in org.apache.commons:commons-text |
+| Severity | Exploitation | Base score | Environment score | Package | Version | Scope | Advisory | Match | CVE | Fixed in | Summary |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| CRITICAL | — | — | — | `commons-text` | 1.9 | installed | [GHSA-599f-7c49-w659](https://osv.dev/vulnerability/GHSA-599f-7c49-w659) | Advisory | CVE-2022-42889 | 1.10.0 | Test vuln in org.apache.commons:commons-text |
 
 ### `lib/log4j-core-2.14.1.jar`
 
-| Severity | Base score | Environment score | Package | Version | Scope | Advisory | Match | CVE | Fixed in | Summary |
-|---|---|---|---|---|---|---|---|---|---|---|
-| CRITICAL | 10.0 (v4.0) | — | `log4j-core` | 2.14.1 | installed | [GHSA-jfh8-c2jp-5v3q](https://osv.dev/vulnerability/GHSA-jfh8-c2jp-5v3q) | Jar name match ⚠ | CVE-2021-44228 | 2.15.0 | Test vuln in org.apache.logging.log4j:log4j-core |
+| Severity | Exploitation | Base score | Environment score | Package | Version | Scope | Advisory | Match | CVE | Fixed in | Summary |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| CRITICAL | — | 10.0 (v4.0) | — | `log4j-core` | 2.14.1 | installed | [GHSA-jfh8-c2jp-5v3q](https://osv.dev/vulnerability/GHSA-jfh8-c2jp-5v3q) | Jar name match ⚠ | CVE-2021-44228 | 2.15.0 | Test vuln in org.apache.logging.log4j:log4j-core |
 
 ### `native/libcrypto.so.1.1`
 
-| Severity | Base score | Environment score | Package | Version | Scope | Advisory | Match | CVE | Fixed in | Summary |
-|---|---|---|---|---|---|---|---|---|---|---|
-| CRITICAL | 9.8 (v3.1) | — | `openssl:openssl` | 1.1.1k | binary | [CVE-2021-3711](https://www.cve.org/CVERecord?id=CVE-2021-3711) | CVE record | CVE-2021-3711 | 1.1.1l | SM2 decryption buffer overflow |
+| Severity | Exploitation | Base score | Environment score | Package | Version | Scope | Advisory | Match | CVE | Fixed in | Summary |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| CRITICAL | — | 9.8 (v3.1) | — | `openssl:openssl` | 1.1.1k | binary | [CVE-2021-3711](https://www.cve.org/CVERecord?id=CVE-2021-3711) | CVE record | CVE-2021-3711 | 1.1.1l | SM2 decryption buffer overflow |
 
 ### `venv/lib/python3.11/site-packages/requests-2.25.0.dist-info/METADATA`
 
-| Severity | Base score | Environment score | Package | Version | Scope | Advisory | Match | CVE | Fixed in | Summary |
-|---|---|---|---|---|---|---|---|---|---|---|
-| MEDIUM | — | — | `requests` | 2.25.0 | installed | [GHSA-j8r2-6x86-q33q](https://osv.dev/vulnerability/GHSA-j8r2-6x86-q33q) | Advisory | CVE-2023-32681 | 2.31.0 | Test vuln in Requests |
+| Severity | Exploitation | Base score | Environment score | Package | Version | Scope | Advisory | Match | CVE | Fixed in | Summary |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| MEDIUM | — | — | — | `requests` | 2.25.0 | installed | [GHSA-j8r2-6x86-q33q](https://osv.dev/vulnerability/GHSA-j8r2-6x86-q33q) | Advisory | CVE-2023-32681 | 2.31.0 | Test vuln in Requests |
 
 ### `web/shop.war!/WEB-INF/lib/commons-text-1.9.jar`
 
-| Severity | Base score | Environment score | Package | Version | Scope | Advisory | Match | CVE | Fixed in | Summary |
-|---|---|---|---|---|---|---|---|---|---|---|
-| CRITICAL | — | — | `org.apache.commons:commons-text` | 1.9 | installed | [GHSA-599f-7c49-w659](https://osv.dev/vulnerability/GHSA-599f-7c49-w659) | Advisory | CVE-2022-42889 | 1.10.0 | Test vuln in org.apache.commons:commons-text |
+| Severity | Exploitation | Base score | Environment score | Package | Version | Scope | Advisory | Match | CVE | Fixed in | Summary |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| CRITICAL | — | — | — | `org.apache.commons:commons-text` | 1.9 | installed | [GHSA-599f-7c49-w659](https://osv.dev/vulnerability/GHSA-599f-7c49-w659) | Advisory | CVE-2022-42889 | 1.10.0 | Test vuln in org.apache.commons:commons-text |
 
 ## Notes and limitations
 

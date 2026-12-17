@@ -8,6 +8,7 @@
 - **Dependencies analysed:** 13 (plus 3 that could not be resolved to a version)
 - **Scoring:** CVSS 4.0 preferred (CVSS 3.x when an advisory has no 4.0 vector)
 - **Environment:** Custom (reachable: local access only; confidentiality: high, integrity: low, availability: not defined). *Severity* is the environmental severity where a CVSS vector is available.
+- **Exploitation:** as CISA states it in the databases read (the CVE List's CISA-ADP entries, the KEV dates of NVD's feeds); a finding not said exploited may still be
 
 ## Summary
 
@@ -19,6 +20,8 @@
 | LOW | 1 |
 | UNKNOWN | 0 |
 | **Total** | **12** (9 unique vulnerabilities in 10 package versions) |
+
+Known to be exploited: **1** of the findings above, 1 of them in CISA's catalogue of Known Exploited Vulnerabilities (KEV). Fix them first.
 
 ## Packages to upgrade
 
@@ -43,50 +46,50 @@
 
 ### `gradle/build.gradle`
 
-| Severity | Base score | Environment score | Package | Version | Scope | Advisory | Match | CVE | Fixed in | Summary |
-|---|---|---|---|---|---|---|---|---|---|---|
-| HIGH | — | — | `com.google.guava:guava` | 31.1-jre | implementation | [GHSA-7g45-4rm6-3mm3](https://osv.dev/vulnerability/GHSA-7g45-4rm6-3mm3) | Advisory | CVE-2023-2976 | 32.0.0-jre | Test vuln in com.google.guava:guava |
-| HIGH | 9.8 (v3.1) | 8.4 | `org.yaml:snakeyaml` | 1.33 | implementation | [GHSA-mjmj-j48q-9wg2](https://osv.dev/vulnerability/GHSA-mjmj-j48q-9wg2) | Advisory | CVE-2022-1471 | 2.0 | Test vuln in org.yaml:snakeyaml |
+| Severity | Exploitation | Base score | Environment score | Package | Version | Scope | Advisory | Match | CVE | Fixed in | Summary |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| HIGH | — | — | — | `com.google.guava:guava` | 31.1-jre | implementation | [GHSA-7g45-4rm6-3mm3](https://osv.dev/vulnerability/GHSA-7g45-4rm6-3mm3) | Advisory | CVE-2023-2976 | 32.0.0-jre | Test vuln in com.google.guava:guava |
+| HIGH | — | 9.8 (v3.1) | 8.4 | `org.yaml:snakeyaml` | 1.33 | implementation | [GHSA-mjmj-j48q-9wg2](https://osv.dev/vulnerability/GHSA-mjmj-j48q-9wg2) | Advisory | CVE-2022-1471 | 2.0 | Test vuln in org.yaml:snakeyaml |
 
 ### `gradle/gradle/libs.versions.toml`
 
-| Severity | Base score | Environment score | Package | Version | Scope | Advisory | Match | CVE | Fixed in | Summary |
-|---|---|---|---|---|---|---|---|---|---|---|
-| CRITICAL | — | — | `org.apache.commons:commons-text` | 1.9 | catalog:commons-text | [GHSA-599f-7c49-w659](https://osv.dev/vulnerability/GHSA-599f-7c49-w659) | Advisory | CVE-2022-42889 | 1.10.0 | Test vuln in org.apache.commons:commons-text |
+| Severity | Exploitation | Base score | Environment score | Package | Version | Scope | Advisory | Match | CVE | Fixed in | Summary |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| CRITICAL | Proof of concept | — | — | `org.apache.commons:commons-text` | 1.9 | catalog:commons-text | [GHSA-599f-7c49-w659](https://osv.dev/vulnerability/GHSA-599f-7c49-w659) | Advisory | CVE-2022-42889 | 1.10.0 | Test vuln in org.apache.commons:commons-text |
 
 ### `maven/child/pom.xml`
 
-| Severity | Base score | Environment score | Package | Version | Scope | Advisory | Match | CVE | Fixed in | Summary |
-|---|---|---|---|---|---|---|---|---|---|---|
-| CRITICAL | 10.0 (v4.0) | 9.3 | `org.apache.logging.log4j:log4j-core` | 2.14.1 | compile | [GHSA-jfh8-c2jp-5v3q](https://osv.dev/vulnerability/GHSA-jfh8-c2jp-5v3q) | Advisory | CVE-2021-44228 | 2.15.0 | Test vuln in org.apache.logging.log4j:log4j-core |
-| HIGH | — | — | `com.fasterxml.jackson.core:jackson-databind` | 2.9.8 | compile | [GHSA-57j2-w4cx-62h2](https://osv.dev/vulnerability/GHSA-57j2-w4cx-62h2) | Advisory | CVE-2020-36518 | 2.9.10.7 | Test vuln in com.fasterxml.jackson.core:jackson-databind |
+| Severity | Exploitation | Base score | Environment score | Package | Version | Scope | Advisory | Match | CVE | Fixed in | Summary |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| CRITICAL | Exploited (CISA KEV since 2021-12-10) | 10.0 (v4.0) | 9.3 | `org.apache.logging.log4j:log4j-core` | 2.14.1 | compile | [GHSA-jfh8-c2jp-5v3q](https://osv.dev/vulnerability/GHSA-jfh8-c2jp-5v3q) | Advisory | CVE-2021-44228 | 2.15.0 | Test vuln in org.apache.logging.log4j:log4j-core |
+| HIGH | — | — | — | `com.fasterxml.jackson.core:jackson-databind` | 2.9.8 | compile | [GHSA-57j2-w4cx-62h2](https://osv.dev/vulnerability/GHSA-57j2-w4cx-62h2) | Advisory | CVE-2020-36518 | 2.9.10.7 | Test vuln in com.fasterxml.jackson.core:jackson-databind |
 
 ### `maven/pom.xml`
 
-| Severity | Base score | Environment score | Package | Version | Scope | Advisory | Match | CVE | Fixed in | Summary |
-|---|---|---|---|---|---|---|---|---|---|---|
-| HIGH | — | — | `com.fasterxml.jackson.core:jackson-databind` | 2.9.8 | dependencyManagement | [GHSA-57j2-w4cx-62h2](https://osv.dev/vulnerability/GHSA-57j2-w4cx-62h2) | Advisory | CVE-2020-36518 | 2.9.10.7 | Test vuln in com.fasterxml.jackson.core:jackson-databind |
+| Severity | Exploitation | Base score | Environment score | Package | Version | Scope | Advisory | Match | CVE | Fixed in | Summary |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| HIGH | — | — | — | `com.fasterxml.jackson.core:jackson-databind` | 2.9.8 | dependencyManagement | [GHSA-57j2-w4cx-62h2](https://osv.dev/vulnerability/GHSA-57j2-w4cx-62h2) | Advisory | CVE-2020-36518 | 2.9.10.7 | Test vuln in com.fasterxml.jackson.core:jackson-databind |
 
 ### `npm-lock/package-lock.json`
 
-| Severity | Base score | Environment score | Package | Version | Scope | Advisory | Match | CVE | Fixed in | Summary |
-|---|---|---|---|---|---|---|---|---|---|---|
-| CRITICAL | — | — | `minimist` | 1.2.5 | transitive (dev) | [GHSA-xvch-5gv4-984h](https://osv.dev/vulnerability/GHSA-xvch-5gv4-984h) | Advisory | CVE-2021-44906 | 1.2.6 | Test vuln in minimist |
-| HIGH | 8.6 (v4.0) | 8.3 | `lodash` | 4.17.15 | direct | [GHSA-35jh-r3h4-6jhm](https://osv.dev/vulnerability/GHSA-35jh-r3h4-6jhm) | Advisory | CVE-2021-23337 | 4.17.21 | Test vuln in lodash |
+| Severity | Exploitation | Base score | Environment score | Package | Version | Scope | Advisory | Match | CVE | Fixed in | Summary |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| CRITICAL | — | — | — | `minimist` | 1.2.5 | transitive (dev) | [GHSA-xvch-5gv4-984h](https://osv.dev/vulnerability/GHSA-xvch-5gv4-984h) | Advisory | CVE-2021-44906 | 1.2.6 | Test vuln in minimist |
+| HIGH | — | 8.6 (v4.0) | 8.3 | `lodash` | 4.17.15 | direct | [GHSA-35jh-r3h4-6jhm](https://osv.dev/vulnerability/GHSA-35jh-r3h4-6jhm) | Advisory | CVE-2021-23337 | 4.17.21 | Test vuln in lodash |
 
 ### `npm-nolock/package.json`
 
-| Severity | Base score | Environment score | Package | Version | Scope | Advisory | Match | CVE | Fixed in | Summary |
-|---|---|---|---|---|---|---|---|---|---|---|
-| HIGH | — | — | `axios` | 0.21.0 | dependencies | [GHSA-cph5-m8f7-6c5x](https://osv.dev/vulnerability/GHSA-cph5-m8f7-6c5x) | Advisory | CVE-2021-3749 | 0.21.2 | Test vuln in axios |
-| LOW | 2.3 (v4.0) | 2.0 | `jquery` | 3.4.0 | devDependencies | [GHSA-gxr4-xjj5-5px2](https://osv.dev/vulnerability/GHSA-gxr4-xjj5-5px2) | Advisory | CVE-2020-11022 | 3.5.0 | Test vuln in jquery |
+| Severity | Exploitation | Base score | Environment score | Package | Version | Scope | Advisory | Match | CVE | Fixed in | Summary |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| HIGH | — | — | — | `axios` | 0.21.0 | dependencies | [GHSA-cph5-m8f7-6c5x](https://osv.dev/vulnerability/GHSA-cph5-m8f7-6c5x) | Advisory | CVE-2021-3749 | 0.21.2 | Test vuln in axios |
+| LOW | — | 2.3 (v4.0) | 2.0 | `jquery` | 3.4.0 | devDependencies | [GHSA-gxr4-xjj5-5px2](https://osv.dev/vulnerability/GHSA-gxr4-xjj5-5px2) | Advisory | CVE-2020-11022 | 3.5.0 | Test vuln in jquery |
 
 ### `yarn/yarn.lock`
 
-| Severity | Base score | Environment score | Package | Version | Scope | Advisory | Match | CVE | Fixed in | Summary |
-|---|---|---|---|---|---|---|---|---|---|---|
-| CRITICAL | — | — | `minimist` | 1.2.5 | direct | [GHSA-xvch-5gv4-984h](https://osv.dev/vulnerability/GHSA-xvch-5gv4-984h) | Advisory | CVE-2021-44906 | 1.2.6 | Test vuln in minimist |
-| HIGH | 8.6 (v4.0) | 8.3 | `lodash` | 4.17.20 | direct | [GHSA-35jh-r3h4-6jhm](https://osv.dev/vulnerability/GHSA-35jh-r3h4-6jhm) | Advisory | CVE-2021-23337 | 4.17.21 | Test vuln in lodash |
+| Severity | Exploitation | Base score | Environment score | Package | Version | Scope | Advisory | Match | CVE | Fixed in | Summary |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| CRITICAL | — | — | — | `minimist` | 1.2.5 | direct | [GHSA-xvch-5gv4-984h](https://osv.dev/vulnerability/GHSA-xvch-5gv4-984h) | Advisory | CVE-2021-44906 | 1.2.6 | Test vuln in minimist |
+| HIGH | — | 8.6 (v4.0) | 8.3 | `lodash` | 4.17.20 | direct | [GHSA-35jh-r3h4-6jhm](https://osv.dev/vulnerability/GHSA-35jh-r3h4-6jhm) | Advisory | CVE-2021-23337 | 4.17.21 | Test vuln in lodash |
 
 ## Dependencies that could not be checked (3)
 

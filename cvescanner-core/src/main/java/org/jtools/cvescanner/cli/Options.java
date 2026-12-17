@@ -57,6 +57,7 @@ public final class Options {
     /** The language --lang asks for; null when none is given. */
     public I18nLanguage language;
     Severity failOn;
+    boolean failOnExploited;
     public final List<Path> dbFiles = new ArrayList<>();
     public Path dbDir;
     public Environment environment = Environment.NONE;
@@ -185,6 +186,7 @@ public final class Options {
                 case "--cve-only" -> o.cveOnly = true;
                 case "--no-gui" -> o.noGui = true;
                 case "--fail-on" -> o.failOn = Severity.parseThreshold(value(args, ++i, a));
+                case "--fail-on-exploited" -> o.failOnExploited = true;
                 case "--lang" -> o.language = language(value(args, ++i, a));
                 case "-h", "--help" -> o.help = true;
                 default -> {

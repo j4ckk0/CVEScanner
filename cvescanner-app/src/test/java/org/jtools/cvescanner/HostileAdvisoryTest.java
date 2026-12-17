@@ -74,7 +74,7 @@ class HostileAdvisoryTest {
                 new DependencyScope.Direct("direct" + TAGS), "file" + TAGS, "GHSA" + BREAKOUT, List.of("CVE-1" + BREAKOUT, "CVE-2" + TAGS),
                 List.of("alias" + TAGS),
                 "2.0" + TAGS, "summary" + TAGS, "details" + TAGS + "\n\nmore" + TAGS, "2026-01-01" + TAGS,
-                "file:///etc/passwd", MatchBasis.ADVISORY, Phrase.of("match.note.name", "note" + TAGS), rating);
+                "file:///etc/passwd", MatchBasis.ADVISORY, Phrase.of("match.note.name", "note" + TAGS), rating, null);
     }
 
     private record Tag(String name, String href) {

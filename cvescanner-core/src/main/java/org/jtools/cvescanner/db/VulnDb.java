@@ -50,6 +50,7 @@ import org.jtools.cvescanner.i18n.Phrase;
 import org.jtools.cvescanner.json.Json;
 import org.jtools.cvescanner.model.Dependency;
 import org.jtools.cvescanner.model.Ecosystem;
+import org.jtools.cvescanner.model.Exploitation;
 import org.jtools.cvescanner.model.ScanListener;
 import org.jtools.cvescanner.model.ScanResult;
 
@@ -124,6 +125,8 @@ public final class VulnDb {
         final Map<String, Map<String, List<Osv.Match>>> osv = new HashMap<>();
         final Map<String, List<CveList.Rule>> cve = new HashMap<>();
         final Map<String, List<NvdFeed.Rule>> nvd = new HashMap<>();
+        /** What CISA says of each CVE exploited or that could be, from every record of the file, whatever the names. */
+        final Map<String, Exploitation> exploitation = new HashMap<>();
         DatabaseKind kind;
         int records;
         String newest;   // yyyy-MM-dd, null when its records are not dated
@@ -147,6 +150,7 @@ public final class VulnDb {
                     index.osv.computeIfAbsent(eco, _ -> new HashMap<>()).computeIfAbsent(name, _ -> new ArrayList<>()).addAll(matches)));
             cve.forEach((k, rules) -> index.cve.computeIfAbsent(k, _ -> new ArrayList<>()).addAll(rules));
             nvd.forEach((k, rules) -> index.nvd.computeIfAbsent(k, _ -> new ArrayList<>()).addAll(rules));
+            exploitation.forEach((cve, e) -> index.exploitation.merge(cve, e, Exploitation::strongest));
         }
     }
 
@@ -154,6 +158,7 @@ public final class VulnDb {
         final Map<String, Map<String, List<Osv.Match>>> osv = new HashMap<>();
         final Map<String, List<CveList.Rule>> cve = new HashMap<>();
         final Map<String, List<NvdFeed.Rule>> nvd = new HashMap<>();
+        final Map<String, Exploitation> exploitation = new HashMap<>();
         public final Map<String, Phrase> sources = new LinkedHashMap<>();
         /** Each database file's newest record, when its records are dated: how old the data is, not the file. */
         public final Map<String, LocalDate> newest = new LinkedHashMap<>();
@@ -163,6 +168,16 @@ public final class VulnDb {
         public boolean packages;
         /** Whether a database read describes components by their product (NVD's feeds, the CVE List). */
         public boolean components;
+        /**
+         * Whether a database read carries what CISA says of exploitation (the CVE List, NVD's feeds): without one, a
+         * finding not said exploited is not known either way.
+         */
+        public boolean exploitationData;
+
+        /** The strongest CISA says of any of these CVEs. */
+        public Exploitation exploitationOf(List<String> cves) {
+            return Exploitation.of(cves, exploitation);
+        }
 
         /** The NVD rules of a COTS component's product. */
         public List<NvdFeed.Rule> nvdFor(Dependency d) {
@@ -264,6 +279,7 @@ public final class VulnDb {
             if (part.records > 0) {
                 index.packages |= part.kind.coversPackages();
                 index.components |= part.kind.coversComponents();
+                index.exploitationData |= part.kind.carriesExploitation();
             }
             Phrase kind = part.kind.phrase();
             index.sources.put(name, newest == null ? Phrase.of("database.description", kind, part.records, used, fileDate)
@@ -296,7 +312,8 @@ public final class VulnDb {
                 if (start.contains("\"NVD_CVE\"")) {
                     counts.dated(FEED_DATE, start);
                     counts.nvd += NvdFeed.read(new InputStreamReader(head, UTF_8), wanted.cotsProducts(),
-                            rule -> part.nvd.computeIfAbsent(rule.product(), _ -> new ArrayList<>()).add(rule), new HashSet<>(), onEntry);
+                            rule -> part.nvd.computeIfAbsent(rule.product(), _ -> new ArrayList<>()).add(rule), new HashSet<>(),
+                            text -> exploitation(part, CisaExploitation.ofNvdRecord(text)), onEntry);
                 } else {
                     indexRecord(head.readAllBytes(), wanted, part, counts);
                     onEntry.run();
@@ -358,11 +375,16 @@ public final class VulnDb {
         return false;
     }
 
+    private static void exploitation(Part part, Map.Entry<String, Exploitation> stated) {
+        if (stated != null) part.exploitation.merge(stated.getKey(), stated.getValue(), Exploitation::strongest);
+    }
+
     private static void indexRecord(byte[] data, Wanted wanted, Part index, Counts counts) {
         String text = new String(data, UTF_8);
         if (text.contains("\"cveMetadata\"")) {                               // CVE List record
             counts.cve++;
             counts.dated(RECORD_DATE, text);
+            exploitation(index, CisaExploitation.ofCveRecord(text));
             if (!mentions(CVE_NAME, text, wanted.cveKeys(), true)) return;
             Map<String, Object> rec;
             try { rec = Json.obj(Json.parse(text)); } catch (IllegalArgumentException _) { return; }

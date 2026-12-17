@@ -131,6 +131,14 @@ def cve(id, affected, title=None, desc="Test description. More text.", metrics=N
             "cveMetadata": {"cveId": id, "state": state, "datePublished": "2022-10-13T00:00:00.000Z"}, "containers": c}
 
 v31 = lambda vec, score: [{"cvssV3_1": {"vectorString": vec, "baseScore": score}}]
+
+def cisa(exploitation, kev=None, metrics=()):
+    """A CISA-ADP container as the CVE List's records carry it: SSVC's decision points, and the KEV catalogue's date."""
+    m = list(metrics) + [{"other": {"type": "ssvc", "content": {"role": "CISA Coordinator", "version": "2.0.3",
+            "options": [{"Exploitation": exploitation}, {"Automatable": "no"}, {"Technical Impact": "partial"}]}}}]
+    if kev: m.append({"other": {"type": "kev", "content": {"dateAdded": kev, "reference": "https://example.org/kev"}}})
+    return [{"providerMetadata": {"orgId": "x", "shortName": "CISA-ADP"}, "title": "CISA ADP Vulnrichment", "metrics": m}]
+
 cves = [
     cve("CVE-2022-1471", [{"vendor": "SnakeYAML", "product": "SnakeYAML", "packageName": "org.yaml:snakeyaml",
                            "collectionURL": "https://repo.maven.apache.org/maven2",
@@ -139,10 +147,10 @@ cves = [
     cve("CVE-2022-42889", [{"vendor": "Apache Software Foundation", "product": "commons-text",
                             "versions": [{"version": "1.5", "lessThan": "1.10.0", "status": "affected", "versionType": "maven"}]}],
         desc="Apache Commons Text performs variable interpolation. Upgrade to 1.10.0.",
-        adp=[{"metrics": v31("CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H", 9.8)}],
+        adp=cisa("poc", metrics=v31("CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H", 9.8)),
         metrics=[{"cvssV4_0": {"vectorString": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N", "baseScore": 9.3}}]),
     cve("CVE-2021-23337", [{"vendor": "lodash", "product": "lodash", "versions": [{"version": ">= 4.0.0, < 4.17.21", "status": "affected"}]}],
-        title="Command injection in lodash", metrics=v31("CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:U/C:H/I:H/A:H", 7.2)),
+        title="Command injection in lodash", metrics=v31("CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:U/C:H/I:H/A:H", 7.2), adp=cisa("none")),
     cve("CVE-2021-44906", [{"vendor": "substack", "product": "minimist", "defaultStatus": "affected",
                             "versions": [{"version": "1.2.6", "lessThan": "*", "status": "unaffected", "versionType": "semver"}]}],
         metrics=[{"other": {"type": "x", "content": {"text": "critical"}}}]),
@@ -153,10 +161,11 @@ cves = [
     cve("CVE-2020-36518", [{"vendor": "n/a", "product": "jackson-databind",
                             "versions": [{"version": "2.9.0", "lessThan": "2.12.6.1", "status": "affected"}]}]),
     cve("CVE-2023-2976", [{"vendor": "Google", "product": "guava",
-                           "versions": [{"version": "1.0", "lessThan": "32.0.0", "status": "affected"}]}], state="REJECTED"),
+                           "versions": [{"version": "1.0", "lessThan": "32.0.0", "status": "affected"}]}], state="REJECTED",
+        adp=cisa("active", kev="2023-06-01")),
     cve("CVE-2021-44228", [{"vendor": "Apache Software Foundation", "product": "Apache Log4j2",
                             "versions": [{"version": "2.0-beta9", "lessThan": "log4j-core*", "status": "affected", "versionType": "custom"}]}],
-        title="Log4Shell"),
+        title="Log4Shell", adp=cisa("active", kev="2021-12-10")),
     cve("CVE-2099-0001", [{"vendor": "Acme", "product": "guava", "versions": [{"version": "0", "lessThan": "99", "status": "affected"}]}]),
 ]
 inner = io.BytesIO()
@@ -195,25 +204,29 @@ libbar,2.0
 zlib,
 """)
 
-def nvd(id, matches, status="Analyzed", v31=None, v40=None, desc="Test NVD description. More text."):
+def nvd(id, matches, status="Analyzed", v31=None, v40=None, desc="Test NVD description. More text.", kev=None):
     metrics = {}
     if v31: metrics["cvssMetricV31"] = [{"source": "nvd@nist.gov", "type": "Primary", "cvssData": {"version": "3.1", "vectorString": v31[0], "baseScore": v31[1]}}]
     if v40: metrics["cvssMetricV40"] = [{"source": "nvd@nist.gov", "type": "Primary", "cvssData": {"version": "4.0", "vectorString": v40[0], "baseScore": v40[1]}}]
-    return {"cve": {"id": id, "sourceIdentifier": "test", "published": "2024-05-01T10:00:00.000", "vulnStatus": status,
-                    "descriptions": [{"lang": "en", "value": desc}], "metrics": metrics,
-                    "configurations": [{"nodes": [{"operator": "OR", "negate": False, "cpeMatch": matches}]}]}}
+    record = {"id": id, "sourceIdentifier": "test", "published": "2024-05-01T10:00:00.000", "vulnStatus": status}
+    if kev:   # in CISA's catalogue of Known Exploited Vulnerabilities, as NVD says it
+        record.update({"cisaExploitAdd": kev, "cisaActionDue": kev, "cisaRequiredAction": "Apply updates.",
+                       "cisaVulnerabilityName": "Test vulnerability"})
+    record.update({"descriptions": [{"lang": "en", "value": desc}], "metrics": metrics,
+                   "configurations": [{"nodes": [{"operator": "OR", "negate": False, "cpeMatch": matches}]}]})
+    return {"cve": record}
 
 def cpe(vendor, product, version="*", **bounds):
     return dict({"vulnerable": True, "criteria": f"cpe:2.3:a:{vendor}:{product}:{version}:*:*:*:*:*:*:*", "matchCriteriaId": "X"}, **bounds)
 
 records = [
     nvd("CVE-2024-1001", [cpe("osgeo", "gdal", versionStartIncluding="3.0.0", versionEndExcluding="3.4.2")],
-        v31=("CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H", 8.8), desc="Heap overflow in GDAL's reader. More text."),
+        v31=("CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H", 8.8), desc="Heap overflow in GDAL's reader. More text.", kev="2024-05-20"),
     nvd("CVE-2024-1002", [cpe("ffmpeg", "ffmpeg", "4.4.2")],
         v40=("CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N", 8.5)),
     nvd("CVE-2024-1003", [cpe("openssl", "openssl", versionEndExcluding="1.1.1l")],
         v31=("CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H", 7.5)),
-    nvd("CVE-2024-1004", [cpe("osgeo", "gdal")], status="Rejected"),
+    nvd("CVE-2024-1004", [cpe("osgeo", "gdal")], status="Rejected", kev="2024-05-21"),
     nvd("CVE-2024-1005", [cpe("someoneelse", "gdal", versionEndExcluding="9.0")]),
     nvd("CVE-2024-1006", [cpe("bar_project", "libbar", versionEndExcluding="3.0")],
         v31=("CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:L/I:L/A:N", 4.4)),

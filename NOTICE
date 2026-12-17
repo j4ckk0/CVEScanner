@@ -79,12 +79,20 @@ own terms, which bind whoever downloads and uses it:
   - GitHub Advisory Database (https://github.com/github/advisory-database): Creative
     Commons Attribution 4.0 International (CC BY 4.0).
   - CVE List (https://github.com/CVEProject/cvelistV5): the CVE Program's terms of use,
-    https://www.cve.org/Legal/TermsOfUse.
+    https://www.cve.org/Legal/TermsOfUse. Its records' CISA-ADP containers, CISA's
+    "Vulnrichment" (SSVC decision points, KEV catalogue dates), which CVEScanner reads
+    to say whether a vulnerability is exploited, are dedicated to the public domain by
+    CISA under CC0 1.0 Universal (https://github.com/cisagov/vulnrichment).
   - OSV.dev exports (https://osv.dev): each record under the licence of the source it
     comes from, as osv.dev documents.
   - NVD's CVE feeds (https://nvd.nist.gov/feeds/json/cve/2.0/): NVD data, which the NIST
     publishes for public use. This product uses data from the NVD API but is not
-    endorsed or certified by the NVD.
+    endorsed or certified by the NVD. Its records' cisaExploitAdd date, which CVEScanner
+    reads, comes from CISA's catalogue of Known Exploited Vulnerabilities (KEV), which CISA
+    distributes under CC0 1.0 Universal (https://github.com/cisagov/kev-data,
+    https://www.cisa.gov/sites/default/files/licenses/kev/license.txt).
+CVEScanner is not affiliated with, nor endorsed by, CISA or DHS; it uses neither CISA's logo
+nor DHS's seal. CISA is the U.S. Cybersecurity and Infrastructure Security Agency.
 The reports CVEScanner writes quote the advisories' identifiers, summaries and links.
 
 

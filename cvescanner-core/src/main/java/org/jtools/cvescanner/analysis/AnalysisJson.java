@@ -38,6 +38,7 @@ import org.jtools.cvescanner.json.Json;
 import org.jtools.cvescanner.model.Dependency;
 import org.jtools.cvescanner.model.DependencyScope;
 import org.jtools.cvescanner.model.Ecosystem;
+import org.jtools.cvescanner.model.Exploitation;
 import org.jtools.cvescanner.model.Finding;
 import org.jtools.cvescanner.model.IgnoreRule;
 import org.jtools.cvescanner.model.MatchBasis;
@@ -133,7 +134,24 @@ final class AnalysisJson {
             rating.put("cvss4", r.cvss4());
             m.put("rating", rating);
         }
+        var e = f.exploitation();
+        if (e.known()) {   // left out when none is known: a file of 1.12 or before has none either
+            var exploitation = new LinkedHashMap<String, Object>();
+            exploitation.put("level", e.level().name());
+            exploitation.put("kevAdded", e.kevAdded());
+            m.put("exploitation", exploitation);
+        }
         return m;
+    }
+
+    /** What CISA said of the finding when it was scanned; a level this program does not know, as none known. */
+    private static Exploitation exploitation(Map<String, Object> finding) {
+        if (finding.get("exploitation") == null) return Exploitation.NONE_KNOWN;
+        var m = Json.obj(finding.get("exploitation"));
+        String level = text(m, "level");
+        for (var l : Exploitation.Level.values())
+            if (l.name().equals(level)) return new Exploitation(l, text(m, "kevAdded"));
+        return Exploitation.NONE_KNOWN;
     }
 
     static Finding finding(Object o) {
@@ -149,7 +167,8 @@ final class AnalysisJson {
         return new Finding(severity, score, ecosystem(m), required(m, "package"), required(m, "version"), flag(m, "approximate"),
                 scope(m), required(m, "file"), required(m, "id"), texts(m, "cves"), texts(m, "aliases"), text(m, "fixedIn"),
                 text(m, "summary"), text(m, "details"), text(m, "published"), text(m, "url"),
-                basis == null ? null : enumOf(MatchBasis.class, basis), m.get("basisNote") == null ? null : phrase(m.get("basisNote")), rating);
+                basis == null ? null : enumOf(MatchBasis.class, basis), m.get("basisNote") == null ? null : phrase(m.get("basisNote")), rating,
+                exploitation(m));
     }
 
     // ------------------------------------------------------------------------------------------------- scopes
@@ -278,6 +297,7 @@ final class AnalysisJson {
         m.put("oldestDatabaseDays", f.oldestDatabaseDays());
         m.put("mavenUnchecked", f.mavenUnchecked().stream().map(AnalysisJson::phrase).toList());
         m.put("gradleUnchecked", f.gradleUnchecked().stream().map(AnalysisJson::phrase).toList());
+        m.put("exploitationData", f.exploitationData());
         return m;
     }
 
@@ -292,7 +312,8 @@ final class AnalysisJson {
         Object days = m.get("oldestDatabaseDays");
         if (days != null && !(days instanceof Number)) throw new Malformed("oldestDatabaseDays is not a number");
         return new ScanFacts(phrases(m, "ignoreFileWarnings"), phrases(m, "databaseWarnings"), uncovered,
-                days == null ? null : ((Number) days).longValue(), phrases(m, "mavenUnchecked"), phrases(m, "gradleUnchecked"));
+                days == null ? null : ((Number) days).longValue(), phrases(m, "mavenUnchecked"), phrases(m, "gradleUnchecked"),
+                flag(m, "exploitationData"));
     }
 
     private static List<Phrase> phrases(Map<String, Object> m, String key) {
@@ -318,7 +339,7 @@ final class AnalysisJson {
         }
         return new ScanFacts(keyed(warnings, k -> k.startsWith("ignore.")), keyed(warnings, databaseKeys::contains),
                 List.copyOf(uncovered), oldest, keyed(warnings, Set.of("warning.mavenPomsMissing", "warning.mavenUnresolved")::contains),
-                keyed(warnings, Set.of("warning.gradlePomsMissing", "warning.gradleUnresolved")::contains));
+                keyed(warnings, Set.of("warning.gradlePomsMissing", "warning.gradleUnresolved")::contains), false);
     }
 
     private static List<Phrase> keyed(List<Phrase> warnings, Predicate<String> key) {

@@ -33,12 +33,17 @@ import org.jtools.cvescanner.i18n.Phrase;
 /**
  * One vulnerability affecting one dependency. {@code severity} is the effective severity: environmental when an
  * environment is applied and a CVSS vector is available, otherwise the base severity. {@code rating} holds the raw
- * CVSS data from the advisory; {@code score} the values computed by {@link Scoring} for the current environment.
+ * CVSS data from the advisory; {@code score} the values computed by {@link Scoring} for the current environment;
+ * {@code exploitation} what CISA says of its CVEs being exploited, whichever database reported the finding.
  */
 public record Finding(Severity severity, Score score, Ecosystem ecosystem, String pkg, String version, boolean approximate,
                DependencyScope scope, String file, String id, List<String> cves, List<String> aliases, String fixedIn,
                String summary, String details, String published, String url, MatchBasis basis, Phrase basisNote,
-               Rating rating) {
+               Rating rating, Exploitation exploitation) {
+
+    public Finding {
+        if (exploitation == null) exploitation = Exploitation.NONE_KNOWN;
+    }
 
     public Double cvss() { return score.base(); }
 
@@ -46,7 +51,12 @@ public record Finding(Severity severity, Score score, Ecosystem ecosystem, Strin
 
     public Finding rescored(Severity effective, Score newScore) {
         return new Finding(effective, newScore, ecosystem, pkg, version, approximate, scope, file, id, cves, aliases,
-                fixedIn, summary, details, published, url, basis, basisNote, rating);
+                fixedIn, summary, details, published, url, basis, basisNote, rating, exploitation);
+    }
+
+    public Finding withExploitation(Exploitation e) {
+        return new Finding(severity, score, ecosystem, pkg, version, approximate, scope, file, id, cves, aliases,
+                fixedIn, summary, details, published, url, basis, basisNote, rating, e);
     }
 
     public static final Comparator<Finding> ORDER = Comparator.comparing(Finding::severity).reversed()

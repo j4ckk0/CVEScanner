@@ -107,6 +107,11 @@ path), findings.json and bom.cdx.json (a CycloneDX SBOM).
 .TP
 \fB\-\-fail\-on\fR \fILEVEL\fR
 With \fB\-\-no\-gui\fR: exit 2 when a finding is at or above LOW, MEDIUM, HIGH or CRITICAL.
+.TP
+\fB\-\-fail\-on\-exploited\fR
+With \fB\-\-no\-gui\fR: exit 2 when a finding is known to be exploited, as CISA states it in the CVE List or
+NVD's feeds: exploitation active, or listed in its catalogue of Known Exploited Vulnerabilities (KEV). Said on
+the standard error when none of the databases read carries it: with the advisories alone, it cannot fail.
 .SS An analysis moved to another computer
 .TP
 \fB\-\-export\-analysis\fR \fIFILE\fR
@@ -182,13 +187,13 @@ Show this manual (cvescanner.sh only).
 .SH EXIT STATUS
 .TP
 .B 0
-The scan ran, no finding at or above \fB\-\-fail\-on\fR.
+The scan ran, no finding at or above \fB\-\-fail\-on\fR, none exploited with \fB\-\-fail\-on\-exploited\fR.
 .TP
 .B 1
 An error: a wrong option, an unreadable database; \fB\-\-ignore\-remove\fR finding no entry.
 .TP
 .B 2
-With \fB\-\-fail\-on\fR: a finding at or above its level.
+With \fB\-\-fail\-on\fR: a finding at or above its level; with \fB\-\-fail\-on\-exploited\fR: a finding known to be exploited.
 .TP
 .B 3
 With \fB\-\-apply\-fixes \-\-yes\fR: a fix could not be applied.

@@ -43,7 +43,7 @@ class DependenciesCsvTest {
     private static Finding finding(String name, String version, String file, Severity severity, String id) {
         return new Finding(severity, new Score(null, null, null, severity, null, null), Ecosystem.NPM, name, version, false,
                 new DependencyScope.Transitive(null, null), file, id, List.of(), List.of(), "", "summary", "details", "", "https://example.org/" + id,
-                MatchBasis.ADVISORY, Phrase.of("match.note.advisory"), new Rating(severity, null, null, null));
+                MatchBasis.ADVISORY, Phrase.of("match.note.advisory"), new Rating(severity, null, null, null), null);
     }
 
     @Test
@@ -75,10 +75,10 @@ class DependenciesCsvTest {
         var managed = finding("j", "2.9.8", "pom.xml", Severity.HIGH, "GHSA-m");
         var used = new Finding(Severity.LOW, managed.score(), Ecosystem.NPM, "j", "2.9.8", false, new DependencyScope.Direct("compile"), "pom.xml", "GHSA-u",
                 List.of(), List.of(), "", "s", "d", "", "https://example.org/u", MatchBasis.ADVISORY, Phrase.of("match.note.advisory"),
-                new Rating(Severity.LOW, null, null, null));
+                new Rating(Severity.LOW, null, null, null), null);
         managed = new Finding(Severity.HIGH, managed.score(), Ecosystem.NPM, "j", "2.9.8", false, new DependencyScope.Direct("dependencyManagement"), "pom.xml", "GHSA-m",
                 List.of(), List.of(), "", "s", "d", "", "https://example.org/m", MatchBasis.ADVISORY, Phrase.of("match.note.advisory"),
-                new Rating(Severity.HIGH, null, null, null));
+                new Rating(Severity.HIGH, null, null, null), null);
         assertEquals("""
                 ecosystem,package,version,file,scope,depth,path,findings,worst_severity,advisories
                 npm,j,2.9.8,pom.xml,dependencyManagement,0,j 2.9.8,1,HIGH,GHSA-m

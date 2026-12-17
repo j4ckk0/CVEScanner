@@ -42,6 +42,7 @@ import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.TableCellRenderer;
 import org.jtools.cvescanner.cvss.Severity;
 import org.jtools.cvescanner.i18n.I18n;
+import org.jtools.cvescanner.model.Exploitation;
 import org.jtools.cvescanner.model.Ecosystem;
 import org.jtools.cvescanner.model.Finding;
 import org.jtools.cvescanner.model.FindingFilter;
@@ -90,6 +91,11 @@ final class FindingsTable {
         t.setAutoResizeMode(JTable.AUTO_RESIZE_SUBSEQUENT_COLUMNS);
         t.setDefaultRenderer(Severity.class, new SeverityRenderer());
         t.setDefaultRenderer(String.class, new TextRenderer());
+        t.setDefaultRenderer(Exploitation.Level.class, new DefaultTableCellRenderer() {
+            @Override protected void setValue(Object v) {
+                setText(v instanceof Exploitation.Level l ? l.label() : "");
+            }
+        });
         t.setDefaultRenderer(Boolean.class, new TickRenderer(t.getDefaultRenderer(Boolean.class)));
         t.strongRow(row -> groups.row(row) instanceof FindingGroups.Group);
         t.getTableHeader().setReorderingAllowed(true);

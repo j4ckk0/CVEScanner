@@ -9,6 +9,7 @@
 - **Dependencies analysed:** 18 (plus 8 that could not be resolved to a version)
 - **Scoring:** CVSS 4.0 preferred (CVSS 3.x when an advisory has no 4.0 vector)
 - **Environment:** Internal network service (reachable: internal network only; confidentiality: medium, integrity: medium, availability: medium). *Severity* is the environmental severity where a CVSS vector is available.
+- **Exploitation:** as CISA states it in the databases read (the CVE List's CISA-ADP entries, the KEV dates of NVD's feeds); a finding not said exploited may still be
 
 ## Summary
 
@@ -20,6 +21,8 @@
 | LOW | 0 |
 | UNKNOWN | 1 |
 | **Total** | **19** (12 unique vulnerabilities in 10 package versions) |
+
+Known to be exploited: **3** of the findings above, 3 of them in CISA's catalogue of Known Exploited Vulnerabilities (KEV). Fix them first.
 
 ## Packages to upgrade
 
@@ -44,67 +47,67 @@
 
 ### `binaries/ffmpeg-4.4.2.exe`
 
-| Severity | Base score | Environment score | Package | Version | Scope | Advisory | Match | CVE | Fixed in | Summary |
-|---|---|---|---|---|---|---|---|---|---|---|
-| HIGH | 8.7 (v4.0) | 7.4 | `ffmpeg:ffmpeg` | 4.4.2 | binary | [CVE-2024-1002](https://nvd.nist.gov/vuln/detail/CVE-2024-1002) | CPE match | CVE-2024-1002 | — | Test NVD description. |
+| Severity | Exploitation | Base score | Environment score | Package | Version | Scope | Advisory | Match | CVE | Fixed in | Summary |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| HIGH | — | 8.7 (v4.0) | 7.4 | `ffmpeg:ffmpeg` | 4.4.2 | binary | [CVE-2024-1002](https://nvd.nist.gov/vuln/detail/CVE-2024-1002) | CPE match | CVE-2024-1002 | — | Test NVD description. |
 
 ### `binaries/gdal304.dll`
 
-| Severity | Base score | Environment score | Package | Version | Scope | Advisory | Match | CVE | Fixed in | Summary |
-|---|---|---|---|---|---|---|---|---|---|---|
-| HIGH | 8.8 (v3.1) | 8.0 | `osgeo:gdal` | 3.4.1 | binary | [CVE-2024-1001](https://nvd.nist.gov/vuln/detail/CVE-2024-1001) | CPE match | CVE-2024-1001 | 3.4.2 | Heap overflow in GDAL's reader. |
-| HIGH | 8.1 (v3.1) | 7.3 | `osgeo:gdal` | 3.4.1 | binary | [CVE-2024-2001](https://www.cve.org/CVERecord?id=CVE-2024-2001) | CVE record | CVE-2024-2001 | 3.5.0 | GDAL out-of-bounds read |
+| Severity | Exploitation | Base score | Environment score | Package | Version | Scope | Advisory | Match | CVE | Fixed in | Summary |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| HIGH | Exploited (CISA KEV since 2024-05-20) | 8.8 (v3.1) | 8.0 | `osgeo:gdal` | 3.4.1 | binary | [CVE-2024-1001](https://nvd.nist.gov/vuln/detail/CVE-2024-1001) | CPE match | CVE-2024-1001 | 3.4.2 | Heap overflow in GDAL's reader. |
+| HIGH | — | 8.1 (v3.1) | 7.3 | `osgeo:gdal` | 3.4.1 | binary | [CVE-2024-2001](https://www.cve.org/CVERecord?id=CVE-2024-2001) | CVE record | CVE-2024-2001 | 3.5.0 | GDAL out-of-bounds read |
 
 ### `inventory/cots.csv`
 
-| Severity | Base score | Environment score | Package | Version | Scope | Advisory | Match | CVE | Fixed in | Summary |
-|---|---|---|---|---|---|---|---|---|---|---|
-| HIGH | 8.7 (v4.0) | 7.4 | `ffmpeg:ffmpeg` | 4.4.2 | inventory | [CVE-2024-1002](https://nvd.nist.gov/vuln/detail/CVE-2024-1002) | CPE match | CVE-2024-1002 | — | Test NVD description. |
-| HIGH | 8.8 (v3.1) | 8.0 | `osgeo:gdal` | 3.4.1 | inventory | [CVE-2024-1001](https://nvd.nist.gov/vuln/detail/CVE-2024-1001) | CPE match | CVE-2024-1001 | 3.4.2 | Heap overflow in GDAL's reader. |
-| HIGH | 8.1 (v3.1) | 7.3 | `osgeo:gdal` | 3.4.1 | inventory | [CVE-2024-2001](https://www.cve.org/CVERecord?id=CVE-2024-2001) | CVE record | CVE-2024-2001 | 3.5.0 | GDAL out-of-bounds read |
-| MEDIUM | 4.4 (v3.1) | 4.4 | `libbar` | 2.0 | inventory | [CVE-2024-1006](https://nvd.nist.gov/vuln/detail/CVE-2024-1006) | CPE product match ⚠ | CVE-2024-1006 | 3.0 | Test NVD description. |
-| MEDIUM | 7.5 (v3.1) | 6.5 | `openssl:openssl` | 1.1.1k | inventory | [CVE-2024-1003](https://nvd.nist.gov/vuln/detail/CVE-2024-1003) | CPE match | CVE-2024-1003 | 1.1.1l | Test NVD description. |
-| UNKNOWN | — | — | `libbar` | 2.0 | inventory | [CVE-2024-2002](https://www.cve.org/CVERecord?id=CVE-2024-2002) | CVE name match ⚠ | CVE-2024-2002 | 2.5 | Test description. |
+| Severity | Exploitation | Base score | Environment score | Package | Version | Scope | Advisory | Match | CVE | Fixed in | Summary |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| HIGH | — | 8.7 (v4.0) | 7.4 | `ffmpeg:ffmpeg` | 4.4.2 | inventory | [CVE-2024-1002](https://nvd.nist.gov/vuln/detail/CVE-2024-1002) | CPE match | CVE-2024-1002 | — | Test NVD description. |
+| HIGH | Exploited (CISA KEV since 2024-05-20) | 8.8 (v3.1) | 8.0 | `osgeo:gdal` | 3.4.1 | inventory | [CVE-2024-1001](https://nvd.nist.gov/vuln/detail/CVE-2024-1001) | CPE match | CVE-2024-1001 | 3.4.2 | Heap overflow in GDAL's reader. |
+| HIGH | — | 8.1 (v3.1) | 7.3 | `osgeo:gdal` | 3.4.1 | inventory | [CVE-2024-2001](https://www.cve.org/CVERecord?id=CVE-2024-2001) | CVE record | CVE-2024-2001 | 3.5.0 | GDAL out-of-bounds read |
+| MEDIUM | — | 4.4 (v3.1) | 4.4 | `libbar` | 2.0 | inventory | [CVE-2024-1006](https://nvd.nist.gov/vuln/detail/CVE-2024-1006) | CPE product match ⚠ | CVE-2024-1006 | 3.0 | Test NVD description. |
+| MEDIUM | — | 7.5 (v3.1) | 6.5 | `openssl:openssl` | 1.1.1k | inventory | [CVE-2024-1003](https://nvd.nist.gov/vuln/detail/CVE-2024-1003) | CPE match | CVE-2024-1003 | 1.1.1l | Test NVD description. |
+| UNKNOWN | — | — | — | `libbar` | 2.0 | inventory | [CVE-2024-2002](https://www.cve.org/CVERecord?id=CVE-2024-2002) | CVE name match ⚠ | CVE-2024-2002 | 2.5 | Test description. |
 
 ### `manifests/conan.lock`
 
-| Severity | Base score | Environment score | Package | Version | Scope | Advisory | Match | CVE | Fixed in | Summary |
-|---|---|---|---|---|---|---|---|---|---|---|
-| MEDIUM | 7.5 (v3.1) | 6.5 | `openssl:openssl` | 1.1.1k | conan | [CVE-2024-1003](https://nvd.nist.gov/vuln/detail/CVE-2024-1003) | CPE match | CVE-2024-1003 | 1.1.1l | Test NVD description. |
+| Severity | Exploitation | Base score | Environment score | Package | Version | Scope | Advisory | Match | CVE | Fixed in | Summary |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| MEDIUM | — | 7.5 (v3.1) | 6.5 | `openssl:openssl` | 1.1.1k | conan | [CVE-2024-1003](https://nvd.nist.gov/vuln/detail/CVE-2024-1003) | CPE match | CVE-2024-1003 | 1.1.1l | Test NVD description. |
 
 ### `manifests/conanfile.txt`
 
-| Severity | Base score | Environment score | Package | Version | Scope | Advisory | Match | CVE | Fixed in | Summary |
-|---|---|---|---|---|---|---|---|---|---|---|
-| MEDIUM | 7.5 (v3.1) | 6.5 | `haxx:libcurl` | 7.79.1 | conan | [CVE-2024-1009](https://nvd.nist.gov/vuln/detail/CVE-2024-1009) | CPE match | CVE-2024-1009 | 7.80.0 | Test NVD description. |
+| Severity | Exploitation | Base score | Environment score | Package | Version | Scope | Advisory | Match | CVE | Fixed in | Summary |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| MEDIUM | — | 7.5 (v3.1) | 6.5 | `haxx:libcurl` | 7.79.1 | conan | [CVE-2024-1009](https://nvd.nist.gov/vuln/detail/CVE-2024-1009) | CPE match | CVE-2024-1009 | 7.80.0 | Test NVD description. |
 
 ### `manifests/libtiff-4.pc`
 
-| Severity | Base score | Environment score | Package | Version | Scope | Advisory | Match | CVE | Fixed in | Summary |
-|---|---|---|---|---|---|---|---|---|---|---|
-| MEDIUM | 5.5 (v3.1) | 5.5 | `libtiff:libtiff` | 4.3.0 | pkg-config | [CVE-2024-1011](https://nvd.nist.gov/vuln/detail/CVE-2024-1011) | CPE match | CVE-2024-1011 | — | Test NVD description. |
+| Severity | Exploitation | Base score | Environment score | Package | Version | Scope | Advisory | Match | CVE | Fixed in | Summary |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| MEDIUM | — | 5.5 (v3.1) | 5.5 | `libtiff:libtiff` | 4.3.0 | pkg-config | [CVE-2024-1011](https://nvd.nist.gov/vuln/detail/CVE-2024-1011) | CPE match | CVE-2024-1011 | — | Test NVD description. |
 
 ### `manifests/vcpkg.json`
 
-| Severity | Base score | Environment score | Package | Version | Scope | Advisory | Match | CVE | Fixed in | Summary |
-|---|---|---|---|---|---|---|---|---|---|---|
-| HIGH | 8.8 (v3.1) | 8.0 | `osgeo:gdal` | 3.4.1 | vcpkg | [CVE-2024-1001](https://nvd.nist.gov/vuln/detail/CVE-2024-1001) | CPE match | CVE-2024-1001 | 3.4.2 | Heap overflow in GDAL's reader. |
-| HIGH | 8.1 (v3.1) | 7.3 | `osgeo:gdal` | 3.4.1 | vcpkg | [CVE-2024-2001](https://www.cve.org/CVERecord?id=CVE-2024-2001) | CVE record | CVE-2024-2001 | 3.5.0 | GDAL out-of-bounds read |
-| MEDIUM | 5.5 (v3.1) | 5.5 | `sqlite:sqlite` | 3.36.0 | vcpkg | [CVE-2024-1010](https://nvd.nist.gov/vuln/detail/CVE-2024-1010) | CPE match | CVE-2024-1010 | 3.37.0 | Test NVD description. |
+| Severity | Exploitation | Base score | Environment score | Package | Version | Scope | Advisory | Match | CVE | Fixed in | Summary |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| HIGH | Exploited (CISA KEV since 2024-05-20) | 8.8 (v3.1) | 8.0 | `osgeo:gdal` | 3.4.1 | vcpkg | [CVE-2024-1001](https://nvd.nist.gov/vuln/detail/CVE-2024-1001) | CPE match | CVE-2024-1001 | 3.4.2 | Heap overflow in GDAL's reader. |
+| HIGH | — | 8.1 (v3.1) | 7.3 | `osgeo:gdal` | 3.4.1 | vcpkg | [CVE-2024-2001](https://www.cve.org/CVERecord?id=CVE-2024-2001) | CVE record | CVE-2024-2001 | 3.5.0 | GDAL out-of-bounds read |
+| MEDIUM | — | 5.5 (v3.1) | 5.5 | `sqlite:sqlite` | 3.36.0 | vcpkg | [CVE-2024-1010](https://nvd.nist.gov/vuln/detail/CVE-2024-1010) | CPE match | CVE-2024-1010 | 3.37.0 | Test NVD description. |
 
 ### `sbom/app.spdx.json`
 
-| Severity | Base score | Environment score | Package | Version | Scope | Advisory | Match | CVE | Fixed in | Summary |
-|---|---|---|---|---|---|---|---|---|---|---|
-| HIGH | 8.7 (v4.0) | 7.4 | `ffmpeg:ffmpeg` | 4.4.2 | sbom | [CVE-2024-1002](https://nvd.nist.gov/vuln/detail/CVE-2024-1002) | CPE match | CVE-2024-1002 | — | Test NVD description. |
-| HIGH | 8.6 (v4.0) | 7.2 | `lodash` | 4.17.15 | sbom | [GHSA-35jh-r3h4-6jhm](https://osv.dev/vulnerability/GHSA-35jh-r3h4-6jhm) | Advisory | CVE-2021-23337 | 4.17.21 | Test vuln in lodash |
+| Severity | Exploitation | Base score | Environment score | Package | Version | Scope | Advisory | Match | CVE | Fixed in | Summary |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| HIGH | — | 8.7 (v4.0) | 7.4 | `ffmpeg:ffmpeg` | 4.4.2 | sbom | [CVE-2024-1002](https://nvd.nist.gov/vuln/detail/CVE-2024-1002) | CPE match | CVE-2024-1002 | — | Test NVD description. |
+| HIGH | — | 8.6 (v4.0) | 7.2 | `lodash` | 4.17.15 | sbom | [GHSA-35jh-r3h4-6jhm](https://osv.dev/vulnerability/GHSA-35jh-r3h4-6jhm) | Advisory | CVE-2021-23337 | 4.17.21 | Test vuln in lodash |
 
 ### `sbom/bom.cdx.json`
 
-| Severity | Base score | Environment score | Package | Version | Scope | Advisory | Match | CVE | Fixed in | Summary |
-|---|---|---|---|---|---|---|---|---|---|---|
-| HIGH | 10.0 (v4.0) | 8.9 | `org.apache.logging.log4j:log4j-core` | 2.14.1 | sbom | [GHSA-jfh8-c2jp-5v3q](https://osv.dev/vulnerability/GHSA-jfh8-c2jp-5v3q) | Advisory | CVE-2021-44228 | 2.15.0 | Test vuln in org.apache.logging.log4j:log4j-core |
-| MEDIUM | 6.5 (v3.1) | 5.7 | `libpng:libpng` | 1.6.37 | sbom | [CVE-2024-1008](https://nvd.nist.gov/vuln/detail/CVE-2024-1008) | CPE match | CVE-2024-1008 | 1.6.38 | Test NVD description. |
+| Severity | Exploitation | Base score | Environment score | Package | Version | Scope | Advisory | Match | CVE | Fixed in | Summary |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| HIGH | — | 10.0 (v4.0) | 8.9 | `org.apache.logging.log4j:log4j-core` | 2.14.1 | sbom | [GHSA-jfh8-c2jp-5v3q](https://osv.dev/vulnerability/GHSA-jfh8-c2jp-5v3q) | Advisory | CVE-2021-44228 | 2.15.0 | Test vuln in org.apache.logging.log4j:log4j-core |
+| MEDIUM | — | 6.5 (v3.1) | 5.7 | `libpng:libpng` | 1.6.37 | sbom | [CVE-2024-1008](https://nvd.nist.gov/vuln/detail/CVE-2024-1008) | CPE match | CVE-2024-1008 | 1.6.38 | Test NVD description. |
 
 ## Dependencies that could not be checked (8)
 

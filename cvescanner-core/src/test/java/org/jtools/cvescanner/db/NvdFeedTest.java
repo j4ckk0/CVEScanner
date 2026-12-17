@@ -105,7 +105,7 @@ class NvdFeedTest {
                 + RECORD.replace("osgeo:gdal", "ffmpeg:ffmpeg").replace("CVE-2022-0001", "CVE-2022-0002") + "]}";
         var found = new ArrayList<NvdFeed.Rule>();
         Set<String> used = new HashSet<>();
-        int read = NvdFeed.read(new StringReader(feed), Set.of("ffmpeg"), found::add, used, () -> { });
+        int read = NvdFeed.read(new StringReader(feed), Set.of("ffmpeg"), found::add, used, _ -> { }, () -> { });
         assertEquals(2, read);
         assertEquals(Set.of("CVE-2022-0002"), used);
         assertTrue(found.stream().allMatch(r -> r.product().equals("ffmpeg")), found.toString());

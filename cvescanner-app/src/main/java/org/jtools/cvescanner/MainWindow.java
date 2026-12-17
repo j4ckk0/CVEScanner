@@ -507,6 +507,10 @@ final class MainWindow extends JFrame {
             // an ecosystem no database chosen covers: its dependencies unchecked, which no finding would say
             if (!r.facts().uncovered().isEmpty())
                 scanned += "  ·  " + I18n.text("scan.done.noDatabaseFor", String.join(", ", r.facts().uncovered().stream().map(Ecosystem::id).toList()));
+            // without the CVE List or NVD's feeds, a blank Exploitation column would read as "not exploited"
+            long exploited = state.split().active().stream().filter(f -> f.exploitation().exploited()).count();
+            if (!r.facts().exploitationData() && !r.findings().isEmpty()) scanned += "  ·  " + I18n.text("scan.done.exploitationUnknown");
+            else if (exploited > 0) scanned += "  ·  " + I18n.text("scan.done.exploited", exploited);
             return scanned;
         });
         updateStatusTip(r.warnings());

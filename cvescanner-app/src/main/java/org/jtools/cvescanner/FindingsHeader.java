@@ -51,6 +51,7 @@ import javax.swing.border.Border;
 import javax.swing.table.JTableHeader;
 import javax.swing.table.TableCellRenderer;
 import org.jtools.cvescanner.i18n.I18n;
+import org.jtools.cvescanner.model.Exploitation;
 import org.jtools.cvescanner.model.Finding;
 
 /**
@@ -236,11 +237,15 @@ final class FindingsHeader {
         popup.show(table.getTableHeader(), header.x, header.y + header.height);
     }
 
-    /** The texts a list shows for a column's values: a severity by its label, a score as the language writes it. */
+    /**
+     * The texts a list shows for a column's values: a severity or an exploitation by its label ("—" when none is
+     * known), a score as the language writes it.
+     */
     static String text(Object value) {
         return switch (value) {
             case null -> "";
             case org.jtools.cvescanner.cvss.Severity s -> s.label();
+            case Exploitation.Level l -> l == Exploitation.Level.NONE_KNOWN ? "—" : l.label();
             case Double d -> SwingText.score(d);
             default -> value.toString();
         };

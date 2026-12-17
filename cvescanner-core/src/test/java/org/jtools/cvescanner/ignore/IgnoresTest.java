@@ -59,7 +59,7 @@ class IgnoresTest {
     static Finding finding(String pkg, String version, String id, List<String> cves, List<String> aliases) {
         return new Finding(Severity.HIGH, new Score(null, null, null, Severity.HIGH, null, null), Ecosystem.MAVEN, pkg, version, false,
                 new DependencyScope.Direct("compile"), "pom.xml", id, cves, aliases, "", "summary", "details", "", "https://example.org/" + id,
-                MatchBasis.ADVISORY, Phrase.of("match.note.advisory"), new Rating(Severity.HIGH, null, null, null));
+                MatchBasis.ADVISORY, Phrase.of("match.note.advisory"), new Rating(Severity.HIGH, null, null, null), null);
     }
 
     private static Ignores ignores(IgnoreRule... rules) {
@@ -175,11 +175,11 @@ class IgnoresTest {
     void aPythonPackageIsNamedAsPep503NormalizesItAComponentByItsProductToo() {
         var python = new Finding(Severity.HIGH, new Score(null, null, null, Severity.HIGH, null, null), Ecosystem.PYPI, "Zope.Interface", "5.0",
                 false, DependencyScope.INSTALLED, "x", "PYSEC-1", List.of(), List.of(), "", "s", "d", "", "u", MatchBasis.ADVISORY,
-                Phrase.of("match.note.advisory"), new Rating(Severity.HIGH, null, null, null));
+                Phrase.of("match.note.advisory"), new Rating(Severity.HIGH, null, null, null), null);
         assertTrue(rule("PYSEC-1", "zope-interface", "", null, 1).matches(python));
         var gdal = new Finding(Severity.HIGH, new Score(null, null, null, Severity.HIGH, null, null), Ecosystem.COTS, "osgeo:gdal", "3.4.1",
                 false, new DependencyScope.Direct("inventory"), "x", "CVE-1", List.of("CVE-1"), List.of(), "", "s", "d", "", "u", MatchBasis.CPE,
-                Phrase.of("match.note.advisory"), new Rating(Severity.HIGH, null, null, null));
+                Phrase.of("match.note.advisory"), new Rating(Severity.HIGH, null, null, null), null);
         assertTrue(rule("CVE-1", "GDAL", "3.4.1", null, 1).matches(gdal), "a VEX document names it pkg:generic/gdal");
         assertFalse(rule("CVE-1", "ffmpeg", "", null, 1).matches(gdal));
     }

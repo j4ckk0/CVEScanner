@@ -40,6 +40,7 @@ import org.jtools.cvescanner.json.Json;
 import org.jtools.cvescanner.json.JsonStream;
 import org.jtools.cvescanner.model.Dependency;
 import org.jtools.cvescanner.model.Ecosystem;
+import org.jtools.cvescanner.model.Exploitation;
 import org.jtools.cvescanner.model.Finding;
 import org.jtools.cvescanner.model.MatchBasis;
 import org.jtools.cvescanner.model.Scoring;
@@ -62,15 +63,16 @@ public final class NvdFeed {
     private NvdFeed() {}
 
     /**
-     * Reads a feed, handing over the rules of the products asked for (lower case). Returns the number of records read,
-     * and adds to used the ids of those that gave a rule.
+     * Reads a feed, handing over the rules of the products asked for (lower case), and every record's text to
+     * everyRecord. Returns the number of records read, and adds to used the ids of those that gave a rule.
      */
-    static int read(Reader feed, Set<String> products, Consumer<Rule> sink, Set<String> used, Runnable onRecord)
-            throws IOException {
+    static int read(Reader feed, Set<String> products, Consumer<Rule> sink, Set<String> used, Consumer<String> everyRecord,
+                    Runnable onRecord) throws IOException {
         int[] records = {0};
         JsonStream.forEachElement(feed, "vulnerabilities", text -> {
             records[0]++;
             onRecord.run();
+            everyRecord.accept(text);
             if (!mentions(text, products)) return;
             List<Rule> rules;
             try {
@@ -179,7 +181,7 @@ public final class NvdFeed {
         String fixed = r.endExcluding() != null ? Ecosystem.COTS.nearestFix(d.version(), List.of(r.endExcluding())) : "";
         var f = new Finding(Severity.UNKNOWN, null, d.ecosystem(), d.name(), d.version(), d.approximate(), d.scope(), d.file(),
                 i.id(), List.of(i.id()), List.of(), fixed, i.summary(), i.details(), i.published(),
-                "https://nvd.nist.gov/vuln/detail/" + i.id(), basis, note, i.rating());
+                "https://nvd.nist.gov/vuln/detail/" + i.id(), basis, note, i.rating(), Exploitation.NONE_KNOWN);
         return Scoring.apply(f, Environment.NONE, true);
     }
 

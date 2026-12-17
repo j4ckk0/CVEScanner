@@ -16,6 +16,9 @@
 - **Gives each finding its severity** (critical, high, medium, low), **its CVSS base score** (3.x or 4.0) and **its
   environmental score**: the score for where your software runs (internet-facing, internal network, air-gapped,
   developer workstation, or values of your own), which can lower or raise the severity.
+- **Says which ones are being exploited**, as CISA states it in the CVE List and NVD's feeds: exploited, listed in its
+  catalogue of Known Exploited Vulnerabilities (KEV), or shown possible by a proof of concept — the findings to fix
+  first, whichever database reported them.
 - **Tells you which version fixes it**, and lists the packages to upgrade and to which version.
 - **Applies the upgrades you tick**, each with the project's own build tool (Maven, Gradle, npm, yarn, pnpm), offline,
   and only those the project can take: none needing a newer Java or Node than the project targets.
@@ -130,6 +133,14 @@ since, and a newer CVE List replaces the older one. The program itself never dow
 download-databases.bat --dir E:\database ghsa    (Windows)
 ```
 
+**Exploitation.** The CVE List's records carry what CISA says of each CVE (its "Vulnrichment": exploitation *active*,
+*poc* or *none*, and the day it entered CISA's catalogue of Known Exploited Vulnerabilities, KEV), and NVD's feeds
+the KEV date. CVEScanner reads them from every record, whatever the packages scanned, and gives each finding the
+strongest any of its CVEs has, whichever database reported it: Log4Shell's GitHub advisory is said in the KEV
+catalogue by the CVE List, whose own record names no package. The GitHub Advisory Database and OSV's exports carry
+none: with them alone, the *Exploitation* column stays empty, and the status line and `report.md` say exploitation is
+not known — which is not "not exploited".
+
 When several are loaded, a CVE already covered by an advisory is reported once. To update, download fresh files and
 delete the old ones; each report says which files it used and **the date of each one's newest record**, which is how
 old its data is (a file copied yesterday may hold last year's). A scan warns of a database whose newest record is more
@@ -243,6 +254,7 @@ prints them too); on Linux `cvescanner.sh --man` shows the manual, `cvescanner.1
 | `--cvss 4\|3` | the CVSS version preferred when an advisory has both (default 4) |
 | `--lang fr\|en` | the messages' and `report.md`'s language (default: the window's, else French) |
 | `--fail-on LEVEL` | exit code 2 when a finding is at or above `LOW`, `MEDIUM`, `HIGH` or `CRITICAL` |
+| `--fail-on-exploited` | exit code 2 when a finding is known to be exploited: CISA says exploitation *active*, or lists it in its KEV catalogue (a proof of concept alone does not count); with no CVE List nor NVD feed among the databases it cannot fail, and says so |
 | `--ignore FILE`, `--no-ignore` | the ignore file to read (default: the folder's `cvescanner-ignore.csv`, if any); none |
 | `--ignore-add ID --reason "TEXT"` [`--package P`] [`--version V`] [`--until YYYY-MM-DD`], `--ignore-remove ID` [`--package P`] [`--version V`], `--ignore-list` | the ignore file edited or listed, as the window's *Ignore this finding…* and *Stop ignoring* do, without a scan (see [Ignoring findings](#ignoring-findings)) |
 | `--vex FILE` | a CycloneDX VEX document to read (repeatable), besides the folder's `*.vex.json` (see [Ignoring findings](#ignoring-findings)) |
@@ -257,12 +269,16 @@ prints them too); on Linux `cvescanner.sh --man` shows the manual, `cvescanner.1
 | `--export-analysis FILE`, `--from-analysis FILE` [`--as-scanned`] | the scan also written as an analysis file; an analysis file re-checked (or, `--as-scanned`, its findings as they were) instead of a folder (see [Moving an analysis](#moving-an-analysis-to-another-computer)) |
 | `--apply-fixes` [`--yes`] [`--allow-major`] [`--fix-packages LIST`] | the window's *Apply fixes* (see [Applying fixes](#applying-fixes)): the plan of each package the report keeps is said, and nothing changes without `--yes`; then the folder is scanned again before the reports are written |
 
-Exit codes: `0`, `1` on an error (and when `--ignore-remove` finds no entry to remove), `2` past `--fail-on`, `3` when
+Exit codes: `0`, `1` on an error (and when `--ignore-remove` finds no entry to remove), `2` past `--fail-on` or, with
+`--fail-on-exploited`, on a finding known to be exploited, `3` when
 a fix confirmed by `--yes` could not be applied. Without a display the program goes to the command line by itself.
 
 The reports, in the `-o` folder: `report.md` (in the language chosen), `findings.csv` and `findings.json` (in English;
 `findings.csv` a row per finding, its columns in the order and under the names of the window's findings table, then
-the base severity, the two CVSS vectors, the environment, whether the version is approximate and the advisory's link),
+the base severity, the two CVSS vectors, the environment, whether the version is approximate and the advisory's link,
+and last its exploitation, `kev`, `active`, `poc` or empty, and the day it entered CISA's KEV catalogue — the window's
+*Exploitation* column, kept last so that the columns before it keep their places; `findings.json` gives the same as
+`exploitation` and `kev_added`, and `exploitation_data` says whether a database read carried any),
 `dependencies.csv`, the dependency tree in a spreadsheet (a row per dependency, each followed by what it brings, with
 its depth, its path from the declared one, `jackson-dataformat-yaml 2.14.2 > snakeyaml 1.33`, and its findings' count,
 worst severity and advisories; empty depth when the lockfile does not record what brings it, as Gradle's lockfile
@@ -449,6 +465,10 @@ any other.
   an `exclude` block followed. Checked against `gradle dependencies` on a project with all of those: the same versions.
   A dependency whose pom is not in the cache is said in one warning; a version-less declaration no platform resolves
   is listed among the unchecked.
+- **Exploitation** (a column after *Severity*, a line in the details): *Exploited (CISA KEV since …)*, *Exploited*,
+  *Proof of concept*, as CISA states it; empty when nothing is known, which may be that no database read carries it
+  (see [The databases](#the-databases)). It changes no score and no severity; sorted by it, the findings to fix first
+  come first, and its ▾ keeps them alone.
 - A finding means the version is in an advisory's affected range; whether the vulnerable code is used by your
   application still needs a human eye.
 
@@ -565,13 +585,13 @@ Two Maven modules, each a jar and a Java module, built in this order by the pare
 | Path | What it holds |
 |---|---|
 | `cvescanner-core/…/project/` | the projects' dependencies: `ProjectFiles` (the files found), `MavenReader` (POMs, their properties and parents), `GradleReader` (build files, catalogs, lockfiles; Gradle's cache through `GradleTransitive`), `MavenTransitive` (a pom's transitive dependencies), `NpmReader` (package.json and its lockfiles; package-lock.json's keys in `PackageLockKeys`, shared with the fixes), `PythonProjectReader` (requirements, pyproject, Pipfile and their lockfiles, read with `TomlLite`), `DependencyCollector` |
-| `cvescanner-core/…/db/` | the databases: `VulnDb` (the zips streamed, nested ones followed, only what the projects use kept), `Osv` (OSV records, their ranges), `CveList` (CVE JSON 5 records, their package and name matches), `NvdFeed` (NVD's feeds, read a record at a time: CPE rules), `IndexCache` (the index kept in `cache/`) |
+| `cvescanner-core/…/db/` | the databases: `VulnDb` (the zips streamed, nested ones followed, only what the projects use kept), `Osv` (OSV records, their ranges), `CveList` (CVE JSON 5 records, their package and name matches), `NvdFeed` (NVD's feeds, read a record at a time: CPE rules), `CisaExploitation` (what CISA says of a CVE being exploited, from every CVE List and NVD record), `IndexCache` (the index kept in `cache/`) |
 | `cvescanner-core/…/cots/` | components off-the-shelf: `InventoryReader` (cots.csv), `SbomReader` (CycloneDX, SPDX), `ManifestReader` (pkg-config, vcpkg, Conan), `BinaryReader` and `PeVersionInfo` (a DLL's version resource, read in bounded reads), `KnownProducts` (names to vendor:product) |
 | `cvescanner-core/…/engine/` | `Engine` (a scan: files, dependencies, databases, matches), `Matcher` (which database reports what, in which order) |
 | `cvescanner-core/…/installed/` | an installed product: `JarReader` (jars inside jars, their pom.properties), `InstalledNpmReader` (node_modules), `PythonReader` (site-packages) |
 | `cvescanner-core/…/fix/` | applying fixes: `FixPlanner` (the command per project, or why not: Java and Node checks, tools found without running them; Maven and Gradle in `JavaFixPlanner`, npm in `NpmFixPlanner`), `GradleEdit`, `ArtifactJava` and `NodeEngines` (the new version's needs, from the local caches), `ToolRunner` (the one class that starts a program: the build tool, offline, its files put back on failure) |
 | `cvescanner-core/…/cvss/` | `Cvss` (vectors, the 3.x formulas, the 4.0 macrovectors), `Severity`, `Environment`, `Reach`, `Requirement`, `Rating`, `Score` |
-| `cvescanner-core/…/model/` | what a scan finds: `Finding`, `Dependency` (its `Ecosystem`: Maven, npm, PyPI, COTS; its `DependencyScope`: the project's own, transitive or installed), `Unresolved`, `PackageSummary`, `ScanResult` (its `ScanFacts`, its `Resolution`: how the dependencies not declared were found), `MatchBasis`; `Ignores` (an ignore file's `IgnoreRule`s and VEX documents' `VexStatement`s, the findings split into those reported and each `IgnoredFinding`); `Scoring` (a finding scored for an environment), `ScanListener` (a scan's progress) |
+| `cvescanner-core/…/model/` | what a scan finds: `Finding` (its `Exploitation`, as CISA states it), `Dependency` (its `Ecosystem`: Maven, npm, PyPI, COTS; its `DependencyScope`: the project's own, transitive or installed), `Unresolved`, `PackageSummary`, `ScanResult` (its `ScanFacts`, its `Resolution`: how the dependencies not declared were found), `MatchBasis`; `Ignores` (an ignore file's `IgnoreRule`s and VEX documents' `VexStatement`s, the findings split into those reported and each `IgnoredFinding`); `Scoring` (a finding scored for an environment), `ScanListener` (a scan's progress) |
 | `cvescanner-core/…/ignore/` | the findings set aside, read from their files: `IgnoreFile` (cvescanner-ignore.csv, loaded, read again and edited), `VexFile` (VEX documents) |
 | `cvescanner-core/…/analysis/` | `AnalysisFile` (a scan kept in a `.cvescan` file, read back), `AnalysisJson` (its records as JSON); `Engine.recheck` matches its dependencies again |
 | `cvescanner-core/…/report/`, `…/cli/` | `Reports` (every report written at once), `MarkdownReport` (report.md, the packages to upgrade), `CsvReports` (findings.csv, dependencies.csv), `JsonReport` (findings.json), `CycloneDx` (bom.cdx.json); `Options` and `Cli` (the command line) |

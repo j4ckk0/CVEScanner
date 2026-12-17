@@ -50,6 +50,11 @@ enum DatabaseKind {
         return this != OSV;
     }
 
+    /** Whether its records carry what CISA says of exploitation: the CVE List's CISA-ADP container, NVD's KEV date. */
+    boolean carriesExploitation() {
+        return this != OSV;
+    }
+
     Phrase phrase() {
         return Phrase.of(key);
     }

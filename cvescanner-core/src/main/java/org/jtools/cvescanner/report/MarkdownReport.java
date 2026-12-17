@@ -33,6 +33,7 @@ import org.jtools.cvescanner.i18n.I18n;
 import org.jtools.cvescanner.i18n.I18nLanguage;
 import org.jtools.cvescanner.i18n.Phrase;
 import org.jtools.cvescanner.model.Ecosystem;
+import org.jtools.cvescanner.model.Exploitation;
 import org.jtools.cvescanner.model.Finding;
 import org.jtools.cvescanner.model.IgnoreRule;
 import org.jtools.cvescanner.model.IgnoredFinding;
@@ -144,6 +145,9 @@ final class MarkdownReport {
         sb.append("- **").append(I18n.text(language, "markdown.scoring")).append(":** ").append(Reports.scoringText(preferV4, language)).append('\n');
         sb.append("- **").append(I18n.text(language, "markdown.environment")).append(":** ").append(env.describe(language))
                 .append(env.active() ? I18n.text(language, "markdown.environment.severity") : "").append('\n');
+        sb.append("- **").append(I18n.text(language, "markdown.exploitation")).append(":** ")
+                .append(I18n.text(language, r.facts().exploitationData() ? "markdown.exploitation.known" : "markdown.exploitation.unknown"))
+                .append('\n');
         if (split.ignores().read())
             sb.append("- **").append(I18n.text(language, "markdown.ignoreFile")).append(":** `").append(code(split.ignores().shown()))
                     .append("` (").append(I18n.text(language, "markdown.ignoreFile.entries", split.ignores().rules().size())).append(")\n");
@@ -160,6 +164,10 @@ final class MarkdownReport {
         sb.append("| **").append(I18n.text(language, "markdown.total")).append("** | **").append(findings.size()).append("** ")
                 .append(I18n.text(language, "markdown.total.detail", findings.stream().map(Finding::id).distinct().count(), pkgs.size()))
                 .append(" |\n\n");
+        long exploited = findings.stream().filter(f -> f.exploitation().exploited()).count();
+        if (r.facts().exploitationData())
+            sb.append(exploited == 0 ? I18n.text(language, "markdown.exploited.none") : I18n.text(language, "markdown.exploited", exploited,
+                    findings.stream().filter(f -> f.exploitation().level() == Exploitation.Level.KEV).count())).append("\n\n");
 
         if (findings.isEmpty()) {
             sb.append(I18n.text(language, "markdown.none")).append("\n\n");
@@ -177,9 +185,10 @@ final class MarkdownReport {
             findings.forEach(f -> byFile.computeIfAbsent(f.file(), _ -> new ArrayList<>()).add(f));
             byFile.forEach((file, list) -> {
                 sb.append("### `").append(code(file)).append("`\n\n");
-                sb.append(I18n.text(language, "markdown.findings.header")).append("\n|---|---|---|---|---|---|---|---|---|---|---|\n");
-                list.stream().sorted(Finding.ORDER).forEach(f -> sb.append("| %s | %s | %s | `%s` | %s | %s | %s | %s | %s | %s | %s |\n".formatted(
-                        severity(f.severity(), language), scoreText(f.cvss(), f.score().version(), language),
+                sb.append(I18n.text(language, "markdown.findings.header")).append("\n|---|---|---|---|---|---|---|---|---|---|---|---|\n");
+                list.stream().sorted(Finding.ORDER).forEach(f -> sb.append("| %s | %s | %s | %s | `%s` | %s | %s | %s | %s | %s | %s | %s |\n".formatted(
+                        severity(f.severity(), language), f.exploitation().known() ? f.exploitation().label(language) : "—",
+                        scoreText(f.cvss(), f.score().version(), language),
                         scoreText(f.envScore(), null, language), code(f.pkg()), md(f.version()),
                         md(f.scope().label()), link(f.id(), f.url()), f.basis().label(language), f.cves().isEmpty() ? "—" : md(f.cveText()),
                         f.fixedIn().isEmpty() ? "—" : md(f.fixedIn()), md(shorten(f.summary(), 110)))));

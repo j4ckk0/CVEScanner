@@ -12,6 +12,7 @@
     "integrity_requirement": "X",
     "availability_requirement": "X"
   },
+  "exploitation_data": true,
   "findings": [
     {
       "severity": "CRITICAL",
@@ -37,7 +38,9 @@
       "fixed_in": "1.2.6",
       "summary": "Test description.",
       "published": "2022-10-13T00:00:00.000Z",
-      "url": "https://www.cve.org/CVERecord?id=CVE-2021-44906"
+      "url": "https://www.cve.org/CVERecord?id=CVE-2021-44906",
+      "exploitation": null,
+      "kev_added": null
     },
     {
       "severity": "CRITICAL",
@@ -63,7 +66,9 @@
       "fixed_in": "1.2.6",
       "summary": "Test description.",
       "published": "2022-10-13T00:00:00.000Z",
-      "url": "https://www.cve.org/CVERecord?id=CVE-2021-44906"
+      "url": "https://www.cve.org/CVERecord?id=CVE-2021-44906",
+      "exploitation": null,
+      "kev_added": null
     },
     {
       "severity": "CRITICAL",
@@ -89,7 +94,9 @@
       "fixed_in": "1.10.0",
       "summary": "Apache Commons Text performs variable interpolation.",
       "published": "2022-10-13T00:00:00.000Z",
-      "url": "https://www.cve.org/CVERecord?id=CVE-2022-42889"
+      "url": "https://www.cve.org/CVERecord?id=CVE-2022-42889",
+      "exploitation": "poc",
+      "kev_added": null
     },
     {
       "severity": "HIGH",
@@ -115,7 +122,9 @@
       "fixed_in": "4.17.21",
       "summary": "Command injection in lodash",
       "published": "2022-10-13T00:00:00.000Z",
-      "url": "https://www.cve.org/CVERecord?id=CVE-2021-23337"
+      "url": "https://www.cve.org/CVERecord?id=CVE-2021-23337",
+      "exploitation": null,
+      "kev_added": null
     },
     {
       "severity": "HIGH",
@@ -141,7 +150,9 @@
       "fixed_in": "4.17.21",
       "summary": "Command injection in lodash",
       "published": "2022-10-13T00:00:00.000Z",
-      "url": "https://www.cve.org/CVERecord?id=CVE-2021-23337"
+      "url": "https://www.cve.org/CVERecord?id=CVE-2021-23337",
+      "exploitation": null,
+      "kev_added": null
     },
     {
       "severity": "HIGH",
@@ -167,7 +178,9 @@
       "fixed_in": "2.0",
       "summary": "Constructor Deserialization Remote Code Execution",
       "published": "2022-10-13T00:00:00.000Z",
-      "url": "https://www.cve.org/CVERecord?id=CVE-2022-1471"
+      "url": "https://www.cve.org/CVERecord?id=CVE-2022-1471",
+      "exploitation": null,
+      "kev_added": null
     },
     {
       "severity": "MEDIUM",
@@ -193,30 +206,32 @@
       "fixed_in": "3.5.0",
       "summary": "Test description.",
       "published": "2022-10-13T00:00:00.000Z",
-      "url": "https://www.cve.org/CVERecord?id=CVE-2020-11022"
+      "url": "https://www.cve.org/CVERecord?id=CVE-2020-11022",
+      "exploitation": null,
+      "kev_added": null
     }
   ],
   "unresolved_dependencies": [
     {
+      "ecosystem": "Maven",
       "name": "org.springframework:spring-core",
       "declared": "",
-      "reason": "version managed outside this repo (external parent/BOM)",
-      "ecosystem": "Maven",
-      "file": "maven/child/pom.xml"
+      "file": "maven/child/pom.xml",
+      "reason": "version managed outside this repo (external parent/BOM)"
     },
     {
+      "ecosystem": "Maven",
       "name": "org.foo:bar",
       "declared": "1.+",
-      "reason": "dynamic version",
-      "ecosystem": "Maven",
-      "file": "gradle/build.gradle"
+      "file": "gradle/build.gradle",
+      "reason": "dynamic version"
     },
     {
+      "ecosystem": "npm",
       "name": "left",
       "declared": "git+https://x/y.git",
-      "reason": "non-registry source",
-      "ecosystem": "npm",
-      "file": "npm-nolock/package.json"
+      "file": "npm-nolock/package.json",
+      "reason": "non-registry source"
     }
   ]
 }

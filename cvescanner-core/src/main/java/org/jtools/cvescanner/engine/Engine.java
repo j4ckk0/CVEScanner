@@ -135,7 +135,7 @@ public final class Engine {
         var matched = match(col.deps, dbFiles, options, l);
         var counts = files.counts(mode);
         var facts = new ScanFacts(ignoreFileWarnings, matched.warnings(), matched.uncovered(), matched.oldestDays(), mavenUnchecked,
-                gradleUnchecked);
+                gradleUnchecked, matched.exploitationData());
         return new ScanResult(root, matched.findings(), List.copyOf(col.deps), List.copyOf(col.unresolved),
                 matched.databases(), counts, List.copyOf(warnings), ignores, mode, new Resolution(mode == ScanMode.SOURCES ? m2 : null,
                 mode == ScanMode.SOURCES && !files.gradle.isEmpty() ? gradleCache : null, !direct && !files.gradleLocks.isEmpty(), direct),
@@ -169,7 +169,7 @@ public final class Engine {
         var imported = from == null ? new ScanResult.Imported(null, null, null, analysis.root().toString(), true, null, true)
                 : new ScanResult.Imported(from.file(), from.exportedAt(), from.version(), from.root(), true, from.environment(), from.preferV4());
         var facts = new ScanFacts(otherIgnores ? ignoreFileWarnings : was.ignoreFileWarnings(), matched.warnings(), matched.uncovered(),
-                matched.oldestDays(), was.mavenUnchecked(), was.gradleUnchecked());
+                matched.oldestDays(), was.mavenUnchecked(), was.gradleUnchecked(), matched.exploitationData());
         return new ScanResult(analysis.root(), matched.findings(), deps, analysis.unresolved(), matched.databases(),
                 analysis.fileCounts(), List.copyOf(warnings), ignores, analysis.mode(), analysis.resolution().withDirectOnly(direct),
                 imported, facts);
@@ -186,10 +186,11 @@ public final class Engine {
 
     /**
      * What matching the dependencies found: the findings, in Finding.ORDER, the databases read (ScanResult.snapshots),
-     * and what ScanFacts keeps of the databases: their warnings, the ecosystems none covers, the oldest one's age.
+     * and what ScanFacts keeps of the databases: their warnings, the ecosystems none covers, the oldest one's age,
+     * whether one carried what CISA says of exploitation.
      */
     private record Matched(List<Finding> findings, Map<String, Phrase> databases, List<Phrase> warnings, List<Ecosystem> uncovered,
-                           Long oldestDays) {}
+                           Long oldestDays, boolean exploitationData) {}
 
     /**
      * The dependencies matched against the databases: loaded (none when there is nothing to match), said when they cover
@@ -231,7 +232,11 @@ public final class Engine {
         l.progress(-1);
         var findings = new ArrayList<Finding>();
         for (var d : deps) findings.addAll(Matcher.findings(d, index));
+        // by CVE, whichever database reported the finding: an advisory's CVE may be said exploited by the CVE List or NVD
+        var stated = index;
+        findings.replaceAll(f -> f.withExploitation(stated.exploitationOf(f.cves())));
         findings.sort(Finding.ORDER);
-        return new Matched(List.copyOf(findings), index.sources, List.copyOf(warnings), List.copyOf(unchecked), oldestDays);
+        return new Matched(List.copyOf(findings), index.sources, List.copyOf(warnings), List.copyOf(unchecked), oldestDays,
+                index.exploitationData);
     }
 }

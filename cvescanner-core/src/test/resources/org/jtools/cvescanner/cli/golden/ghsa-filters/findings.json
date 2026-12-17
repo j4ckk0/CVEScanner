@@ -12,6 +12,7 @@
     "integrity_requirement": "X",
     "availability_requirement": "X"
   },
+  "exploitation_data": false,
   "findings": [
     {
       "severity": "HIGH",
@@ -39,7 +40,9 @@
       "fixed_in": "4.17.21",
       "summary": "Test vuln in lodash",
       "published": "",
-      "url": "https://osv.dev/vulnerability/GHSA-35jh-r3h4-6jhm"
+      "url": "https://osv.dev/vulnerability/GHSA-35jh-r3h4-6jhm",
+      "exploitation": null,
+      "kev_added": null
     },
     {
       "severity": "HIGH",
@@ -67,7 +70,9 @@
       "fixed_in": "4.17.21",
       "summary": "Test vuln in lodash",
       "published": "",
-      "url": "https://osv.dev/vulnerability/GHSA-35jh-r3h4-6jhm"
+      "url": "https://osv.dev/vulnerability/GHSA-35jh-r3h4-6jhm",
+      "exploitation": null,
+      "kev_added": null
     }
   ],
   "unresolved_dependencies": [

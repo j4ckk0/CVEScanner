@@ -14,6 +14,7 @@
     "integrity_requirement": "M",
     "availability_requirement": "M"
   },
+  "exploitation_data": true,
   "findings": [
     {
       "severity": "HIGH",
@@ -39,7 +40,9 @@
       "fixed_in": "",
       "summary": "Test NVD description.",
       "published": "2024-05-01T10:00:00.000",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-1002"
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-1002",
+      "exploitation": null,
+      "kev_added": null
     },
     {
       "severity": "HIGH",
@@ -65,7 +68,9 @@
       "fixed_in": "",
       "summary": "Test NVD description.",
       "published": "2024-05-01T10:00:00.000",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-1002"
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-1002",
+      "exploitation": null,
+      "kev_added": null
     },
     {
       "severity": "HIGH",
@@ -91,7 +96,9 @@
       "fixed_in": "",
       "summary": "Test NVD description.",
       "published": "2024-05-01T10:00:00.000",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-1002"
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-1002",
+      "exploitation": null,
+      "kev_added": null
     },
     {
       "severity": "HIGH",
@@ -119,7 +126,9 @@
       "fixed_in": "4.17.21",
       "summary": "Test vuln in lodash",
       "published": "",
-      "url": "https://osv.dev/vulnerability/GHSA-35jh-r3h4-6jhm"
+      "url": "https://osv.dev/vulnerability/GHSA-35jh-r3h4-6jhm",
+      "exploitation": null,
+      "kev_added": null
     },
     {
       "severity": "HIGH",
@@ -147,7 +156,9 @@
       "fixed_in": "2.15.0",
       "summary": "Test vuln in org.apache.logging.log4j:log4j-core",
       "published": "",
-      "url": "https://osv.dev/vulnerability/GHSA-jfh8-c2jp-5v3q"
+      "url": "https://osv.dev/vulnerability/GHSA-jfh8-c2jp-5v3q",
+      "exploitation": null,
+      "kev_added": null
     },
     {
       "severity": "HIGH",
@@ -173,7 +184,9 @@
       "fixed_in": "3.4.2",
       "summary": "Heap overflow in GDAL's reader.",
       "published": "2024-05-01T10:00:00.000",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-1001"
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-1001",
+      "exploitation": "kev",
+      "kev_added": "2024-05-20"
     },
     {
       "severity": "HIGH",
@@ -199,7 +212,9 @@
       "fixed_in": "3.4.2",
       "summary": "Heap overflow in GDAL's reader.",
       "published": "2024-05-01T10:00:00.000",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-1001"
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-1001",
+      "exploitation": "kev",
+      "kev_added": "2024-05-20"
     },
     {
       "severity": "HIGH",
@@ -225,7 +240,9 @@
       "fixed_in": "3.4.2",
       "summary": "Heap overflow in GDAL's reader.",
       "published": "2024-05-01T10:00:00.000",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-1001"
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-1001",
+      "exploitation": "kev",
+      "kev_added": "2024-05-20"
     },
     {
       "severity": "HIGH",
@@ -251,7 +268,9 @@
       "fixed_in": "3.5.0",
       "summary": "GDAL out-of-bounds read",
       "published": "2022-10-13T00:00:00.000Z",
-      "url": "https://www.cve.org/CVERecord?id=CVE-2024-2001"
+      "url": "https://www.cve.org/CVERecord?id=CVE-2024-2001",
+      "exploitation": null,
+      "kev_added": null
     },
     {
       "severity": "HIGH",
@@ -277,7 +296,9 @@
       "fixed_in": "3.5.0",
       "summary": "GDAL out-of-bounds read",
       "published": "2022-10-13T00:00:00.000Z",
-      "url": "https://www.cve.org/CVERecord?id=CVE-2024-2001"
+      "url": "https://www.cve.org/CVERecord?id=CVE-2024-2001",
+      "exploitation": null,
+      "kev_added": null
     },
     {
       "severity": "HIGH",
@@ -303,7 +324,9 @@
       "fixed_in": "3.5.0",
       "summary": "GDAL out-of-bounds read",
       "published": "2022-10-13T00:00:00.000Z",
-      "url": "https://www.cve.org/CVERecord?id=CVE-2024-2001"
+      "url": "https://www.cve.org/CVERecord?id=CVE-2024-2001",
+      "exploitation": null,
+      "kev_added": null
     },
     {
       "severity": "MEDIUM",
@@ -329,7 +352,9 @@
       "fixed_in": "7.80.0",
       "summary": "Test NVD description.",
       "published": "2024-05-01T10:00:00.000",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-1009"
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-1009",
+      "exploitation": null,
+      "kev_added": null
     },
     {
       "severity": "MEDIUM",
@@ -355,7 +380,9 @@
       "fixed_in": "3.0",
       "summary": "Test NVD description.",
       "published": "2024-05-01T10:00:00.000",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-1006"
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-1006",
+      "exploitation": null,
+      "kev_added": null
     },
     {
       "severity": "MEDIUM",
@@ -381,7 +408,9 @@
       "fixed_in": "1.6.38",
       "summary": "Test NVD description.",
       "published": "2024-05-01T10:00:00.000",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-1008"
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-1008",
+      "exploitation": null,
+      "kev_added": null
     },
     {
       "severity": "MEDIUM",
@@ -407,7 +436,9 @@
       "fixed_in": "",
       "summary": "Test NVD description.",
       "published": "2024-05-01T10:00:00.000",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-1011"
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-1011",
+      "exploitation": null,
+      "kev_added": null
     },
     {
       "severity": "MEDIUM",
@@ -433,7 +464,9 @@
       "fixed_in": "1.1.1l",
       "summary": "Test NVD description.",
       "published": "2024-05-01T10:00:00.000",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-1003"
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-1003",
+      "exploitation": null,
+      "kev_added": null
     },
     {
       "severity": "MEDIUM",
@@ -459,7 +492,9 @@
       "fixed_in": "1.1.1l",
       "summary": "Test NVD description.",
       "published": "2024-05-01T10:00:00.000",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-1003"
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-1003",
+      "exploitation": null,
+      "kev_added": null
     },
     {
       "severity": "MEDIUM",
@@ -485,7 +520,9 @@
       "fixed_in": "3.37.0",
       "summary": "Test NVD description.",
       "published": "2024-05-01T10:00:00.000",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-1010"
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-1010",
+      "exploitation": null,
+      "kev_added": null
     },
     {
       "severity": "UNKNOWN",
@@ -511,7 +548,9 @@
       "fixed_in": "2.5",
       "summary": "Test description.",
       "published": "2022-10-13T00:00:00.000Z",
-      "url": "https://www.cve.org/CVERecord?id=CVE-2024-2002"
+      "url": "https://www.cve.org/CVERecord?id=CVE-2024-2002",
+      "exploitation": null,
+      "kev_added": null
     }
   ],
   "unresolved_dependencies": [

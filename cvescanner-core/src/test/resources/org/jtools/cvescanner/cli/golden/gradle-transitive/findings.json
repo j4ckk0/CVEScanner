@@ -12,6 +12,7 @@
     "integrity_requirement": "X",
     "availability_requirement": "X"
   },
+  "exploitation_data": false,
   "gradle_cache": "<samples>/gradle-cache/files-2.1",
   "gradle_unchecked": [
     "2 pom(s) not in Gradle's cache <samples>/gradle-cache/files-2.1 (commons-text:commons-text:1.9, org.checkerframework:checker-qual:3.12.0): the dependencies they bring are unchecked; building the project once fills it"
@@ -43,7 +44,9 @@
       "fixed_in": "1.2.6",
       "summary": "Test vuln in minimist",
       "published": "",
-      "url": "https://osv.dev/vulnerability/GHSA-xvch-5gv4-984h"
+      "url": "https://osv.dev/vulnerability/GHSA-xvch-5gv4-984h",
+      "exploitation": null,
+      "kev_added": null
     },
     {
       "severity": "CRITICAL",
@@ -71,7 +74,9 @@
       "fixed_in": "1.2.6",
       "summary": "Test vuln in minimist",
       "published": "",
-      "url": "https://osv.dev/vulnerability/GHSA-xvch-5gv4-984h"
+      "url": "https://osv.dev/vulnerability/GHSA-xvch-5gv4-984h",
+      "exploitation": null,
+      "kev_added": null
     },
     {
       "severity": "CRITICAL",
@@ -99,7 +104,9 @@
       "fixed_in": "1.10.0",
       "summary": "Test vuln in org.apache.commons:commons-text",
       "published": "",
-      "url": "https://osv.dev/vulnerability/GHSA-599f-7c49-w659"
+      "url": "https://osv.dev/vulnerability/GHSA-599f-7c49-w659",
+      "exploitation": null,
+      "kev_added": null
     },
     {
       "severity": "CRITICAL",
@@ -127,7 +134,9 @@
       "fixed_in": "2.15.0",
       "summary": "Test vuln in org.apache.logging.log4j:log4j-core",
       "published": "",
-      "url": "https://osv.dev/vulnerability/GHSA-jfh8-c2jp-5v3q"
+      "url": "https://osv.dev/vulnerability/GHSA-jfh8-c2jp-5v3q",
+      "exploitation": null,
+      "kev_added": null
     },
     {
       "severity": "HIGH",
@@ -155,7 +164,9 @@
       "fixed_in": "0.21.2",
       "summary": "Test vuln in axios",
       "published": "",
-      "url": "https://osv.dev/vulnerability/GHSA-cph5-m8f7-6c5x"
+      "url": "https://osv.dev/vulnerability/GHSA-cph5-m8f7-6c5x",
+      "exploitation": null,
+      "kev_added": null
     },
     {
       "severity": "HIGH",
@@ -183,7 +194,9 @@
       "fixed_in": "2.9.10.7",
       "summary": "Test vuln in com.fasterxml.jackson.core:jackson-databind",
       "published": "",
-      "url": "https://osv.dev/vulnerability/GHSA-57j2-w4cx-62h2"
+      "url": "https://osv.dev/vulnerability/GHSA-57j2-w4cx-62h2",
+      "exploitation": null,
+      "kev_added": null
     },
     {
       "severity": "HIGH",
@@ -211,7 +224,9 @@
       "fixed_in": "2.9.10.7",
       "summary": "Test vuln in com.fasterxml.jackson.core:jackson-databind",
       "published": "",
-      "url": "https://osv.dev/vulnerability/GHSA-57j2-w4cx-62h2"
+      "url": "https://osv.dev/vulnerability/GHSA-57j2-w4cx-62h2",
+      "exploitation": null,
+      "kev_added": null
     },
     {
       "severity": "HIGH",
@@ -239,7 +254,9 @@
       "fixed_in": "2.9.10.7",
       "summary": "Test vuln in com.fasterxml.jackson.core:jackson-databind",
       "published": "",
-      "url": "https://osv.dev/vulnerability/GHSA-57j2-w4cx-62h2"
+      "url": "https://osv.dev/vulnerability/GHSA-57j2-w4cx-62h2",
+      "exploitation": null,
+      "kev_added": null
     },
     {
       "severity": "HIGH",
@@ -267,7 +284,9 @@
       "fixed_in": "32.0.0-jre",
       "summary": "Test vuln in com.google.guava:guava",
       "published": "",
-      "url": "https://osv.dev/vulnerability/GHSA-7g45-4rm6-3mm3"
+      "url": "https://osv.dev/vulnerability/GHSA-7g45-4rm6-3mm3",
+      "exploitation": null,
+      "kev_added": null
     },
     {
       "severity": "HIGH",
@@ -295,7 +314,9 @@
       "fixed_in": "4.17.21",
       "summary": "Test vuln in lodash",
       "published": "",
-      "url": "https://osv.dev/vulnerability/GHSA-35jh-r3h4-6jhm"
+      "url": "https://osv.dev/vulnerability/GHSA-35jh-r3h4-6jhm",
+      "exploitation": null,
+      "kev_added": null
     },
     {
       "severity": "HIGH",
@@ -323,7 +344,9 @@
       "fixed_in": "4.17.21",
       "summary": "Test vuln in lodash",
       "published": "",
-      "url": "https://osv.dev/vulnerability/GHSA-35jh-r3h4-6jhm"
+      "url": "https://osv.dev/vulnerability/GHSA-35jh-r3h4-6jhm",
+      "exploitation": null,
+      "kev_added": null
     },
     {
       "severity": "LOW",
@@ -351,7 +374,9 @@
       "fixed_in": "3.5.0",
       "summary": "Test vuln in jquery",
       "published": "",
-      "url": "https://osv.dev/vulnerability/GHSA-gxr4-xjj5-5px2"
+      "url": "https://osv.dev/vulnerability/GHSA-gxr4-xjj5-5px2",
+      "exploitation": null,
+      "kev_added": null
     }
   ],
   "unresolved_dependencies": [

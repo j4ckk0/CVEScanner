@@ -12,6 +12,7 @@
     "integrity_requirement": "X",
     "availability_requirement": "X"
   },
+  "exploitation_data": false,
   "gradle_lockfiles": true,
   "findings": [
     {
@@ -40,7 +41,9 @@
       "fixed_in": "2.15.0",
       "summary": "Test vuln in org.apache.logging.log4j:log4j-core",
       "published": "",
-      "url": "https://osv.dev/vulnerability/GHSA-jfh8-c2jp-5v3q"
+      "url": "https://osv.dev/vulnerability/GHSA-jfh8-c2jp-5v3q",
+      "exploitation": null,
+      "kev_added": null
     },
     {
       "severity": "CRITICAL",
@@ -68,7 +71,9 @@
       "fixed_in": "2.0",
       "summary": "Test vuln in org.yaml:snakeyaml",
       "published": "",
-      "url": "https://osv.dev/vulnerability/GHSA-mjmj-j48q-9wg2"
+      "url": "https://osv.dev/vulnerability/GHSA-mjmj-j48q-9wg2",
+      "exploitation": null,
+      "kev_added": null
     }
   ],
   "unresolved_dependencies": []

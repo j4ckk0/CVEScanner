@@ -32,6 +32,7 @@ import java.util.function.Function;
 import javax.swing.table.AbstractTableModel;
 import org.jtools.cvescanner.cvss.Severity;
 import org.jtools.cvescanner.i18n.I18n;
+import org.jtools.cvescanner.model.Exploitation;
 import org.jtools.cvescanner.model.Finding;
 import org.jtools.cvescanner.model.PackageSummary;
 import org.jtools.cvescanner.version.Versions;
@@ -54,6 +55,10 @@ final class FindingGroups extends AbstractTableModel {
             return findings.stream().max(Comparator.comparing(Finding::severity)).orElseThrow();
         }
 
+        Exploitation.Level mostExploited() {
+            return findings.stream().map(f -> f.exploitation().level()).max(Comparator.naturalOrder()).orElseThrow();
+        }
+
         Double most(Function<Finding, Double> score) {
             return findings.stream().map(score).filter(Objects::nonNull).max(Comparator.naturalOrder()).orElse(null);
         }
@@ -68,13 +73,17 @@ final class FindingGroups extends AbstractTableModel {
     record GColumn(String key, Class<?> type, int width, Function<Group, ?> ofGroup, Function<Finding, ?> ofFinding,
                    Comparator<Object> order, Function<Finding, ?> filter) {}
 
-    static final int EXPAND = 0, PACKAGE = 1, VERSION = 2, COUNT = 3, CVE = 4, SEVERITY = 5, BASE = 6, ENV = 7,
-            CVSS = 8, FIXED_IN = 9, PUBLISHED = 10, SUMMARY = 11, ADVISORY = 12, FIX = 13, ECOSYSTEM = 14,
-            UPGRADE_TO = 15, MATCH = 16, SCOPE = 17, PATH = 18, FILE = 19;
+    static final int EXPAND = 0, PACKAGE = 1, VERSION = 2, COUNT = 3, CVE = 4, SEVERITY = 5, EXPLOITATION = 6, BASE = 7,
+            ENV = 8, CVSS = 9, FIXED_IN = 10, PUBLISHED = 11, SUMMARY = 12, ADVISORY = 13, FIX = 14, ECOSYSTEM = 15,
+            UPGRADE_TO = 16, MATCH = 17, SCOPE = 18, PATH = 19, FILE = 20;
 
     @SuppressWarnings("unchecked")
     private static Comparator<Object> natural() {
         return (a, b) -> ((Comparable<Object>) a).compareTo(b);
+    }
+
+    private static Exploitation.Level known(Exploitation.Level level) {
+        return level == Exploitation.Level.NONE_KNOWN ? null : level;
     }
 
     private static final Comparator<Object> TEXT = (a, b) -> String.CASE_INSENSITIVE_ORDER.compare(a.toString(), b.toString());
@@ -106,6 +115,9 @@ final class FindingGroups extends AbstractTableModel {
                 new GColumn("column.vulnerabilities", Integer.class, 115, g -> g.summary().vulnerabilities(), f -> null, natural(), none),
                 new GColumn("column.cve", String.class, 130, g -> "", Finding::cveText, TEXT, Finding::cveText),
                 new GColumn("column.severity", Severity.class, 120, g -> g.summary().worst(), Finding::severity, natural(), Finding::severity),
+                // nothing shown when none is known, which sorts last; the ▾ lists that too, as "—"
+                new GColumn("column.exploitation", Exploitation.Level.class, 150, g -> known(g.mostExploited()),
+                        f -> known(f.exploitation().level()), natural(), f -> f.exploitation().level()),
                 new GColumn("column.base", Double.class, 130, g -> g.most(Finding::cvss), Finding::cvss, natural(), Finding::cvss),
                 new GColumn("column.env", Double.class, 120, g -> g.most(Finding::envScore), Finding::envScore, natural(), Finding::envScore),
                 new GColumn("column.cvss", String.class, 90, g -> "", f -> Objects.requireNonNullElse(f.score().version(), ""), TEXT,
@@ -169,14 +181,14 @@ final class FindingGroups extends AbstractTableModel {
         return ascending;
     }
 
-    /** Sorted by this column, or the other way when it is the one sorted by; a severity, a score or a count the highest first. */
+    /** Sorted by this column, or the other way when it is the one sorted by; a severity, an exploitation, a score or a count the highest first. */
     void sortBy(int column) {
         if (column == EXPAND) return;
         if (column == sortColumn) ascending = !ascending;
         else {
             sortColumn = column;
             Class<?> type = columns.get(column).type();
-            ascending = !(type == Severity.class || type == Double.class || type == Integer.class);
+            ascending = !(type == Severity.class || type == Exploitation.Level.class || type == Double.class || type == Integer.class);
         }
         layout();
     }

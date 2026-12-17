@@ -34,6 +34,7 @@ import org.jtools.cvescanner.i18n.Phrase;
 import org.jtools.cvescanner.json.Json;
 import org.jtools.cvescanner.model.Dependency;
 import org.jtools.cvescanner.model.Ecosystem;
+import org.jtools.cvescanner.model.Exploitation;
 import org.jtools.cvescanner.model.Finding;
 import org.jtools.cvescanner.model.MatchBasis;
 import org.jtools.cvescanner.model.Scoring;
@@ -142,7 +143,7 @@ public final class Osv {
         var f = new Finding(Severity.UNKNOWN, null, d.ecosystem(), d.name(), d.version(), d.approximate(),
                 d.scope(), d.file(), id, cves, aliases, nextFixed(d.ecosystem(), d.version(), m.affected()),
                 summary.strip(), details, Objects.requireNonNullElse(Json.str(v, "published"), ""),
-                "https://osv.dev/vulnerability/" + id, basis, note, ratingOf(v, m.affected()));
+                "https://osv.dev/vulnerability/" + id, basis, note, ratingOf(v, m.affected()), Exploitation.NONE_KNOWN);
         return Scoring.apply(f, Environment.NONE, true);
     }
 }

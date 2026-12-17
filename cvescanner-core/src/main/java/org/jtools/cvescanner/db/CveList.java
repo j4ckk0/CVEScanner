@@ -36,6 +36,7 @@ import org.jtools.cvescanner.i18n.Phrase;
 import org.jtools.cvescanner.json.Json;
 import org.jtools.cvescanner.model.Dependency;
 import org.jtools.cvescanner.model.Ecosystem;
+import org.jtools.cvescanner.model.Exploitation;
 import org.jtools.cvescanner.model.Finding;
 import org.jtools.cvescanner.model.MatchBasis;
 import org.jtools.cvescanner.model.Scoring;
@@ -260,7 +261,7 @@ public final class CveList {
                                           : Phrase.of("match.note.name", r.product().strip()));
         var f = new Finding(Severity.UNKNOWN, null, d.ecosystem(), d.name(), d.version(), d.approximate(), d.scope(), d.file(),
                 i.id(), List.of(i.id()), List.of(), fixedVersion(d.ecosystem(), d.version(), r), i.summary(), i.details(),
-                i.published(), "https://www.cve.org/CVERecord?id=" + i.id(), basis, note, i.rating());
+                i.published(), "https://www.cve.org/CVERecord?id=" + i.id(), basis, note, i.rating(), Exploitation.NONE_KNOWN);
         return Scoring.apply(f, Environment.NONE, true);
     }
 }

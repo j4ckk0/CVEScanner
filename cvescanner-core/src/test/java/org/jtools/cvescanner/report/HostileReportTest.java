@@ -59,7 +59,7 @@ class HostileReportTest {
         return new Finding(Severity.HIGH, score, Ecosystem.NPM, "pkg`<b>x</b>", "1.0" + TAGS, false, new DependencyScope.Direct("direct"), "dir/" + TAGS,
                 "GHSA-x)](javascript:alert(1))", List.of("CVE-1" + TAGS), List.of(), "", FORMULA + TAGS, "details",
                 "", "https://osv.dev/vulnerability/GHSA-x)](javascript:alert(1))", MatchBasis.ADVISORY,
-                Phrase.of("match.note.advisory"), rating);
+                Phrase.of("match.note.advisory"), rating, null);
     }
 
     private static ScanResult result(Finding f) {

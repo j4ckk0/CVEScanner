@@ -148,7 +148,7 @@ class RecheckTest {
         var fromProject = Phrase.of("warning.skipped", "pom.xml", "said by a project");
         var analysis = new ScanResult(dir, List.of(), List.of(), List.of(), Map.of(), Map.of(), List.of(fromProject, fromDatabase),
                 Ignores.NONE, ScanMode.SOURCES, Resolution.NONE, null,
-                new ScanFacts(List.of(), List.of(fromDatabase), List.of(Ecosystem.NPM), 40L, List.of(), List.of()));
+                new ScanFacts(List.of(), List.of(fromDatabase), List.of(Ecosystem.NPM), 40L, List.of(), List.of(), false));
         var again = Engine.recheck(analysis, List.of(GHSA), options(null, 0, TODAY, false), QUIET);
         assertEquals(List.of(fromProject), again.warnings());
         assertEquals(ScanFacts.NONE, again.facts());

@@ -3,6 +3,21 @@
 What each version brought, newest first. The GitHub Releases carry the same notes with the downloads and their
 checksums.
 
+## Unreleased
+
+- **Which vulnerabilities are being exploited**, as CISA states it: an *Exploitation* column after *Severity* —
+  *Exploited (CISA KEV since …)*, *Exploited*, *Proof of concept* —, sortable and filtered by its ▾, a line in the
+  finding's details, a column in `report.md`'s tables and the count of findings known to be exploited under its
+  summary. Read from the CVE List (CISA's "Vulnrichment" in its records) and from NVD's feeds (the KEV date), from
+  every record, so that a GitHub advisory's finding is said exploited too: the default download, the GitHub
+  Advisory Database and NVD's feeds, gives the KEV catalogue. With the advisories alone, exploitation is said not
+  known. Scores and severities are unchanged.
+- **`--fail-on-exploited`**: exit code 2 when a finding is known to be exploited (active, or in the KEV catalogue).
+- `findings.csv` gains two last columns, `Exploitation` and `KEV added`; `findings.json` the keys `exploitation`,
+  `kev_added` and `exploitation_data`. The analysis file keeps them; 1.9 to 1.12 still open it, and the files they
+  wrote open with no exploitation known.
+- The databases' index cache is read again from the zips once, the first scan after the update.
+
 ## 1.12 — 2026-12-17
 
 - ***Help ▸ Download the databases…***: where each database is downloaded — the GitHub Advisory Database, the CVE

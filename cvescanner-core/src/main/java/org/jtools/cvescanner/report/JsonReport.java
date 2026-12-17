@@ -61,6 +61,7 @@ final class JsonReport {
         scoring.put("integrity_requirement", env.integrity().code);
         scoring.put("availability_requirement", env.availability().code);
         root.put("scoring", scoring);
+        root.put("exploitation_data", r.facts().exploitationData());
         var resolution = r.resolution();
         if (resolution.mavenRepository() != null) {
             root.put("maven_repository", resolution.mavenRepository().toString().replace('\\', '/'));
@@ -138,6 +139,8 @@ final class JsonReport {
         m.put("summary", f.summary());
         m.put("published", f.published());
         m.put("url", f.url());
+        m.put("exploitation", f.exploitation().known() ? f.exploitation().level().code() : null);
+        m.put("kev_added", f.exploitation().kevAdded());
         return m;
     }
 }

@@ -12,6 +12,7 @@
     "integrity_requirement": "X",
     "availability_requirement": "X"
   },
+  "exploitation_data": false,
   "findings": [
     {
       "severity": "CRITICAL",
@@ -39,7 +40,9 @@
       "fixed_in": "3.1.13",
       "summary": "Test vuln in Django",
       "published": "",
-      "url": "https://osv.dev/vulnerability/GHSA-68w8-qjq3-2gfm"
+      "url": "https://osv.dev/vulnerability/GHSA-68w8-qjq3-2gfm",
+      "exploitation": null,
+      "kev_added": null
     },
     {
       "severity": "CRITICAL",
@@ -67,7 +70,9 @@
       "fixed_in": "5.4",
       "summary": "Test vuln in PyYAML",
       "published": "",
-      "url": "https://osv.dev/vulnerability/GHSA-8q59-q68h-6hv4"
+      "url": "https://osv.dev/vulnerability/GHSA-8q59-q68h-6hv4",
+      "exploitation": null,
+      "kev_added": null
     },
     {
       "severity": "CRITICAL",
@@ -95,7 +100,9 @@
       "fixed_in": "3.1.13",
       "summary": "Test vuln in Django",
       "published": "",
-      "url": "https://osv.dev/vulnerability/GHSA-68w8-qjq3-2gfm"
+      "url": "https://osv.dev/vulnerability/GHSA-68w8-qjq3-2gfm",
+      "exploitation": null,
+      "kev_added": null
     },
     {
       "severity": "CRITICAL",
@@ -123,7 +130,9 @@
       "fixed_in": "5.4",
       "summary": "Test vuln in PyYAML",
       "published": "",
-      "url": "https://osv.dev/vulnerability/GHSA-8q59-q68h-6hv4"
+      "url": "https://osv.dev/vulnerability/GHSA-8q59-q68h-6hv4",
+      "exploitation": null,
+      "kev_added": null
     },
     {
       "severity": "HIGH",
@@ -151,7 +160,9 @@
       "fixed_in": "1.26.5",
       "summary": "Test vuln in urllib3",
       "published": "",
-      "url": "https://osv.dev/vulnerability/GHSA-q2q7-5pp4-w6pg"
+      "url": "https://osv.dev/vulnerability/GHSA-q2q7-5pp4-w6pg",
+      "exploitation": null,
+      "kev_added": null
     },
     {
       "severity": "HIGH",
@@ -179,7 +190,9 @@
       "fixed_in": "1.26.5",
       "summary": "Test vuln in urllib3",
       "published": "",
-      "url": "https://osv.dev/vulnerability/GHSA-q2q7-5pp4-w6pg"
+      "url": "https://osv.dev/vulnerability/GHSA-q2q7-5pp4-w6pg",
+      "exploitation": null,
+      "kev_added": null
     },
     {
       "severity": "MEDIUM",
@@ -207,7 +220,9 @@
       "fixed_in": "2.11.3",
       "summary": "Test vuln in Jinja2",
       "published": "",
-      "url": "https://osv.dev/vulnerability/GHSA-g3rq-g295-4j3m"
+      "url": "https://osv.dev/vulnerability/GHSA-g3rq-g295-4j3m",
+      "exploitation": null,
+      "kev_added": null
     },
     {
       "severity": "MEDIUM",
@@ -235,7 +250,9 @@
       "fixed_in": "2.11.3",
       "summary": "Test vuln in Jinja2",
       "published": "",
-      "url": "https://osv.dev/vulnerability/GHSA-g3rq-g295-4j3m"
+      "url": "https://osv.dev/vulnerability/GHSA-g3rq-g295-4j3m",
+      "exploitation": null,
+      "kev_added": null
     },
     {
       "severity": "MEDIUM",
@@ -263,7 +280,9 @@
       "fixed_in": "2.31.0",
       "summary": "Test vuln in requests",
       "published": "",
-      "url": "https://osv.dev/vulnerability/GHSA-j8r2-6x86-q33q"
+      "url": "https://osv.dev/vulnerability/GHSA-j8r2-6x86-q33q",
+      "exploitation": null,
+      "kev_added": null
     },
     {
       "severity": "MEDIUM",
@@ -291,7 +310,9 @@
       "fixed_in": "2.31.0",
       "summary": "Test vuln in requests",
       "published": "",
-      "url": "https://osv.dev/vulnerability/GHSA-j8r2-6x86-q33q"
+      "url": "https://osv.dev/vulnerability/GHSA-j8r2-6x86-q33q",
+      "exploitation": null,
+      "kev_added": null
     },
     {
       "severity": "MEDIUM",
@@ -319,7 +340,9 @@
       "fixed_in": "2.31.0",
       "summary": "Test vuln in requests",
       "published": "",
-      "url": "https://osv.dev/vulnerability/GHSA-j8r2-6x86-q33q"
+      "url": "https://osv.dev/vulnerability/GHSA-j8r2-6x86-q33q",
+      "exploitation": null,
+      "kev_added": null
     }
   ],
   "unresolved_dependencies": [

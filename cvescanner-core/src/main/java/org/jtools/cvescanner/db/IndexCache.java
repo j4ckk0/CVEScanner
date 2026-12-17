@@ -38,16 +38,18 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 import org.jtools.cvescanner.cvss.Rating;
 import org.jtools.cvescanner.cvss.Severity;
 import org.jtools.cvescanner.json.Json;
+import org.jtools.cvescanner.model.Exploitation;
 
 /**
  * The index of a database file kept between scans, beside the program: the file's records for every name scanned so
- * far, and what the file holds (its kind, its record count, its newest date). Valid while the file keeps its path, size
+ * far, and what the file holds (its kind, its record count, its newest date, what CISA says of exploitation). Valid while the file keeps its path, size
  * and modification time, and the program its version and cache format; a scan wanting a name not covered reads the zip
  * again, for the names wanted and those covered. A cache file that cannot be read is ignored; one that cannot be written,
  * left.
@@ -55,7 +57,7 @@ import org.jtools.cvescanner.json.Json;
 final class IndexCache {
 
     /** Raised when what is kept changes: a cache of another format is read again from the zip. */
-    private static final int FORMAT = 1;
+    private static final int FORMAT = 2;
 
     /** A file's part as kept, and the names it was read for. */
     record Cached(VulnDb.Part part, VulnDb.Wanted covered) {}
@@ -212,6 +214,23 @@ final class IndexCache {
         doc.put("infos", infos);
         doc.put("cve", cve);
         doc.put("nvd", nvd);
+        // by level, the catalogue's CVEs with their date: a CVE List holds tens of thousands of them
+        var kev = new TreeMap<String, Object>();
+        var active = new TreeSet<String>();
+        var poc = new TreeSet<String>();
+        part.exploitation.forEach((id, e) -> {
+            switch (e.level()) {
+                case KEV -> kev.put(id, e.kevAdded());
+                case ACTIVE -> active.add(id);
+                case POC -> poc.add(id);
+                case NONE_KNOWN -> { }
+            }
+        });
+        var exploitation = new LinkedHashMap<String, Object>();
+        exploitation.put("kev", kev);
+        exploitation.put("active", List.copyOf(active));
+        exploitation.put("poc", List.copyOf(poc));
+        doc.put("exploitation", exploitation);
     }
 
     @SuppressWarnings("unchecked")
@@ -246,6 +265,10 @@ final class IndexCache {
                     Json.str(m, "endIncluding"), Json.str(m, "endExcluding"));
             part.nvd.computeIfAbsent(rule.product(), _ -> new ArrayList<>()).add(rule);
         }
+        var exploitation = Json.obj(doc.get("exploitation"));
+        for (Object id : Json.arr(exploitation.get("poc"))) part.exploitation.put((String) id, Exploitation.PROOF_OF_CONCEPT);
+        for (Object id : Json.arr(exploitation.get("active"))) part.exploitation.put((String) id, Exploitation.ACTIVE);
+        Json.obj(exploitation.get("kev")).forEach((id, added) -> part.exploitation.put(id, Exploitation.kev((String) added)));
         return part;
     }
 

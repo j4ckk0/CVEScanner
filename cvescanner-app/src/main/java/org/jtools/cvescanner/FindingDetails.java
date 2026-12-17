@@ -123,6 +123,10 @@ final class FindingDetails {
             row(scores, "details.other", I18n.text("details.other.value", SwingText.html(Cvss.version(other)), otherScore == null ? "—" : SwingText.score(otherScore))
                     + " <font color='gray'>" + SwingText.html(other) + "</font>");
         }
+        if (f.exploitation().known())
+            row(scores, "details.exploitation", (f.exploitation().exploited() ? "<b><font color='"
+                    + SwingText.hex(SeverityColors.of(Severity.CRITICAL)) + "'>" + SwingText.html(f.exploitation().label()) + "</font></b>"
+                    : SwingText.html(f.exploitation().label())) + " <font color='gray'>" + I18n.text("details.exploitation.source") + "</font>");
         card(sb, "details.card.scores", table(scores));
 
         var match = new StringBuilder();

@@ -33,11 +33,14 @@ import org.jtools.cvescanner.i18n.Phrase;
  * @param oldestDatabaseDays the age in days of the oldest database over the age limit; null when none is
  * @param mavenUnchecked     what Maven's transitive resolution could not follow: poms missing, versions unresolved
  * @param gradleUnchecked    the same for Gradle's
+ * @param exploitationData   whether a database read carries what CISA says of exploitation (the CVE List, NVD's feeds):
+ *                           without one, a finding not said exploited is not known either way
  */
 public record ScanFacts(List<Phrase> ignoreFileWarnings, List<Phrase> databaseWarnings, List<Ecosystem> uncovered,
-                        Long oldestDatabaseDays, List<Phrase> mavenUnchecked, List<Phrase> gradleUnchecked) {
+                        Long oldestDatabaseDays, List<Phrase> mavenUnchecked, List<Phrase> gradleUnchecked,
+                        boolean exploitationData) {
 
-    public static final ScanFacts NONE = new ScanFacts(List.of(), List.of(), List.of(), null, List.of(), List.of());
+    public static final ScanFacts NONE = new ScanFacts(List.of(), List.of(), List.of(), null, List.of(), List.of(), false);
 
     public ScanFacts {
         ignoreFileWarnings = List.copyOf(ignoreFileWarnings);

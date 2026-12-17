@@ -13,6 +13,7 @@
     "integrity_requirement": "X",
     "availability_requirement": "X"
   },
+  "exploitation_data": true,
   "findings": [
     {
       "severity": "CRITICAL",
@@ -40,7 +41,9 @@
       "fixed_in": "1.10.0",
       "summary": "Test vuln in org.apache.commons:commons-text",
       "published": "",
-      "url": "https://osv.dev/vulnerability/GHSA-599f-7c49-w659"
+      "url": "https://osv.dev/vulnerability/GHSA-599f-7c49-w659",
+      "exploitation": null,
+      "kev_added": null
     },
     {
       "severity": "CRITICAL",
@@ -68,7 +71,9 @@
       "fixed_in": "2.15.0",
       "summary": "Test vuln in org.apache.logging.log4j:log4j-core",
       "published": "",
-      "url": "https://osv.dev/vulnerability/GHSA-jfh8-c2jp-5v3q"
+      "url": "https://osv.dev/vulnerability/GHSA-jfh8-c2jp-5v3q",
+      "exploitation": null,
+      "kev_added": null
     },
     {
       "severity": "CRITICAL",
@@ -96,7 +101,9 @@
       "fixed_in": "1.2.6",
       "summary": "Test vuln in minimist",
       "published": "",
-      "url": "https://osv.dev/vulnerability/GHSA-xvch-5gv4-984h"
+      "url": "https://osv.dev/vulnerability/GHSA-xvch-5gv4-984h",
+      "exploitation": null,
+      "kev_added": null
     },
     {
       "severity": "CRITICAL",
@@ -122,7 +129,9 @@
       "fixed_in": "1.1.1l",
       "summary": "SM2 decryption buffer overflow",
       "published": "2022-10-13T00:00:00.000Z",
-      "url": "https://www.cve.org/CVERecord?id=CVE-2021-3711"
+      "url": "https://www.cve.org/CVERecord?id=CVE-2021-3711",
+      "exploitation": null,
+      "kev_added": null
     },
     {
       "severity": "CRITICAL",
@@ -150,7 +159,9 @@
       "fixed_in": "1.10.0",
       "summary": "Test vuln in org.apache.commons:commons-text",
       "published": "",
-      "url": "https://osv.dev/vulnerability/GHSA-599f-7c49-w659"
+      "url": "https://osv.dev/vulnerability/GHSA-599f-7c49-w659",
+      "exploitation": null,
+      "kev_added": null
     },
     {
       "severity": "CRITICAL",
@@ -178,7 +189,9 @@
       "fixed_in": "2.15.0",
       "summary": "Test vuln in org.apache.logging.log4j:log4j-core",
       "published": "",
-      "url": "https://osv.dev/vulnerability/GHSA-jfh8-c2jp-5v3q"
+      "url": "https://osv.dev/vulnerability/GHSA-jfh8-c2jp-5v3q",
+      "exploitation": null,
+      "kev_added": null
     },
     {
       "severity": "HIGH",
@@ -206,7 +219,9 @@
       "fixed_in": "4.17.21",
       "summary": "Test vuln in lodash",
       "published": "",
-      "url": "https://osv.dev/vulnerability/GHSA-35jh-r3h4-6jhm"
+      "url": "https://osv.dev/vulnerability/GHSA-35jh-r3h4-6jhm",
+      "exploitation": null,
+      "kev_added": null
     },
     {
       "severity": "MEDIUM",
@@ -234,7 +249,9 @@
       "fixed_in": "2.31.0",
       "summary": "Test vuln in Requests",
       "published": "",
-      "url": "https://osv.dev/vulnerability/GHSA-j8r2-6x86-q33q"
+      "url": "https://osv.dev/vulnerability/GHSA-j8r2-6x86-q33q",
+      "exploitation": null,
+      "kev_added": null
     }
   ],
   "unresolved_dependencies": []

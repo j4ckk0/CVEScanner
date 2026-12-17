@@ -31,6 +31,7 @@ import org.jtools.cvescanner.engine.Engine;
 import org.jtools.cvescanner.i18n.I18n;
 import org.jtools.cvescanner.i18n.I18nLanguage;
 import org.jtools.cvescanner.i18n.Phrase;
+import org.jtools.cvescanner.model.Exploitation;
 import org.jtools.cvescanner.model.Finding;
 import org.jtools.cvescanner.model.Ignores;
 import org.jtools.cvescanner.model.ScanListener;
@@ -53,7 +54,8 @@ public final class Cli {
     }
 
     /**
-     * Scans, writes the reports in the language in use, says the counts; 0, 1 on an error, 2 past --fail-on, 3 when a
+     * Scans, writes the reports in the language in use, says the counts; 0, 1 on an error, 2 past --fail-on or on a
+     * finding known to be exploited with --fail-on-exploited, 3 when a
      * fix confirmed by --yes could not be applied. The findings the ignore file sets aside, and those the filters drop,
      * are out of the counts and of --fail-on. With --apply-fixes and --yes, the reports are those of a new scan.
      * --ignore-add, --ignore-remove and --ignore-list edit or list the ignore file instead, and scan nothing.
@@ -79,6 +81,8 @@ public final class Cli {
                 if (!Files.isDirectory(o.scanDir)) throw new IOException(I18n.text("error.scanDirMissing", o.scanDir));
                 r = Engine.scan(o.scanDir, o.dbFiles, o.scanOptions(), l);
             }
+            // a gate that could never close: said, rather than passing in silence
+            if (o.failOnExploited && !r.facts().exploitationData()) l.warn(Phrase.of("cli.failExploited.noData"));
             var split = split(o, r, l);
             CliFixes.Result fixes = null;
             if (o.applyFixes) {
@@ -103,6 +107,10 @@ public final class Cli {
                 System.out.printf("  %-9s %d%n", s.label(language).toUpperCase(language.locale()), counts.get(s));
             System.out.printf("  %-9s %s%n", I18n.text("cli.total"),
                     I18n.text("cli.total.detail", findings.size(), findings.stream().map(Finding::id).distinct().count()));
+            if (r.facts().exploitationData())
+                System.out.printf("  %-9s %s%n", I18n.text("cli.exploited"), I18n.text("cli.exploited.detail",
+                        findings.stream().filter(f -> f.exploitation().exploited()).count(),
+                        findings.stream().filter(f -> f.exploitation().level() == Exploitation.Level.KEV).count()));
             if (r.ignores().said()) {
                 var by = new java.util.ArrayList<String>();
                 if (r.ignores().read()) by.add(r.ignores().shown());
@@ -113,6 +121,10 @@ public final class Cli {
             for (Path p : written) System.out.println("  " + p.toAbsolutePath());
             if (o.failOn != null && findings.stream().anyMatch(f -> f.severity().compareTo(o.failOn) >= 0)) {
                 System.out.println("\n" + I18n.text("cli.fail", o.failOn.label(language).toUpperCase(language.locale())));
+                return 2;
+            }
+            if (o.failOnExploited && findings.stream().anyMatch(f -> f.exploitation().exploited())) {
+                System.out.println("\n" + I18n.text("cli.failExploited"));
                 return 2;
             }
             return fixes != null && fixes.failed() > 0 ? 3 : 0;
