@@ -124,6 +124,7 @@ final class JsonReport {
         m.put("base_vector", f.score().baseVector());
         m.put("env_score", f.envScore());
         m.put("env_vector", f.score().envVector());
+        m.put("env_nomenclature", f.score().envNomenclature());
         m.put("ecosystem", f.ecosystem().id());
         m.put("package", f.pkg());
         m.put("version", f.version());

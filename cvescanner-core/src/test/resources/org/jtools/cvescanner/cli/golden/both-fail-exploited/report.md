@@ -75,7 +75,7 @@ Known to be exploited: **1** of the findings above, 1 of them in CISA's catalogu
 | Severity | Exploitation | Base score | Environment score | Package | Version | Scope | Advisory | Match | CVE | Fixed in | Summary |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | CRITICAL | — | — | — | `minimist` | 1.2.5 | transitive (dev) | [GHSA-xvch-5gv4-984h](https://osv.dev/vulnerability/GHSA-xvch-5gv4-984h) | Advisory | CVE-2021-44906 | 1.2.6 | Test vuln in minimist |
-| HIGH | — | 8.6 (v4.0) | — | `lodash` | 4.17.15 | direct | [GHSA-35jh-r3h4-6jhm](https://osv.dev/vulnerability/GHSA-35jh-r3h4-6jhm) | Advisory | CVE-2021-23337 | 4.17.21 | Test vuln in lodash |
+| HIGH | None known to CISA | 8.6 (v4.0) | — | `lodash` | 4.17.15 | direct | [GHSA-35jh-r3h4-6jhm](https://osv.dev/vulnerability/GHSA-35jh-r3h4-6jhm) | Advisory | CVE-2021-23337 | 4.17.21 | Test vuln in lodash |
 
 ### `npm-nolock/package.json`
 
@@ -89,7 +89,7 @@ Known to be exploited: **1** of the findings above, 1 of them in CISA's catalogu
 | Severity | Exploitation | Base score | Environment score | Package | Version | Scope | Advisory | Match | CVE | Fixed in | Summary |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | CRITICAL | — | — | — | `minimist` | 1.2.5 | direct | [GHSA-xvch-5gv4-984h](https://osv.dev/vulnerability/GHSA-xvch-5gv4-984h) | Advisory | CVE-2021-44906 | 1.2.6 | Test vuln in minimist |
-| HIGH | — | 8.6 (v4.0) | — | `lodash` | 4.17.20 | direct | [GHSA-35jh-r3h4-6jhm](https://osv.dev/vulnerability/GHSA-35jh-r3h4-6jhm) | Advisory | CVE-2021-23337 | 4.17.21 | Test vuln in lodash |
+| HIGH | None known to CISA | 8.6 (v4.0) | — | `lodash` | 4.17.20 | direct | [GHSA-35jh-r3h4-6jhm](https://osv.dev/vulnerability/GHSA-35jh-r3h4-6jhm) | Advisory | CVE-2021-23337 | 4.17.21 | Test vuln in lodash |
 
 ## Dependencies that could not be checked (3)
 
@@ -105,4 +105,4 @@ Known to be exploited: **1** of the findings above, 1 of them in CISA's catalogu
 - npm results include transitive dependencies when a lockfile is present.
 - A match means the version is inside an advisory's affected range; whether the vulnerable code is reachable in your application still needs review.
 - *CVE name match ⚠* findings come from CVE List records that describe the product only by name (e.g. product `commons-text`, vendor `Apache Software Foundation`); check that they really refer to your package. The GitHub Advisory Database gives exact package matches.
-- *Base score* is computed from the advisory's CVSS vector (version in brackets), or the advisory's rating when there is no vector. *Environment score* applies the chosen environment (security requirements and maximum attack vector) as CVSS environmental metrics. `MAL-` advisories are known-malicious packages and are rated CRITICAL.
+- *Base score* is computed from the advisory's CVSS vector (version in brackets), or the advisory's rating when there is no vector. *Environment score* applies the chosen environment (security requirements and maximum attack vector) as CVSS environmental metrics; in CVSS 4.0 it also takes what CISA says of exploitation as Exploit Maturity (*Attacked* when exploited, *POC* for a proof of concept, *Unreported* when CISA knows of neither), the score then named CVSS-BTE. `MAL-` advisories are known-malicious packages and are rated CRITICAL.

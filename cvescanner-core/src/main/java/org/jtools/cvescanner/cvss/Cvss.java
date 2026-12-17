@@ -57,6 +57,12 @@ public final class Cvss {
         return m;
     }
 
+    /** One metric's value in the vector, null when it does not set it or is malformed. */
+    public static String metric(String vector, String key) {
+        var m = parse(vector);
+        return m == null ? null : m.get(key);
+    }
+
     /** Base score only (threat/temporal and environmental metrics ignored); null if the vector is invalid. */
     public static Double baseScore(String vector) {
         var m = parse(vector);
@@ -80,11 +86,39 @@ public final class Cvss {
     private static final List<String> V3_ORDER = List.of("AV", "AC", "PR", "UI", "S", "C", "I", "A", "E", "RL", "RC",
             "CR", "IR", "AR", "MAV", "MAC", "MPR", "MUI", "MS", "MC", "MI", "MA");
     private static final List<String> AV_ORDER = List.of("N", "A", "L", "P");   // most to least exposed
+    private static final List<String> E_SEVERITY = List.of("A", "P", "U");      // CVSS 4.0's, most to least severe
+    private static final List<String> V4_ENVIRONMENTAL = List.of("CR", "IR", "AR", "MAV", "MAC", "MAT", "MPR", "MUI",
+            "MVC", "MVI", "MVA", "MSC", "MSI", "MSA");
+
+    /**
+     * The name CVSS 4.0 gives a score by the metric groups its vector sets: CVSS-B (base), CVSS-BT (and threat),
+     * CVSS-BE (and environmental), CVSS-BTE; null for another version, which has no such names.
+     */
+    public static String nomenclature(String vector) {
+        var m = parse(vector);
+        if (m == null || !isV4(vector)) return null;
+        boolean threat = !m.getOrDefault("E", "X").equals("X");
+        boolean environmental = V4_ENVIRONMENTAL.stream().anyMatch(k -> !m.getOrDefault(k, "X").equals("X"));
+        return "CVSS-B" + (threat ? "T" : "") + (environmental ? "E" : "");
+    }
 
     /** Returns the vector with the environment's security requirements and attack-vector cap applied. */
     public static String applyEnvironment(String vector, Environment env) {
+        return applyEnvironment(vector, env, null);
+    }
+
+    /**
+     * Returns the vector with the environment applied and, in a CVSS 4.0 vector, this Exploit Maturity (A, P, U; null
+     * for none): the one the vector carries is kept when it is the more severe, a statement of exploitation older or
+     * newer than the other being no reason to lower it. CVSS 3.x vectors keep their own.
+     */
+    public static String applyEnvironment(String vector, Environment env, String exploitMaturity) {
         var m = parse(vector);
         if (m == null) return null;
+        if (exploitMaturity != null && isV4(vector)) {
+            String own = m.getOrDefault("E", "X");
+            if (own.equals("X") || E_SEVERITY.indexOf(exploitMaturity) < E_SEVERITY.indexOf(own)) m.put("E", exploitMaturity);
+        }
         for (String k : List.of("CR", "IR", "AR")) m.remove(k);
         if (env.confidentiality() != Requirement.NOT_DEFINED) m.put("CR", env.confidentiality().code);
         if (env.integrity() != Requirement.NOT_DEFINED) m.put("IR", env.integrity().code);

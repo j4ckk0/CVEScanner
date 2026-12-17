@@ -125,7 +125,7 @@ public final class VulnDb {
         final Map<String, Map<String, List<Osv.Match>>> osv = new HashMap<>();
         final Map<String, List<CveList.Rule>> cve = new HashMap<>();
         final Map<String, List<NvdFeed.Rule>> nvd = new HashMap<>();
-        /** What CISA says of each CVE exploited or that could be, from every record of the file, whatever the names. */
+        /** What CISA says of each CVE's exploitation, from every record of the file, whatever the names. */
         final Map<String, Exploitation> exploitation = new HashMap<>();
         DatabaseKind kind;
         int records;

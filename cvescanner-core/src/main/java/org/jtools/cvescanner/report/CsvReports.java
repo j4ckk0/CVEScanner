@@ -77,12 +77,13 @@ final class CsvReports {
      * findings.csv: a row per finding, its columns in the order and under the English names of the window's findings
      * table (its package's advisory count and version to upgrade to repeated on each of its rows), then what only the
      * file gives: the base severity, the two vectors, the environment, whether the version is approximate, the link;
-     * last, what CISA says of exploitation (kev, active, poc or empty) and the day the CVE entered its catalogue.
+     * then what CISA says of exploitation (kev, active, poc, none or empty) and the day the CVE entered its catalogue;
+     * last, the environment score's CVSS 4.0 name (CVSS-BE, CVSS-BTE).
      */
     static String findings(List<Finding> findings, Environment env) {
         var sb = new StringBuilder("Package,Version,Vulnerabilities,CVE,Severity,CVSS base score,Environment score,CVSS version,"
                 + "Fixed in,Published,Summary,Advisory,Ecosystem,Upgrade to,Match,Scope,Path,File,"
-                + "Base severity,CVSS base vector,Environment vector,Environment,Approximate,URL,Exploitation,KEV added\n");
+                + "Base severity,CVSS base vector,Environment vector,Environment,Approximate,URL,Exploitation,KEV added,Environment nomenclature\n");
         var packages = new HashMap<List<Object>, PackageSummary>();
         for (PackageSummary p : PackageSummary.of(findings)) packages.put(List.of(p.ecosystem(), p.pkg(), p.version()), p);
         for (var f : findings) {
@@ -91,7 +92,8 @@ final class CsvReports {
                     f.envScore(), f.score().version(), f.fixedIn(), f.publishedDate(), f.summary(), f.id(), f.ecosystem().id(),
                     p.upgradeTo(I18nLanguage.ENGLISH), f.basis().name(), f.scope().label(), f.folder(), f.file(),
                     f.score().baseSeverity(), f.score().baseVector(), f.score().envVector(), env.name(I18nLanguage.ENGLISH),
-                    f.approximate(), f.url(), f.exploitation().level().code(), f.exploitation().kevAdded()).map(CsvReports::cell).collect(Collectors.joining(","))).append('\n');
+                    f.approximate(), f.url(), f.exploitation().level().code(), f.exploitation().kevAdded(),
+                    f.score().envNomenclature()).map(CsvReports::cell).collect(Collectors.joining(","))).append('\n');
         }
         return sb.toString();
     }

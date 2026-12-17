@@ -114,6 +114,12 @@ final class MarkdownReport {
         return score == null ? "—" : String.format(language.locale(), "%.1f", score) + (version != null ? " (v" + version + ")" : "");
     }
 
+    /** The environment score, with its CVSS 4.0 name: "5.9 (CVSS-BTE)". */
+    private static String envScoreText(Finding f, I18nLanguage language) {
+        String nomenclature = f.score().envNomenclature();
+        return scoreText(f.envScore(), null, language) + (f.envScore() != null && nomenclature != null ? " (" + nomenclature + ")" : "");
+    }
+
     /** A severity in a report's table, in capitals: CRITICAL, CRITIQUE. */
     private static String severity(Severity s, I18nLanguage language) {
         return s.label(language).toUpperCase(language.locale());
@@ -189,7 +195,7 @@ final class MarkdownReport {
                 list.stream().sorted(Finding.ORDER).forEach(f -> sb.append("| %s | %s | %s | %s | `%s` | %s | %s | %s | %s | %s | %s | %s |\n".formatted(
                         severity(f.severity(), language), f.exploitation().known() ? f.exploitation().label(language) : "—",
                         scoreText(f.cvss(), f.score().version(), language),
-                        scoreText(f.envScore(), null, language), code(f.pkg()), md(f.version()),
+                        envScoreText(f, language), code(f.pkg()), md(f.version()),
                         md(f.scope().label()), link(f.id(), f.url()), f.basis().label(language), f.cves().isEmpty() ? "—" : md(f.cveText()),
                         f.fixedIn().isEmpty() ? "—" : md(f.fixedIn()), md(shorten(f.summary(), 110)))));
                 sb.append('\n');

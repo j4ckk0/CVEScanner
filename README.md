@@ -276,9 +276,10 @@ a fix confirmed by `--yes` could not be applied. Without a display the program g
 The reports, in the `-o` folder: `report.md` (in the language chosen), `findings.csv` and `findings.json` (in English;
 `findings.csv` a row per finding, its columns in the order and under the names of the window's findings table, then
 the base severity, the two CVSS vectors, the environment, whether the version is approximate and the advisory's link,
-and last its exploitation, `kev`, `active`, `poc` or empty, and the day it entered CISA's KEV catalogue — the window's
-*Exploitation* column, kept last so that the columns before it keep their places; `findings.json` gives the same as
-`exploitation` and `kev_added`, and `exploitation_data` says whether a database read carried any),
+then its exploitation, `kev`, `active`, `poc`, `none` or empty, and the day it entered CISA's KEV catalogue — the
+window's *Exploitation* column —, and last the environment score's CVSS 4.0 name, `CVSS-BE` or `CVSS-BTE`, kept last
+so that the columns before them keep their places; `findings.json` gives the same as `exploitation`, `kev_added` and
+`env_nomenclature`, and `exploitation_data` says whether a database read carried any),
 `dependencies.csv`, the dependency tree in a spreadsheet (a row per dependency, each followed by what it brings, with
 its depth, its path from the declared one, `jackson-dataformat-yaml 2.14.2 > snakeyaml 1.33`, and its findings' count,
 worst severity and advisories; empty depth when the lockfile does not record what brings it, as Gradle's lockfile
@@ -466,9 +467,10 @@ any other.
   A dependency whose pom is not in the cache is said in one warning; a version-less declaration no platform resolves
   is listed among the unchecked.
 - **Exploitation** (a column after *Severity*, a line in the details): *Exploited (CISA KEV since …)*, *Exploited*,
-  *Proof of concept*, as CISA states it; empty when nothing is known, which may be that no database read carries it
-  (see [The databases](#the-databases)). It changes no score and no severity; sorted by it, the findings to fix first
-  come first, and its ▾ keeps them alone.
+  *Proof of concept*, *None known to CISA*, as CISA states it; empty when nothing is known, which may be that no database read carries it
+  (see [The databases](#the-databases)). The base score stays; in CVSS 4.0, the environment score takes it as Exploit
+  Maturity (see [CVSS scores and environments](#cvss-scores-and-environments)). Sorted by it, the findings to fix
+  first come first, and its ▾ keeps them alone.
 - A finding means the version is in an advisory's affected range; whether the vulnerable code is used by your
   application still needs a human eye.
 
@@ -482,6 +484,7 @@ presets fill in its metrics, to adjust freely:
 |---|---|---|
 | **Reachable** | Modified Attack Vector (MAV) | *Internal network only*: network attacks count as adjacent; *Local access only*: network and adjacent ones as local |
 | **Confidentiality / Integrity / Availability** | Security Requirements CR / IR / AR | how much a breach of each would hurt the system; *Not defined* is CVSS's default (neutral in 3.x, high in 4.0) |
+| (what CISA says, not a setting) | Exploit Maturity E, CVSS 4.0 only | *Attacked* when CISA says the CVE exploited or lists it in KEV, *POC* for a proof of concept, *Unreported* when it says it knows of neither; left undefined, which CVSS scores as attacked, when no database read says anything of it |
 
 | Preset | Reachable | C | I | A |
 |---|---|---|---|---|
@@ -490,6 +493,14 @@ presets fill in its metrics, to adjust freely:
 | Internal network service | internal | Medium | Medium | Medium |
 | Air-gapped / offline system | local | Medium | Medium | Medium |
 | Developer workstation / CI only | internal | Medium | High | Low |
+
+With CVSS 4.0, CISA's statement is the threat intelligence the specification asks Exploit Maturity to be set from,
+so an environment's score takes it too, and is named **CVSS-BTE** (base, threat, environmental; CVSS-BE without it)
+in the details, `report.md`, `findings.csv` and `findings.json`. The score is never above the one with Exploit
+Maturity left undefined: a CVE CISA knows no exploitation of may fall under `--fail-on`'s level. Vectors that set their own Exploit Maturity keep it when it is
+the more severe; CVSS 3.x vectors keep their temporal metrics as published; without an environment, the base score
+is the one published. The method is FIRST's, its vector given in full for anyone to score again; the values are the
+environment you chose and what CISA states, and neither FIRST nor CISA vouches for the result.
 
 An advisory with a rating and no vector keeps its rating. Example: Log4Shell, CVSS 4.0 base 10.0, scores 8.8 on an
 air-gapped system. The CVSS 4.0 scoring is ported from the FIRST/Red Hat reference calculator (BSD 2-Clause, see

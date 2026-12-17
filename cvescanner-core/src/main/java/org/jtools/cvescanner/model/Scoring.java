@@ -28,7 +28,7 @@ import org.jtools.cvescanner.cvss.Rating;
 import org.jtools.cvescanner.cvss.Score;
 import org.jtools.cvescanner.cvss.Severity;
 
-/** Applies the chosen CVSS version and environment to a finding. */
+/** Applies the chosen CVSS version and environment, and in CVSS 4.0 what CISA says of exploitation, to a finding. */
 public final class Scoring {
     private Scoring() {}
 
@@ -44,7 +44,8 @@ public final class Scoring {
         String envVector = null;
         Double envScore = null;
         if (vector != null && env.active()) {
-            envVector = Cvss.applyEnvironment(vector, env);
+            // CISA's statement of exploitation is threat intelligence, which CVSS 4.0 takes in the environment's score
+            envVector = Cvss.applyEnvironment(vector, env, f.exploitation().exploitMaturity());
             envScore = Cvss.environmentalScore(envVector);
             if (envScore == null) envVector = null;
         }

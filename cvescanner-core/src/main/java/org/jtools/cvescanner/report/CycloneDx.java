@@ -147,7 +147,8 @@ final class CycloneDx {
             environmental.put("severity", severity(f.severity().name()));
             environmental.put("method", method(f.score().version()));
             if (f.score().envVector() != null) environmental.put("vector", f.score().envVector());
-            environmental.put("justification", "environmental score: " + env.name(I18nLanguage.ENGLISH));
+            environmental.put("justification", "environmental score: " + env.name(I18nLanguage.ENGLISH)
+                    + ("CVSS-BTE".equals(f.score().envNomenclature()) ? "; CVSS-BTE, its Exploit Maturity as CISA states it" : ""));
             ratings.add(environmental);
         }
         v.put("ratings", ratings);

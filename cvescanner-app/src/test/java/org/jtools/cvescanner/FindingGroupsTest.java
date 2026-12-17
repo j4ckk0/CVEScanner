@@ -67,4 +67,15 @@ class FindingGroupsTest {
         assertEquals(Exploitation.Level.NONE_KNOWN, column.filter().apply(plain), "the ▾ lists none known too");
         assertEquals("—", FindingsHeader.text(Exploitation.Level.NONE_KNOWN));
     }
+
+    @Test
+    void aPackageIsSaidNoneKnownToCisaOnlyWhenEachOfItsFindingsIs() {
+        var model = new FindingGroups(Set.of(), () -> { });
+        model.show(List.of(finding("a", "GHSA-1", Exploitation.NONE), finding("a", "GHSA-2", Exploitation.NONE_KNOWN),
+                finding("b", "GHSA-3", Exploitation.NONE)), false);
+        model.sortBy(FindingGroups.EXPLOITATION);
+        assertEquals("a", ((FindingGroups.Group) model.row(0)).summary().pkg(), "what nobody looked at may be exploited: first");
+        assertNull(model.getValueAt(0, FindingGroups.EXPLOITATION));
+        assertEquals(Exploitation.Level.NONE, model.getValueAt(1, FindingGroups.EXPLOITATION));
+    }
 }

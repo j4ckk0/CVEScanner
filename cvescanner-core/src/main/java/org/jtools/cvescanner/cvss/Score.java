@@ -23,4 +23,10 @@ package org.jtools.cvescanner.cvss;
 
 
 /** Scores computed for one finding under the current environment. */
-public record Score(String version, String baseVector, Double base, Severity baseSeverity, String envVector, Double env) {}
+public record Score(String version, String baseVector, Double base, Severity baseSeverity, String envVector, Double env) {
+
+    /** The environment score's name in CVSS 4.0: CVSS-BE, CVSS-BTE when it takes an Exploit Maturity; null otherwise. */
+    public String envNomenclature() {
+        return envVector == null ? null : Cvss.nomenclature(envVector);
+    }
+}

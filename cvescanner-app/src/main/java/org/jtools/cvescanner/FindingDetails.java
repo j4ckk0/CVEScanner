@@ -112,7 +112,7 @@ final class FindingDetails {
                         + SwingText.score(sc.env()) + " " + Severity.fromScore(sc.env()).label() + "</font></b> ("
                         + (delta == 0 ? I18n.text("details.environmental.unchanged") : String.format(I18n.language().locale(), "%+.1f", delta))
                         + ") · " + SwingText.html(environment.describe())
-                        + "<br><font color='gray'>" + SwingText.html(sc.envVector()) + "</font>");
+                        + "<br><font color='gray'>" + SwingText.html(sc.envVector()) + "</font>" + exploitMaturity(f));
             } else {
                 row(scores, "details.environmental", "<font color='gray'>" + I18n.text("details.environmental.none") + "</font>");
             }
@@ -178,5 +178,16 @@ final class FindingDetails {
     /** A row of the table: its label's key, its value as HTML. */
     private static void row(StringBuilder sb, String labelKey, String valueHtml) {
         sb.append("<tr><td valign='top' width='130'><font color='gray'>").append(I18n.text(labelKey)).append("</font></td><td>").append(valueHtml).append("</td></tr>");
+    }
+
+    /**
+     * The environment score's CVSS 4.0 name and its Exploit Maturity, and whether CISA's statement set it: a score lowered
+     * by it says why.
+     */
+    private static String exploitMaturity(Finding f) {
+        String nomenclature = f.score().envNomenclature(), e = Cvss.metric(f.score().envVector(), "E");
+        if (nomenclature == null || e == null || e.equals("X")) return "";
+        return "<br>" + I18n.text("details.environmental.exploitMaturity", nomenclature, I18n.text("details.exploitMaturity." + e))
+                + (e.equals(f.exploitation().exploitMaturity()) ? I18n.text("details.environmental.fromCisa") : "");
     }
 }

@@ -11,10 +11,16 @@ checksums.
   summary. Read from the CVE List (CISA's "Vulnrichment" in its records) and from NVD's feeds (the KEV date), from
   every record, so that a GitHub advisory's finding is said exploited too: the default download, the GitHub
   Advisory Database and NVD's feeds, gives the KEV catalogue. With the advisories alone, exploitation is said not
-  known. Scores and severities are unchanged.
+  known. *None known to CISA* when CISA says it knows of no exploitation nor proof of concept.
+- **The CVSS 4.0 environment score takes what CISA says as Exploit Maturity**, the threat metric CVSS asks to be set
+  from threat intelligence: *Attacked* when exploited, *POC*, *Unreported* when CISA knows of neither; undefined, as
+  before, when nothing is said. The score is named CVSS-BTE (CVSS-BE without it) in the details, `report.md`,
+  `findings.csv` and `findings.json`, and the details say the maturity came from CISA. The score is never above the one
+  with Exploit Maturity undefined: a finding CISA knows no exploitation of may now fall under `--fail-on`'s level. The base score, CVSS 3.x vectors and
+  a scan without an environment are unchanged.
 - **`--fail-on-exploited`**: exit code 2 when a finding is known to be exploited (active, or in the KEV catalogue).
-- `findings.csv` gains two last columns, `Exploitation` and `KEV added`; `findings.json` the keys `exploitation`,
-  `kev_added` and `exploitation_data`. The analysis file keeps them; 1.9 to 1.12 still open it, and the files they
+- `findings.csv` gains three last columns, `Exploitation`, `KEV added` and `Environment nomenclature`;
+  `findings.json` the keys `exploitation`, `kev_added`, `env_nomenclature` and `exploitation_data`. The analysis file keeps them; 1.9 to 1.12 still open it, and the files they
   wrote open with no exploitation known.
 - The databases' index cache is read again from the zips once, the first scan after the update.
 

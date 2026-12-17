@@ -86,6 +86,8 @@ Only report the vulnerabilities that have a CVE ID.
 .TP
 \fB\-\-env\fR \fIPRESET\fR
 The environment of the environmental CVSS score: none (default), internet, internal, airgapped, devci.
+With a CVSS 4.0 vector, the score also takes what CISA states of exploitation, in the CVE List or NVD's feeds, as
+Exploit Maturity (CVSS-BTE): Attacked, POC, or Unreported when CISA knows of neither.
 .TP
 \fB\-\-reach\fR \fIR\fR
 Override the reachability: internet, internal or local.

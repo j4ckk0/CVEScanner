@@ -57,7 +57,7 @@ import org.jtools.cvescanner.model.Exploitation;
 final class IndexCache {
 
     /** Raised when what is kept changes: a cache of another format is read again from the zip. */
-    private static final int FORMAT = 2;
+    private static final int FORMAT = 3;
 
     /** A file's part as kept, and the names it was read for. */
     record Cached(VulnDb.Part part, VulnDb.Wanted covered) {}
@@ -214,15 +214,17 @@ final class IndexCache {
         doc.put("infos", infos);
         doc.put("cve", cve);
         doc.put("nvd", nvd);
-        // by level, the catalogue's CVEs with their date: a CVE List holds tens of thousands of them
+        // by level, the catalogue's CVEs with their date: a CVE List says something of most of its records
         var kev = new TreeMap<String, Object>();
         var active = new TreeSet<String>();
         var poc = new TreeSet<String>();
+        var none = new TreeSet<String>();
         part.exploitation.forEach((id, e) -> {
             switch (e.level()) {
                 case KEV -> kev.put(id, e.kevAdded());
                 case ACTIVE -> active.add(id);
                 case POC -> poc.add(id);
+                case NONE -> none.add(id);
                 case NONE_KNOWN -> { }
             }
         });
@@ -230,6 +232,7 @@ final class IndexCache {
         exploitation.put("kev", kev);
         exploitation.put("active", List.copyOf(active));
         exploitation.put("poc", List.copyOf(poc));
+        exploitation.put("none", List.copyOf(none));
         doc.put("exploitation", exploitation);
     }
 
@@ -266,6 +269,7 @@ final class IndexCache {
             part.nvd.computeIfAbsent(rule.product(), _ -> new ArrayList<>()).add(rule);
         }
         var exploitation = Json.obj(doc.get("exploitation"));
+        for (Object id : Json.arr(exploitation.get("none"))) part.exploitation.put((String) id, Exploitation.NONE);
         for (Object id : Json.arr(exploitation.get("poc"))) part.exploitation.put((String) id, Exploitation.PROOF_OF_CONCEPT);
         for (Object id : Json.arr(exploitation.get("active"))) part.exploitation.put((String) id, Exploitation.ACTIVE);
         Json.obj(exploitation.get("kev")).forEach((id, added) -> part.exploitation.put(id, Exploitation.kev((String) added)));
