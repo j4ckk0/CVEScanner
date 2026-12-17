@@ -3,7 +3,7 @@
 What each version brought, newest first. The GitHub Releases carry the same notes with the downloads and their
 checksums.
 
-## 1.12 — 2026-12-16
+## 1.12 — 2026-12-17
 
 - ***Help ▸ Download the databases…***: where each database is downloaded — the GitHub Advisory Database, the CVE
   List, OSV.dev's exports, NVD's feeds —, the addresses to copy into a browser (*Copy the addresses*), and the
